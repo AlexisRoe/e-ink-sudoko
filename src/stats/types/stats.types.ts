@@ -6,7 +6,7 @@ export interface Streaks {
   best: number;
 }
 
-/** Totals for one level, over completed games only. */
+/** Totals for one level: times over completed games, the rate over finished games. */
 export interface LevelStats {
   /** How many games of the level were completed. */
   completed: number;
@@ -14,6 +14,11 @@ export interface LevelStats {
   bestMs: number | null;
   /** Mean completion time in ms, rounded; `null` without completed games. */
   averageMs: number | null;
+  /**
+   * Share of finished games (completed, abandoned or solved automatically) that were completed, as a
+   * whole percentage 0–100; `null` without finished games. Games in progress do not count.
+   */
+  completionPercent: number | null;
 }
 
 /** How many games were started on one local calendar day; one cell of the history heatmap. */

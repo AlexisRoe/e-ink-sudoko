@@ -104,6 +104,17 @@
   text-underline-offset: var(--eink-size-4);
 }
 
+.eink-sudoku-board__cell--conflict .eink-sudoku-board__value {
+  text-decoration-line: line-through;
+  text-decoration-thickness: var(--eink-border-width-medium);
+}
+
+/* A repeated number keeps the underline of a hint or of the highlighted digit. */
+.eink-sudoku-board__cell--conflict.eink-sudoku-board__cell--hinted .eink-sudoku-board__value,
+.eink-sudoku-board__cell--conflict.eink-sudoku-board__cell--highlighted .eink-sudoku-board__value {
+  text-decoration-line: underline line-through;
+}
+
 .eink-sudoku-board__cell--error,
 .eink-sudoku-board__cell--inverted {
   background-color: var(--eink-color-primary);

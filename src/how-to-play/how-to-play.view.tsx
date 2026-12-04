@@ -67,15 +67,24 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
           <dd>With Notes on, both ways add or remove small pencil marks instead.</dd>
           <dt>Undo and Erase</dt>
           <dd>
-            Undo reverts your last move, as often as you like. Erase clears the selected cell.
+            Undo reverts your last move, as often as you like, and Redo brings it back. Erase clears
+            the selected cell.
           </dd>
           <dt>Hints</dt>
           <dd>
-            A hint reveals the next cell you could deduce, underlined and locked. You have 3 per
-            game.
+            A hint reveals the next cell you could deduce, underlined and locked, and the header
+            names the technique that finds it. You have 3 per game.
           </dd>
           <dt>Show errors</dt>
-          <dd>In Settings, turn on Show errors to invert wrong numbers.</dd>
+          <dd>
+            In Settings, turn on Show errors to invert wrong numbers, or Show conflicts to strike
+            through numbers that repeat in a row, column or box.
+          </dd>
+          <dt>Menu</dt>
+          <dd>
+            Fill in all notes writes every possible pencil mark at once. Restart puzzle starts over;
+            time, mistakes and hints used stay.
+          </dd>
           <dt>The Daily</dt>
           <dd>One Medium puzzle per day, the same for everyone. It can be completed once a day.</dd>
         </dl>

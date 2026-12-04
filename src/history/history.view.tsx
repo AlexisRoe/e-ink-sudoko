@@ -49,6 +49,7 @@ export function HistoryView() {
           <tr>
             <th scope="col">Level</th>
             <th scope="col">Completed</th>
+            <th scope="col">Rate</th>
             <th scope="col">Best</th>
             <th scope="col">Average</th>
           </tr>
@@ -59,6 +60,7 @@ export function HistoryView() {
               <tr key={level}>
                 <th scope="row">{LEVEL_LABELS[level]}</th>
                 <td>{stats.completed}</td>
+                <td>{stats.completionPercent === null ? "–" : `${stats.completionPercent}%`}</td>
                 <td>{stats.bestMs === null ? "–" : formatDuration(stats.bestMs)}</td>
                 <td>{stats.averageMs === null ? "–" : formatDuration(stats.averageMs)}</td>
               </tr>

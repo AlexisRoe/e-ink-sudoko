@@ -419,6 +419,12 @@ describe("syncSettingsSnapshot", () => {
     expect(game.settingsSnapshot.showErrors).toBe(true);
   });
 
+  it("remembers that conflicts were shown at some point", () => {
+    let game = syncSettingsSnapshot(newGame(), { ...DEFAULT_SETTINGS, showConflicts: true });
+    game = syncSettingsSnapshot(game, { ...DEFAULT_SETTINGS, showConflicts: false });
+    expect(game.settingsSnapshot.showConflicts).toBe(true);
+  });
+
   it("returns the same game when nothing changes", () => {
     const game = newGame();
     expect(syncSettingsSnapshot(game, DEFAULT_SETTINGS)).toBe(game);
@@ -471,7 +477,7 @@ describe("fillAllNotes", () => {
     const game = fillAllNotes(newGame(), NOW);
     for (let cell = 0; cell < 81; cell++) {
       if (CLASSIC_PUZZLE.charAt(cell) !== "0") continue;
-      expect(game.notes[cell]! & digitBit(solutionAt(cell))).not.toBe(0);
+      expect((game.notes[cell] ?? 0) & digitBit(solutionAt(cell))).not.toBe(0);
     }
   });
 
@@ -479,7 +485,7 @@ describe("fillAllNotes", () => {
     let game = toggleNote(newGame(), EMPTY_CELL, 9, NOW);
     game = placeNumber(game, 3, solutionAt(3), AUTO, NOW);
     game = fillAllNotes(game, NOW);
-    expect(game.notes[EMPTY_CELL]! & digitBit(9)).toBe(0);
+    expect((game.notes[EMPTY_CELL] ?? 0) & digitBit(9)).toBe(0);
     expect(game.notes[3]).toBe(0);
   });
 

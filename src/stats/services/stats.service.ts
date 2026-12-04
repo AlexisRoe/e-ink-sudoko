@@ -1,7 +1,7 @@
 import type { GameRecord } from "@/game/types/game.types";
 import { addDays, localDateKey } from "@/shared/utils/date.utils";
 import { isDateKey } from "@/shared/utils/validation.utils";
-import { DAYS_PER_WEEK, HEAT_LEVEL_MAX } from "@/stats/constants/stats.constants";
+import { DAYS_PER_WEEK, HEAT_LEVEL_MAX, PERCENT } from "@/stats/constants/stats.constants";
 import type {
   DayCount,
   HeatLevel,
@@ -52,18 +52,38 @@ export function computeStreaks(games: readonly GameRecord[], today: Date): Strea
   return { current, best: Math.max(best, current) };
 }
 
-/** Completed count, best and average time for one level. Abandoned and unfinished games are ignored. */
+/**
+ * Completed count, best and average time and completion rate for one level. Times come from
+ * completed games only; the rate compares them with all finished games (abandoned and solved
+ * automatically included). Games in progress are ignored.
+ */
 export function levelStats(games: readonly GameRecord[], level: Level): LevelStats {
-  const times = games
-    .filter((game) => game.level === level && game.status === "completed")
-    .map((game) => game.elapsedMs);
-  if (times.length === 0) return { completed: 0, bestMs: null, averageMs: null };
+  const ofLevel = games.filter((game) => game.level === level);
+  const finished = ofLevel.filter((game) => game.status !== "in_progress").length;
+  const times = ofLevel.filter((game) => game.status === "completed").map((game) => game.elapsedMs);
+  const completionPercent = finished === 0 ? null : Math.round((times.length / finished) * PERCENT);
+  if (times.length === 0) return { completed: 0, bestMs: null, averageMs: null, completionPercent };
   const total = times.reduce((sum, ms) => sum + ms, 0);
   return {
     completed: times.length,
     bestMs: Math.min(...times),
     averageMs: Math.round(total / times.length),
+    completionPercent,
   };
+}
+
+/**
+ * Day streaks of the Daily alone: like {@link computeStreaks}, but only days with a completed
+ * Daily puzzle count.
+ *
+ * @example
+ * const { current } = dailyStreaks(Object.values(games), new Date());
+ */
+export function dailyStreaks(games: readonly GameRecord[], today: Date): Streaks {
+  return computeStreaks(
+    games.filter((game) => game.isDaily),
+    today,
+  );
 }
 
 /**

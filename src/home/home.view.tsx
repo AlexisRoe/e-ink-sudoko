@@ -30,6 +30,10 @@ export function HomeView() {
           <span className="eink-home__stat-value">{streaks.best}</span>
           <span className="eink-home__stat-label">Best streak</span>
         </div>
+        <div>
+          <span className="eink-home__stat-value">{home.dailyStreak}</span>
+          <span className="eink-home__stat-label">Daily streak</span>
+        </div>
       </section>
 
       {continueGame && (

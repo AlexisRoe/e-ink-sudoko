@@ -15,7 +15,7 @@ export interface GameViewProps {
 /**
  * The game screen (portrait, top to bottom): header with level (or "Notes mode" while notes mode is
  * on, together with a dashed board border) and menu, the board, the number row and the tool row
- * (Undo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible
+ * (Undo, Redo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible
  * timer. Once solved, the controls are replaced by the finish panel; after "Solve puzzle" the board
  * stays for inspection with the starting numbers inverted, and the controls are replaced by the
  * auto-solved panel.
@@ -57,6 +57,7 @@ export function GameView({ gameId }: GameViewProps) {
           notes={view.visibleNotes}
           hinted={view.hinted}
           errors={view.errors}
+          conflicts={view.conflicts}
           inverted={autoSolved ? view.givens : undefined}
           selectedCell={view.selectedCell}
           highlightDigit={view.highlightDigit}
@@ -103,6 +104,16 @@ export function GameView({ gameId }: GameViewProps) {
               mono
             >
               Undo
+            </Button.Outlined>
+            <Button.Outlined
+              className="eink-game__tool"
+              size="xl"
+              fullWidth
+              onClick={view.redo}
+              disabled={!view.canRedo}
+              mono
+            >
+              Redo
             </Button.Outlined>
             <Button.Outlined
               className="eink-game__tool"
@@ -167,6 +178,7 @@ export function GameView({ gameId }: GameViewProps) {
       <GameMenu
         open={screen.menuOpen}
         canAbandon={playable}
+        canFillNotes={view.canFillNotes}
         newGameAbandons={screen.newGameAbandons}
         onClose={screen.closeMenu}
         onSettings={screen.openSettings}
@@ -174,6 +186,8 @@ export function GameView({ gameId }: GameViewProps) {
         onNewGame={screen.newGame}
         onAbandon={screen.abandon}
         onSolve={screen.solve}
+        onRestart={screen.restart}
+        onFillNotes={screen.fillNotes}
         onHome={screen.goHome}
       />
     </main>

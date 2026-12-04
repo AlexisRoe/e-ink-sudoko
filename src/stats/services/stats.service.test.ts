@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
 import {
   computeStreaks,
+  dailyStreaks,
   daysByWeek,
   gamesPerDay,
   heatLevel,
@@ -82,15 +83,47 @@ describe("levelStats", () => {
       completed: 2,
       bestMs: 100_000,
       averageMs: 150_000,
+      completionPercent: 50,
     });
   });
 
-  it("has no times without completed games", () => {
-    expect(levelStats([makeGame()], "medium")).toEqual({
+  it("has no times and no completion rate without finished games", () => {
+    expect(levelStats([makeGame({ level: "medium" })], "medium")).toEqual({
       completed: 0,
       bestMs: null,
       averageMs: null,
+      completionPercent: null,
     });
+  });
+
+  it.each([
+    ["every finished game was completed", ["completed"], 100],
+    ["none was", ["abandoned", "auto_solved"], 0],
+    ["two of three were", ["completed", "completed", "abandoned"], 67],
+  ] as const)("rates completion as a whole percentage when %s", (_, statuses, percent) => {
+    const games = statuses.map((status) =>
+      status === "completed"
+        ? makeCompletedGame()
+        : makeGame({ status, finishedAt: 1, elapsedMs: 1 }),
+    );
+    expect(levelStats([...games, makeGame()], "beginner").completionPercent).toBe(percent);
+  });
+});
+
+describe("dailyStreaks", () => {
+  const dailyOn = (day: number) => {
+    const game = completedOn(day);
+    return { ...game, isDaily: true, dailyDate: `2026-12-${String(day).padStart(2, "0")}` };
+  };
+
+  it("counts only days with a completed Daily", () => {
+    const games = [dailyOn(1), dailyOn(2), completedOn(3), dailyOn(4), dailyOn(5)];
+    expect(dailyStreaks(games, today(5))).toEqual({ current: 2, best: 2 });
+    expect(computeStreaks(games, today(5))).toEqual({ current: 5, best: 5 });
+  });
+
+  it("is zero without completed Dailies", () => {
+    expect(dailyStreaks([completedOn(5)], today(5))).toEqual({ current: 0, best: 0 });
   });
 });
 

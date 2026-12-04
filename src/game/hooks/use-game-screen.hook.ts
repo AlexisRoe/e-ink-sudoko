@@ -1,20 +1,22 @@
 import { useCallback, useState } from "react";
+import { REVEALED_HINT_LABEL } from "@/game/constants/game.constants";
 import { type UseGameReturn, useGame } from "@/game/hooks/use-game.hook";
 import { useStartGame } from "@/game/hooks/use-start-game.hook";
 import { useGameStore } from "@/game/store/game-store.context";
 import type { GameRecord } from "@/game/types/game.types";
 import { useNavigate } from "@/shared/hooks/use-navigate.hook";
 import { isNewBestTime } from "@/stats/services/stats.service";
-import { LEVEL_LABELS } from "@/sudoku/constants/sudoku.constants";
-import type { Level } from "@/sudoku/types/sudoku.types";
+import { LEVEL_LABELS, TECHNIQUE_LABELS } from "@/sudoku/constants/sudoku.constants";
+import type { Level, Technique } from "@/sudoku/types/sudoku.types";
 
 /** What {@link useGameScreen} returns: the board's state and input plus the screen's actions. */
 export interface UseGameScreenReturn {
   /** Board state and input handling of the game, see `useGame`. */
   play: UseGameReturn;
   /**
-   * Header text: "Notes mode" while notes mode is on, otherwise the level with Daily, Abandoned or
-   * Solved automatically markers; empty when the game does not exist.
+   * Header text: after a hint the technique that finds its cell ("Hint: Hidden single") until the
+   * next move, else "Notes mode" while notes mode is on, otherwise the level with Daily, Abandoned
+   * or Solved automatically markers; empty when the game does not exist.
    */
   title: string;
   /** Whether the game was solved by the player; the finish panel replaces the controls. */
@@ -45,6 +47,10 @@ export interface UseGameScreenReturn {
   abandon: () => void;
   /** Closes the menu and fills in the solution; the game ends as solved automatically. */
   solve: () => void;
+  /** Closes the menu and starts the puzzle over from its starting numbers (after confirmation). */
+  restart: () => void;
+  /** Closes the menu and fills in every possible pencil mark. */
+  fillNotes: () => void;
   /** Shows the home screen. */
   goHome: () => void;
   /** Shows the settings; Back returns to this game. */
@@ -53,8 +59,14 @@ export interface UseGameScreenReturn {
   openHowToPlay: () => void;
 }
 
-function titleOf(game: GameRecord | undefined, notesMode: boolean): string {
+function titleOf(
+  game: GameRecord | undefined,
+  notesMode: boolean,
+  hintTechnique: Technique | "reveal" | null,
+): string {
   if (!game) return "";
+  if (hintTechnique === "reveal") return REVEALED_HINT_LABEL;
+  if (hintTechnique) return `Hint: ${TECHNIQUE_LABELS[hintTechnique]}`;
   if (notesMode) return "Notes mode";
   return [
     game.isDaily ? "Daily · " : "",
@@ -93,7 +105,7 @@ export function useGameScreen(gameId: string): UseGameScreenReturn {
 
   return {
     play,
-    title: titleOf(game, play.notesMode),
+    title: titleOf(game, play.notesMode, play.hintTechnique),
     completed,
     autoSolved: game?.status === "auto_solved",
     playable: game?.status === "in_progress",
@@ -115,6 +127,14 @@ export function useGameScreen(gameId: string): UseGameScreenReturn {
     solve: () => {
       setMenuOpen(false);
       play.solve();
+    },
+    restart: () => {
+      setMenuOpen(false);
+      play.restart();
+    },
+    fillNotes: () => {
+      setMenuOpen(false);
+      play.fillNotes();
     },
     goHome: () => navigate({ name: "home" }),
     openSettings: () => navigate({ name: "settings", returnTo: here }),

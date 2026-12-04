@@ -329,7 +329,7 @@ export function autoSolveGame(game: GameRecord, now: number): GameRecord {
 
 /**
  * Records settings changed during a game in its snapshot, so history shows how it was played:
- * `hints` and `showErrors` stay on once they were on at any point; the others follow the latest
+ * `hints`, `showErrors` and `showConflicts` stay on once they were on at any point; the others follow the latest
  * value. Finished games and unchanged snapshots are returned as they are.
  */
 export function syncSettingsSnapshot(game: GameRecord, settings: Settings): GameRecord {
@@ -337,6 +337,7 @@ export function syncSettingsSnapshot(game: GameRecord, settings: Settings): Game
   const snapshot: Settings = {
     hints: game.settingsSnapshot.hints || settings.hints,
     showErrors: game.settingsSnapshot.showErrors || settings.showErrors,
+    showConflicts: game.settingsSnapshot.showConflicts || settings.showConflicts,
     notes: settings.notes,
     autoRemoveNotes: settings.autoRemoveNotes,
     highlightSameNumber: settings.highlightSameNumber,

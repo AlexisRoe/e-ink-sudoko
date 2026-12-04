@@ -10,11 +10,14 @@ import { isLevel } from "@/sudoku/schema/sudoku.schema";
 /** Schema version that added `dailyLevel` and `notes` to the settings. */
 const SETTINGS_V2_SCHEMA_VERSION = 2;
 
-/** Settings added by schema version 2; older data gets their defaults. */
-const ADDED_IN_V2 = [
-  "dailyLevel",
-  "notes",
-] as const satisfies readonly (keyof typeof DEFAULT_SETTINGS)[];
+/** Schema version that added `showConflicts` to the settings. */
+const SETTINGS_V3_SCHEMA_VERSION = 3;
+
+/** Settings added by each schema version; older data gets their defaults. */
+const ADDED_IN: readonly { version: number; keys: readonly (keyof typeof DEFAULT_SETTINGS)[] }[] = [
+  { version: SETTINGS_V2_SCHEMA_VERSION, keys: ["dailyLevel", "notes"] },
+  { version: SETTINGS_V3_SCHEMA_VERSION, keys: ["showConflicts"] },
+];
 
 /**
  * Validates untrusted settings (from storage or an import file). Returns a clean copy, or `null`
@@ -31,6 +34,7 @@ export function parseSettings(value: unknown): Settings | null {
   return {
     hints: value.hints as boolean,
     showErrors: value.showErrors as boolean,
+    showConflicts: value.showConflicts as boolean,
     notes: value.notes as boolean,
     autoRemoveNotes: value.autoRemoveNotes as boolean,
     highlightSameNumber: value.highlightSameNumber as boolean,
@@ -51,8 +55,9 @@ export function parseSettings(value: unknown): Settings | null {
 export function migrateSettings(value: unknown, fromVersion: number): unknown {
   if (!isPlainObject(value)) return value;
   const migrated: Record<string, unknown> = { ...value };
-  if (fromVersion < SETTINGS_V2_SCHEMA_VERSION) {
-    for (const key of ADDED_IN_V2) {
+  for (const { version, keys } of ADDED_IN) {
+    if (fromVersion >= version) continue;
+    for (const key of keys) {
       if (!Object.hasOwn(migrated, key)) migrated[key] = DEFAULT_SETTINGS[key];
     }
   }

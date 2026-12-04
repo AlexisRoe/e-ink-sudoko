@@ -39,7 +39,7 @@ for (const viewport of PORTRAIT_VIEWPORTS) {
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
       expect(overflowX).toBeLessThanOrEqual(TOLERANCE_PX);
-      for (const name of ["Undo", "Erase", "Notes", "Hint 3", "Menu"]) {
+      for (const name of ["Undo", "Redo", "Erase", "Notes", "Hint 3", "Menu"]) {
         await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
       }
       await expect(page.getByRole("group", { name: "Numbers" })).toBeInViewport({ ratio: 1 });
@@ -52,6 +52,17 @@ for (const viewport of PORTRAIT_VIEWPORTS) {
       if (!board) return;
       expect(Math.abs(board.width - board.height)).toBeLessThanOrEqual(TOLERANCE_PX);
       expect(board.width).toBeGreaterThanOrEqual(viewport.width * MIN_BOARD_SHARE);
+    });
+
+    test("every entry of the game menu can be reached", async ({ page }) => {
+      await startGame(page);
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+      const entries = page.getByRole("dialog", { name: "Menu" }).getByRole("button");
+      await expect(entries).toHaveCount(9); // the eight entries and Close
+      for (const entry of await entries.all()) {
+        await entry.scrollIntoViewIfNeeded();
+        await expect(entry).toBeInViewport({ ratio: 1 });
+      }
     });
 
     test("back and home buttons are large enough to tap", async ({ page }) => {

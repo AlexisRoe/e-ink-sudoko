@@ -6,11 +6,15 @@ import {
   autoSolveGame,
   canTakeHint,
   cellValue,
+  conflictCells,
   eraseCell,
+  fillAllNotes,
   hintsRemaining,
   isLockedCell,
   placeNumber,
+  redoMove,
   remainingOf,
+  restartGame,
   syncSettingsSnapshot,
   takeHint,
   toggleNote,
@@ -22,6 +26,7 @@ import type { GameRecord } from "@/game/types/game.types";
 import { useSettings } from "@/settings/store/settings-store.context";
 import type { Settings } from "@/settings/types/settings.types";
 import { CELL_COUNT } from "@/sudoku/constants/sudoku.constants";
+import type { Technique } from "@/sudoku/types/sudoku.types";
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
@@ -49,6 +54,8 @@ export interface UseGameReturn {
   hinted: ReadonlySet<number>;
   /** Wrong cells to invert: empty unless "Show errors" is on. */
   errors: ReadonlySet<number>;
+  /** Cells whose number repeats in its row, column or box: empty unless "Show conflicts" is on. */
+  conflicts: ReadonlySet<number>;
   /** The board's 81 cell values in row-major order; `0` is empty. */
   values: number[];
   /** How many of each digit are missing, index = digit - 1. */
@@ -80,6 +87,29 @@ export interface UseGameReturn {
   closeModal: () => void;
   /** Undoes the last move; counters (mistakes, hints used) are not refunded. */
   undo: () => void;
+  /** Whether there is a move to undo in a game in progress. */
+  canUndo: boolean;
+  /**
+   * Redoes the last undone move. Redo lasts only while this screen is open, and any other move
+   * (including a restart) discards it.
+   */
+  redo: () => void;
+  /** Whether an undone move can be redone now. */
+  canRedo: boolean;
+  /**
+   * Starts the puzzle over from its starting numbers (see `restartGame`); play time, mistakes and
+   * hints used stay. It cannot be undone, so the screen asks first.
+   */
+  restart: () => void;
+  /** Fills in every possible pencil mark as one undoable move; no-op unless {@link canFillNotes}. */
+  fillNotes: () => void;
+  /** Whether notes can be filled in: the Notes setting is on and the game in progress. */
+  canFillNotes: boolean;
+  /**
+   * How the cell of the last hint follows from the board (`reveal` when no known technique
+   * applies); `null` when the last move was not a hint.
+   */
+  hintTechnique: Technique | "reveal" | null;
   /** Clears the selected cell unless it is locked. */
   erase: () => void;
   /** Switches notes mode on or off; entering it releases the selected digit. */
@@ -118,6 +148,16 @@ export function useGame(gameId: string): UseGameReturn {
   // Turning the Notes setting off ends notes mode; turning it back on does not resume it.
   const notesMode = settings.notes && notesModeChosen;
   const [modalCell, setModalCell] = useState<number | null>(null);
+  /** The game before each undo of this session, most recent last; redo pops from it. */
+  const [redoStack, setRedoStack] = useState<readonly GameRecord[]>([]);
+  const [hintTechnique, setHintTechnique] = useState<Technique | "reveal" | null>(null);
+
+  // Redo belongs to one game; another game starts without it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset whenever the game id changes.
+  useEffect(() => {
+    setRedoStack([]);
+    setHintTechnique(null);
+  }, [gameId]);
 
   const inProgress = game?.status === "in_progress";
   const { takeElapsed } = useElapsedTime({
@@ -125,17 +165,41 @@ export function useGame(gameId: string): UseGameReturn {
     onFlush: (ms) => store.getState().updateGame(gameId, (g) => addElapsed(g, ms, Date.now())),
   });
 
-  /** Applies a move together with the play time counted until now, and saves it. */
-  const apply = useCallback(
+  /**
+   * Applies a change together with the play time counted until now, and saves it. Returns the game
+   * as it was right before the change and whether the change did anything.
+   */
+  const applyTimed = useCallback(
     (move: (game: GameRecord, now: number) => GameRecord) => {
       const now = Date.now();
       const elapsed = takeElapsed();
+      const outcome: { before: GameRecord | null; changed: boolean } = {
+        before: null,
+        changed: false,
+      };
       // Time is added before the move: a move that ends the game stops it from accumulating time.
-      store
-        .getState()
-        .updateGame(gameId, (current) => move(addElapsed(current, elapsed, now), now));
+      store.getState().updateGame(gameId, (current) => {
+        const before = addElapsed(current, elapsed, now);
+        const after = move(before, now);
+        outcome.before = before;
+        outcome.changed = after !== before;
+        return after;
+      });
+      return outcome;
     },
     [store, gameId, takeElapsed],
+  );
+
+  /** Applies a player move: like `applyTimed`, and a move that changes the game discards redo. */
+  const apply = useCallback(
+    (move: (game: GameRecord, now: number) => GameRecord) => {
+      const { changed } = applyTimed(move);
+      if (changed) {
+        setRedoStack([]);
+        setHintTechnique(null);
+      }
+    },
+    [applyTimed],
   );
 
   useEffect(() => {
@@ -197,7 +261,25 @@ export function useGame(gameId: string): UseGameReturn {
   }, [modalCell, apply]);
 
   const closeModal = useCallback(() => setModalCell(null), []);
-  const undo = useCallback(() => apply((g, now) => undoMove(g, now)), [apply]);
+  const undo = useCallback(() => {
+    const { before, changed } = applyTimed((g, now) => undoMove(g, now));
+    if (changed && before) {
+      setRedoStack((stack) => [...stack, before]);
+      setHintTechnique(null);
+    }
+  }, [applyTimed]);
+  const redo = useCallback(() => {
+    const target = redoStack.at(-1);
+    if (!target) return;
+    const { changed } = applyTimed((g, now) => redoMove(g, target, now));
+    // A redo that no longer fits the board (it changed meanwhile) is dropped with the rest.
+    setRedoStack(changed ? redoStack.slice(0, -1) : []);
+  }, [applyTimed, redoStack]);
+  const restart = useCallback(() => apply(restartGame), [apply]);
+  const canFillNotes = settings.notes && inProgress;
+  const fillNotes = useCallback(() => {
+    if (canFillNotes) apply(fillAllNotes);
+  }, [apply, canFillNotes]);
   const erase = useCallback(() => {
     if (selectedCell === null) return;
     const cell = selectedCell;
@@ -214,13 +296,20 @@ export function useGame(gameId: string): UseGameReturn {
     if (!settings.notes) setNotesMode(false);
   }, [settings.notes]);
   const hint = useCallback(() => {
-    const outcome: { cell: number | null } = { cell: null };
+    const outcome: Pick<ReturnType<typeof takeHint>, "cell" | "technique"> = {
+      cell: null,
+      technique: null,
+    };
     apply((g, now) => {
       const result = takeHint(g, settings, now);
       outcome.cell = result.cell;
+      outcome.technique = result.technique;
       return result.game;
     });
-    if (outcome.cell !== null) setSelectedCell(outcome.cell);
+    if (outcome.cell !== null) {
+      setSelectedCell(outcome.cell);
+      setHintTechnique(outcome.technique);
+    }
   }, [apply, settings]);
   const abandon = useCallback(() => apply(abandonGame), [apply]);
   const solve = useCallback(() => apply(autoSolveGame), [apply]);
@@ -231,6 +320,7 @@ export function useGame(gameId: string): UseGameReturn {
         givens: new Set<number>(),
         hinted: new Set<number>(),
         errors: new Set<number>(),
+        conflicts: new Set<number>(),
         values: new Array<number>(CELL_COUNT).fill(0),
         remaining: DIGITS.map(() => 9),
       };
@@ -243,10 +333,11 @@ export function useGame(gameId: string): UseGameReturn {
       givens,
       hinted: new Set(game.hintedCells),
       errors: new Set(settings.showErrors ? wrongCells(game) : []),
+      conflicts: new Set(settings.showConflicts ? conflictCells(game) : []),
       values: Array.from(game.board, Number),
       remaining: DIGITS.map((digit) => remainingOf(game, digit)),
     };
-  }, [game, settings.showErrors]);
+  }, [game, settings.showErrors, settings.showConflicts]);
 
   const tappedValue = game && selectedCell !== null ? cellValue(game, selectedCell) : 0;
   const focusDigit = selectedDigit ?? (tappedValue || null);
@@ -271,6 +362,13 @@ export function useGame(gameId: string): UseGameReturn {
     eraseInModal,
     closeModal,
     undo,
+    canUndo: inProgress && (game?.moves.length ?? 0) > 0,
+    redo,
+    canRedo: inProgress && redoStack.length > 0,
+    restart,
+    fillNotes,
+    canFillNotes,
+    hintTechnique,
     erase,
     toggleNotesMode,
     hint,

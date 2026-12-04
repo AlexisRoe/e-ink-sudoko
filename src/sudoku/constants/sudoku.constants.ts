@@ -34,6 +34,21 @@ export const TECHNIQUES = [
   "swordfish",
 ] as const satisfies readonly Technique[];
 
+/** Names of the techniques as the player reads them, e.g. after a hint. */
+export const TECHNIQUE_LABELS: Readonly<Record<Technique, string>> = {
+  "naked-single": "Naked single",
+  "hidden-single": "Hidden single",
+  "naked-pair": "Naked pair",
+  "hidden-pair": "Hidden pair",
+  pointing: "Pointing pair",
+  "box-line": "Box/line reduction",
+  "naked-triple": "Naked triple",
+  "hidden-triple": "Hidden triple",
+  "x-wing": "X-Wing",
+  "xy-wing": "XY-Wing",
+  swordfish: "Swordfish",
+};
+
 /**
  * Which level a technique belongs to. A puzzle's level is the level of the hardest technique it
  * needs. Tune difficulty here.
