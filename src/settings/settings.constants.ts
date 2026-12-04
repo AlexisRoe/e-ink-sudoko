@@ -4,6 +4,7 @@ import type { SettingKey, Settings, ToggleSettingKey } from "@/settings/settings
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   hints: true,
   showErrors: false,
+  notes: true,
   autoRemoveNotes: true,
   highlightSameNumber: true,
   dailyLevel: "medium",
@@ -13,6 +14,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 export const TOGGLE_SETTING_KEYS = [
   "hints",
   "showErrors",
+  "notes",
   "autoRemoveNotes",
   "highlightSameNumber",
 ] as const satisfies readonly ToggleSettingKey[];
@@ -27,6 +29,7 @@ export const SETTING_KEYS = [
 export const SETTING_TEXTS: Readonly<Record<SettingKey, { label: string; description: string }>> = {
   hints: { label: "Hints", description: "Shows the Hint button (3 per game)." },
   showErrors: { label: "Show errors", description: "Inverts wrong numbers on the board." },
+  notes: { label: "Notes", description: "Shows the Notes button and pencil marks." },
   autoRemoveNotes: {
     label: "Auto-remove notes",
     description: "Placing a number clears it from related notes.",

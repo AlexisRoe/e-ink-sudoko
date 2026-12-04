@@ -53,7 +53,7 @@ describe("settings persistence", () => {
       .put({ state: { settings: v1 }, version: 1 }, SETTINGS_STORAGE_NAME);
     await transactionDone(transaction);
     const store = await reopen(dbName);
-    expect(store.getState().settings).toEqual({ ...v1, dailyLevel: "medium" });
+    expect(store.getState().settings).toEqual({ ...v1, dailyLevel: "medium", notes: true });
   });
 
   it("keeps the chosen daily level after an app restart", async () => {

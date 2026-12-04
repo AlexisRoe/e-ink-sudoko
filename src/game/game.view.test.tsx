@@ -145,6 +145,55 @@ describe("Notes mode", () => {
   });
 });
 
+describe("Notes setting", () => {
+  it("hides the Notes button when notes are turned off", async () => {
+    await openGame(makeGame(), { settings: { notes: false } });
+    expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument();
+    for (const name of ["Undo", "Erase", `Hint ${HINTS_PER_GAME}`]) {
+      expect(tool(name)).toBeInTheDocument();
+    }
+  });
+
+  it("hides existing pencil marks while off and shows them again when turned on", async () => {
+    const notes = new Array<number>(81).fill(0);
+    notes[EMPTY.index] = 0b101; // notes 1 and 3
+    const { services, stored } = await openGame(makeGame({ notes }), {
+      settings: { notes: false },
+    });
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName("Row 1, column 3, empty");
+    services.settings.getState().setSetting("notes", true);
+    await waitFor(() =>
+      expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName("Row 1, column 3, empty, notes 1 3"),
+    );
+    expect(stored().notes[EMPTY.index]).toBe(0b101);
+  });
+
+  it("ends notes mode when notes are turned off mid-game, so numbers are placed again", async () => {
+    const { services, stored } = await openGame();
+    await userEvent.click(tool("Notes"));
+    services.settings.getState().setSetting("notes", false);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument(),
+    );
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = screen.getByRole("dialog", { name: "Number for row 1, column 3" });
+    await userEvent.click(within(dialog).getByRole("button", { name: String(EMPTY.solution) }));
+    expect(stored().board.charAt(EMPTY.index)).toBe(String(EMPTY.solution));
+    expect(stored().notes[EMPTY.index]).toBe(0);
+  });
+
+  it("does not resume notes mode when notes are turned on again", async () => {
+    const { services } = await openGame();
+    await userEvent.click(tool("Notes"));
+    services.settings.getState().setSetting("notes", false);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument(),
+    );
+    services.settings.getState().setSetting("notes", true);
+    await waitFor(() => expect(tool("Notes")).toHaveAttribute("aria-pressed", "false"));
+  });
+});
+
 describe("Locked cells", () => {
   it("never change a given cell, by any input", async () => {
     const { stored } = await openGame();

@@ -304,6 +304,7 @@ export function syncSettingsSnapshot(game: GameRecord, settings: Settings): Game
   const snapshot: Settings = {
     hints: game.settingsSnapshot.hints || settings.hints,
     showErrors: game.settingsSnapshot.showErrors || settings.showErrors,
+    notes: settings.notes,
     autoRemoveNotes: settings.autoRemoveNotes,
     highlightSameNumber: settings.highlightSameNumber,
     dailyLevel: settings.dailyLevel,

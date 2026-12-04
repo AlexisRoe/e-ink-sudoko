@@ -20,7 +20,7 @@ export interface GameViewProps {
 
 /**
  * The game screen (portrait, top to bottom): header with level and menu, the board, the number row
- * and the tool row (Undo, Erase, Notes, Hint). There is no visible timer. Once solved, the controls
+ * and the tool row (Undo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible timer. Once solved, the controls
  * are replaced by the finish panel.
  */
 export function GameView({ gameId }: GameViewProps) {
@@ -68,7 +68,7 @@ export function GameView({ gameId }: GameViewProps) {
         label="Puzzle"
         values={view.values}
         givens={view.givens}
-        notes={game.notes}
+        notes={view.visibleNotes}
         hinted={view.hinted}
         errors={view.errors}
         selectedCell={view.selectedCell}
@@ -102,29 +102,30 @@ export function GameView({ gameId }: GameViewProps) {
             <Button.Outlined size="xl" fullWidth onClick={view.erase} disabled={!playable} mono>
               Erase
             </Button.Outlined>
-            {view.notesMode ? (
-              <Button
-                size="xl"
-                fullWidth
-                aria-pressed
-                onClick={view.toggleNotesMode}
-                disabled={!playable}
-                mono
-              >
-                Notes
-              </Button>
-            ) : (
-              <Button.Outlined
-                size="xl"
-                fullWidth
-                aria-pressed={false}
-                onClick={view.toggleNotesMode}
-                disabled={!playable}
-                mono
-              >
-                Notes
-              </Button.Outlined>
-            )}
+            {view.settings.notes &&
+              (view.notesMode ? (
+                <Button
+                  size="xl"
+                  fullWidth
+                  aria-pressed
+                  onClick={view.toggleNotesMode}
+                  disabled={!playable}
+                  mono
+                >
+                  Notes
+                </Button>
+              ) : (
+                <Button.Outlined
+                  size="xl"
+                  fullWidth
+                  aria-pressed={false}
+                  onClick={view.toggleNotesMode}
+                  disabled={!playable}
+                  mono
+                >
+                  Notes
+                </Button.Outlined>
+              ))}
             {view.settings.hints && (
               <Button.Outlined
                 size="xl"

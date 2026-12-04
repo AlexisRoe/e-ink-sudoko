@@ -21,9 +21,10 @@ describe("parseSettings", () => {
     ["a string value", { ...DEFAULT_SETTINGS, showErrors: "false" }],
     ["an unknown setting", { ...DEFAULT_SETTINGS, darkMode: true }],
     [
-      "a missing daily level",
+      "a missing daily level and notes",
       { hints: true, showErrors: false, autoRemoveNotes: true, highlightSameNumber: true },
     ],
+    ["a non-boolean notes value", { ...DEFAULT_SETTINGS, notes: "on" }],
     ["an unknown daily level", { ...DEFAULT_SETTINGS, dailyLevel: "hard" }],
     ["a daily level of the wrong type", { ...DEFAULT_SETTINGS, dailyLevel: 2 }],
     ["a daily level with markup", { ...DEFAULT_SETTINGS, dailyLevel: "<script>alert(1)</script>" }],
@@ -37,14 +38,19 @@ describe("parseSettings", () => {
 describe("migrateSettings", () => {
   const v1 = { hints: false, showErrors: true, autoRemoveNotes: false, highlightSameNumber: true };
 
-  it("adds the daily level default to settings of schema version 1 and keeps the rest", () => {
-    expect(parseSettings(migrateSettings(v1, 1))).toEqual({ ...v1, dailyLevel: "medium" });
+  it("adds the daily level and notes defaults to version-1 settings and keeps the rest", () => {
+    expect(parseSettings(migrateSettings(v1, 1))).toEqual({
+      ...v1,
+      dailyLevel: "medium",
+      notes: true,
+    });
   });
 
-  it("keeps a daily level that is already there", () => {
-    expect(migrateSettings({ ...v1, dailyLevel: "expert" }, 1)).toEqual({
+  it("keeps values of the new settings that are already there", () => {
+    expect(migrateSettings({ ...v1, dailyLevel: "expert", notes: false }, 1)).toEqual({
       ...v1,
       dailyLevel: "expert",
+      notes: false,
     });
   });
 

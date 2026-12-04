@@ -25,9 +25,11 @@ describe("Settings screen", () => {
     vi.useRealTimers();
   });
 
-  it("shows the four settings with their defaults", async () => {
+  it("shows the five on/off settings with their defaults", async () => {
     await openSettings();
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(screen.getByRole("switch", { name: "Hints" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Notes" })).toBeChecked();
     expect(screen.getByRole("switch", { name: "Show errors" })).not.toBeChecked();
     expect(screen.getByRole("switch", { name: "Auto-remove notes" })).toBeChecked();
     expect(screen.getByRole("switch", { name: "Highlight same number" })).toBeChecked();

@@ -3,8 +3,14 @@ import type { Settings } from "@/settings/settings.types";
 import { hasExactKeys, isPlainObject } from "@/shared/utils/validation.utils";
 import { isLevel } from "@/sudoku/sudoku.schema";
 
-/** Schema version that added `dailyLevel` to the settings. */
-const DAILY_LEVEL_SCHEMA_VERSION = 2;
+/** Schema version that added `dailyLevel` and `notes` to the settings. */
+const SETTINGS_V2_SCHEMA_VERSION = 2;
+
+/** Settings added by schema version 2; older data gets their defaults. */
+const ADDED_IN_V2 = [
+  "dailyLevel",
+  "notes",
+] as const satisfies readonly (keyof typeof DEFAULT_SETTINGS)[];
 
 /**
  * Validates untrusted settings (from storage or an import file). Returns a clean copy, or `null`
@@ -21,6 +27,7 @@ export function parseSettings(value: unknown): Settings | null {
   return {
     hints: value.hints as boolean,
     showErrors: value.showErrors as boolean,
+    notes: value.notes as boolean,
     autoRemoveNotes: value.autoRemoveNotes as boolean,
     highlightSameNumber: value.highlightSameNumber as boolean,
     dailyLevel: value.dailyLevel,
@@ -40,8 +47,10 @@ export function parseSettings(value: unknown): Settings | null {
 export function migrateSettings(value: unknown, fromVersion: number): unknown {
   if (!isPlainObject(value)) return value;
   const migrated: Record<string, unknown> = { ...value };
-  if (fromVersion < DAILY_LEVEL_SCHEMA_VERSION && !Object.hasOwn(migrated, "dailyLevel")) {
-    migrated.dailyLevel = DEFAULT_SETTINGS.dailyLevel;
+  if (fromVersion < SETTINGS_V2_SCHEMA_VERSION) {
+    for (const key of ADDED_IN_V2) {
+      if (!Object.hasOwn(migrated, key)) migrated[key] = DEFAULT_SETTINGS[key];
+    }
   }
   return migrated;
 }

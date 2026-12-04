@@ -158,7 +158,7 @@ describe("game persistence (IndexedDB)", () => {
   it("keeps games saved by schema version 1 and upgrades their settings snapshot", async () => {
     const dbName = uniqueDb();
     const game = makeCompletedGame();
-    const { dailyLevel: _added, ...v1Snapshot } = game.settingsSnapshot;
+    const { dailyLevel: _level, notes: _notes, ...v1Snapshot } = game.settingsSnapshot;
     const db = await openDatabase(dbName);
     const transaction = db.transaction([RECORD_STORE, KEY_VALUE_STORE], "readwrite");
     transaction
@@ -170,7 +170,11 @@ describe("game persistence (IndexedDB)", () => {
     const store = await reopen(dbName);
     expect(store.getState().games[game.id]).toEqual({
       ...game,
-      settingsSnapshot: { ...v1Snapshot, dailyLevel: DEFAULT_SETTINGS.dailyLevel },
+      settingsSnapshot: {
+        ...v1Snapshot,
+        dailyLevel: DEFAULT_SETTINGS.dailyLevel,
+        notes: DEFAULT_SETTINGS.notes,
+      },
     });
   });
 });

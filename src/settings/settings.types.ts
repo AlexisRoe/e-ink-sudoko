@@ -9,6 +9,11 @@ export interface Settings {
   hints: boolean;
   /** Inverts every user-filled number that differs from the solution. */
   showErrors: boolean;
+  /**
+   * Offers pencil marks: shows the Notes button and the notes on the board. When off, notes mode
+   * ends and existing notes are hidden, not deleted; they reappear when it is turned on again.
+   */
+  notes: boolean;
   /** Placing a number removes it from the notes in its row, column and box. */
   autoRemoveNotes: boolean;
   /** Emphasises all cells and notes with the selected or tapped number. */

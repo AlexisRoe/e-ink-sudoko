@@ -25,7 +25,7 @@ function exportText(overrides: Record<string, unknown> = {}): string {
 describe("export and import", () => {
   it("imports a backup of schema version 1 and upgrades its settings and games", () => {
     const games = sampleGames();
-    const strip = ({ dailyLevel: _added, ...rest }: typeof settings) => rest;
+    const strip = ({ dailyLevel: _level, notes: _notes, ...rest }: typeof settings) => rest;
     const text = JSON.stringify({
       ...createExport(settings, games, TEST_NOW),
       schemaVersion: 1,
