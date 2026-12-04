@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
 import { renderApp } from "@/test/app-test.utils";
 
 const games = [

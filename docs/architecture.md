@@ -10,13 +10,23 @@ the browser's IndexedDB. See [concept.md](concept.md) for what the app does and 
 view / component  ->  hook (use-*.hook.ts)  ->  service (pure rules)  ->  store (zustand) -> IndexedDB
 ```
 
-- **Views and components** render state from `src/ui/index.ts` (e-ink-ui-lib plus candidates) and call hooks.
-- **Hooks** connect React to the stores (through context) and implement interaction (e.g. `use-game.hook.ts`
-  is the input model of the game screen).
-- **Services** are pure and framework-free: puzzle engine (`sudoku/`), game rules (`game/game.service.ts`),
-  stats, daily, import/export validation.
-- **Stores** (zustand) hold state; `persist` writes it to IndexedDB through the storages in `shared/storage/`
-  and validates it on load ([ADR 0003](decisions/0003-state-and-storage.md)).
+- **Views and components** only render: they take UI from `src/ui/index.ts` (e-ink-ui-lib plus candidates)
+  and everything they show or do from hooks. They never import services, stores or schemas.
+- **Hooks** connect React to the stores (through context) and hold all orchestration: one hook per screen
+  (`use-game-screen`, `use-home`, `use-history`, `use-data-transfer`, `use-preferences`) plus the game's input
+  model (`game/hooks/use-game.hook.ts`).
+- **Services** are pure and framework-free: puzzle engine (`sudoku/services/`), game rules
+  (`game/services/game.service.ts`), stats, daily, import/export validation.
+- **Stores** (zustand) hold state; `persist` writes it to IndexedDB through the storages in
+  `shared/utils/persist-storage.utils.ts` and validates it on load ([ADR 0003](decisions/0003-state-and-storage.md)).
+
+## Folder layout
+
+Each domain keeps its screens (`*.view.tsx` with CSS and test) at its root and everything else in kind folders:
+`components/<name>/`, `hooks/`, `services/`, `store/`, `schema/`, `types/`, `constants/`, `utils/`, `errors/`,
+`fixtures/`, `clients/`, `workers/`, `config/`. Tests sit next to the file they test. Every type, property and
+union variant has a JSDoc comment. `src/test/code-conventions.test.ts` enforces all of this
+([ADR 0006](decisions/0006-code-structure-and-documentation.md)).
 
 ## Domains (`src/`)
 
@@ -32,13 +42,13 @@ view / component  ->  hook (use-*.hook.ts)  ->  service (pure rules)  ->  store 
 | `settings/`     | Settings store and screen, export/import                                          |
 | `how-to-play/`  | Static guide                                                                      |
 | `ui/`           | Only import point for UI; `candidates/` holds the board and number pad            |
-| `shared/`       | Storage, navigation, validation and date helpers (never imports a domain)         |
+| `shared/`       | Navigation and save-status stores, storage, validation and date helpers (never imports a domain) |
 
 ## Key flows
 
 - **Start**: `main.tsx` installs the Trusted Types policy, creates the stores, awaits their rehydration
   (validated), renders, then registers the service worker. The puzzle stock refills in the generator worker.
-- **Move**: a tap goes through `use-game.hook.ts` to a pure `game.service.ts` function; `updateGame` stores the
+- **Move**: a tap goes through `game/hooks/use-game.hook.ts` to a pure `game/services/game.service.ts` function; `updateGame` stores the
   result and `persist` writes that one game row (autosave), including play time counted so far.
 - **New game**: a puzzle comes from the stock (instant) or the worker; any unfinished regular game is abandoned
   after confirmation; the stock refills in the background.

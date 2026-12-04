@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
-import { addElapsed, placeNumber, takeHint, toggleNote } from "@/game/game.service";
-import { createGameStore } from "@/game/game.store";
-import { DEFAULT_SETTINGS } from "@/settings/settings.constants";
-import { openDatabase, requestResult, transactionDone } from "@/shared/storage/indexed-db.utils";
-import { KEY_VALUE_STORE, RECORD_STORE, SCHEMA_VERSION } from "@/shared/storage/storage.constants";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
+import { addElapsed, placeNumber, takeHint, toggleNote } from "@/game/services/game.service";
+import { createGameStore } from "@/game/store/game.store";
+import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
+import {
+  KEY_VALUE_STORE,
+  RECORD_STORE,
+  SCHEMA_VERSION,
+} from "@/shared/constants/storage.constants";
+import { openDatabase, requestResult, transactionDone } from "@/shared/utils/indexed-db.utils";
 
 let dbCounter = 0;
 const uniqueDb = () => `sudoblo-test-games-${++dbCounter}`;

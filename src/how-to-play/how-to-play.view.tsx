@@ -3,9 +3,10 @@ import {
   HIDDEN_SINGLE_EXAMPLE,
   RULES_EXAMPLE,
   TIPS,
-} from "@/how-to-play/how-to-play.constants";
-import { useNavigation } from "@/shared/navigation/navigation.store";
-import type { Route } from "@/shared/navigation/navigation.types";
+} from "@/how-to-play/constants/how-to-play.constants";
+import { exampleBoard } from "@/how-to-play/utils/how-to-play.utils";
+import { useNavigate } from "@/shared/hooks/use-navigate.hook";
+import type { Route } from "@/shared/types/navigation.types";
 import { Button, SudokuBoard, Text, Title } from "@/ui/index";
 import "@/how-to-play/how-to-play.view.css";
 
@@ -15,19 +16,12 @@ export interface HowToPlayViewProps {
   returnTo: Route;
 }
 
-function boardOf(text: string) {
-  const values = Array.from(text, Number);
-  const givens = new Set(values.flatMap((value, cell) => (value ? [cell] : [])));
-
-  return { values, givens };
-}
-
-const rules = boardOf(RULES_EXAMPLE);
-const hiddenSingle = boardOf(HIDDEN_SINGLE_EXAMPLE);
+const rules = exampleBoard(RULES_EXAMPLE);
+const hiddenSingle = exampleBoard(HIDDEN_SINGLE_EXAMPLE);
 
 /** Static guide: the rules, how to use the app, and solving tips with small example boards. */
 export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
-  const navigate = useNavigation((state) => state.navigate);
+  const navigate = useNavigate();
 
   return (
     <main className="eink-how-to-play">

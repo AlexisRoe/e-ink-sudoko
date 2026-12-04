@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-04
+
+### Changed
+
+- Code structure: every domain keeps its screens at its root and splits everything else into kind folders
+  (`components/<name>/`, `hooks/`, `services/`, `store/`, `types/`, …), with tests next to the code they test
+  ([ADR 0006](docs/decisions/0006-code-structure-and-documentation.md)).
+- Screens only render: their logic moved into tested hooks (`use-game-screen`, `use-home`, `use-history`,
+  `use-data-transfer`, `use-preferences`, `use-refresh-flash`, `use-navigate`). Game rules stay in pure services.
+- Every type, interface, property and union variant has a JSDoc comment.
+- A convention test (`src/test/code-conventions.test.ts`) enforces folder placement, co-located tests, hook-only
+  access to logic and JSDoc coverage as part of `npm run check`.
+- `rolldown` (already installed through Vite) is now a pinned dev dependency, for the parser the convention test
+  uses.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
@@ -95,7 +110,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...v1.0.0
 [0.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.0...v0.1.1

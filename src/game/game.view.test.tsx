@@ -1,12 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
-import { placeNumber } from "@/game/game.service";
-import type { GameRecord } from "@/game/game.types";
-import { useNavigation } from "@/shared/navigation/navigation.store";
-import { HINTS_PER_GAME } from "@/sudoku/sudoku.constants";
-import { CLASSIC_PUZZLE, CLASSIC_SOLUTION } from "@/sudoku/sudoku.fixtures";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
+import { placeNumber } from "@/game/services/game.service";
+import type { GameRecord } from "@/game/types/game.types";
+import { useNavigation } from "@/shared/store/navigation.store";
+import { HINTS_PER_GAME } from "@/sudoku/constants/sudoku.constants";
+import { CLASSIC_PUZZLE, CLASSIC_SOLUTION } from "@/sudoku/fixtures/sudoku.fixtures";
 import {
   createTestServices,
   flushWrites,

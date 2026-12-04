@@ -73,7 +73,9 @@ apply the next time the app is opened, never during a game.
 
 A client-only React 19 + TypeScript app built with Vite. There is no backend: the static build is served from
 Cloudflare, and all state lives in the browser. Code is organised by domain (`game/`, `sudoku/`, `daily/`,
-`stats/`, `settings/`, …), and dependencies point inwards: view → hook → service → store.
+`stats/`, `settings/`, …), each split into kind folders (`components/`, `hooks/`, `services/`, `store/`,
+`types/`, …). Dependencies point inwards: view → hook → service → store. Views only render, hooks hold the logic,
+and every type is documented ([ADR 0006](docs/decisions/0006-code-structure-and-documentation.md)).
 
 ```mermaid
 flowchart TB

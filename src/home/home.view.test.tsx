@@ -1,12 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { dailySeed } from "@/daily/daily.service";
-import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
-import { placeNumber, toggleNote } from "@/game/game.service";
-import { DEFAULT_SETTINGS } from "@/settings/settings.constants";
+import { dailySeed } from "@/daily/services/daily.service";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
+import { placeNumber, toggleNote } from "@/game/services/game.service";
+import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
 import { localDateKey } from "@/shared/utils/date.utils";
-import { generatePuzzle } from "@/sudoku/generator.service";
+import { generatePuzzle } from "@/sudoku/services/generator.service";
 import { renderApp } from "@/test/app-test.utils";
 
 const today = () => localDateKey(new Date());

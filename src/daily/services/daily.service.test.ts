@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { dailyLevel, dailySeed, dailyStatus, openDailyGame } from "@/daily/services/daily.service";
+import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
+import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
+import { generatePuzzle } from "@/sudoku/services/generator.service";
+
+const DAY = "2026-12-04";
+
+describe("dailySeed", () => {
+  it("gives the same puzzle for the same date", () => {
+    expect(generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(DAY))).toEqual(
+      generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(DAY)),
+    );
+  });
+
+  it("gives different puzzles for different dates", () => {
+    const days = ["2026-12-04", "2026-12-05", "2027-12-04", "2026-01-01"];
+    const puzzles = days.map(
+      (day) => generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(day)).puzzle,
+    );
+    expect(new Set(puzzles).size).toBe(days.length);
+  });
+
+  it("is a stable value, so every device generates the same daily", () => {
+    expect(dailySeed(DAY)).toBe(dailySeed(DAY));
+    expect(Number.isInteger(dailySeed(DAY))).toBe(true);
+  });
+});
+
+describe("dailyStatus", () => {
+  const daily = (overrides = {}) => makeGame({ isDaily: true, dailyDate: DAY, ...overrides });
+
+  it("is not started without an attempt for the date", () => {
+    expect(dailyStatus([makeGame(), daily({ dailyDate: "2026-12-03" })], DAY)).toBe("not_started");
+  });
+
+  it("is in progress with an open attempt, which can be continued", () => {
+    const open = daily();
+    expect(dailyStatus([open], DAY)).toBe("in_progress");
+    expect(openDailyGame([open], DAY)).toBe(open);
+  });
+
+  it("is completed once completed, so it cannot be played again that day", () => {
+    const done = makeCompletedGame({ isDaily: true, dailyDate: DAY });
+    expect(dailyStatus([done], DAY)).toBe("completed");
+    expect(dailyStatus([done, daily()], DAY)).toBe("completed");
+  });
+
+  it("is solved once solved automatically, so it cannot be played again that day", () => {
+    const solved = makeCompletedGame({ isDaily: true, dailyDate: DAY, status: "auto_solved" });
+    expect(dailyStatus([solved], DAY)).toBe("solved");
+    expect(dailyLevel([solved], DAY, "expert")).toBe(solved.level);
+  });
+
+  it("is completed when one attempt was completed and another solved automatically", () => {
+    const done = makeCompletedGame({ isDaily: true, dailyDate: DAY });
+    const solved = makeCompletedGame({ isDaily: true, dailyDate: DAY, status: "auto_solved" });
+    expect(dailyStatus([solved, done], DAY)).toBe("completed");
+  });
+
+  it("can be restarted after an abandoned attempt", () => {
+    expect(dailyStatus([daily({ status: "abandoned", finishedAt: 1 })], DAY)).toBe("not_started");
+  });
+});
+
+describe("dailyLevel", () => {
+  it("is the preferred level while today's Daily is not started", () => {
+    expect(dailyLevel([], DAY, "expert")).toBe("expert");
+  });
+
+  it("is the level of the open attempt", () => {
+    const open = makeGame({ isDaily: true, dailyDate: DAY, level: "beginner" });
+    expect(dailyLevel([open], DAY, "expert")).toBe("beginner");
+  });
+
+  it("is the level of the completed attempt, even after a later abandoned one", () => {
+    const done = makeCompletedGame({ isDaily: true, dailyDate: DAY, level: "medium" });
+    expect(dailyLevel([done], DAY, "expert")).toBe("medium");
+  });
+
+  it("ignores abandoned attempts and other days", () => {
+    const games = [
+      makeGame({
+        isDaily: true,
+        dailyDate: DAY,
+        level: "beginner",
+        status: "abandoned",
+        finishedAt: 1,
+      }),
+      makeGame({ isDaily: true, dailyDate: "2026-12-03", level: "beginner" }),
+    ];
+    expect(dailyLevel(games, DAY, "expert")).toBe("expert");
+  });
+});

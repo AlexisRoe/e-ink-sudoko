@@ -1,6 +1,13 @@
 /** The subset of the Trusted Types API this app uses (not yet in TypeScript's DOM types). */
 interface TrustedTypesFactory {
-  createPolicy: (name: string, rules: { createScriptURL: (input: string) => string }) => unknown;
+  /** Registers a named policy; the browser routes script URL sinks through its rules. */
+  createPolicy: (name: string, rules: TrustedScriptUrlRules) => unknown;
+}
+
+/** Rules of the app's Trusted Types policy: only script URLs are ever created. */
+interface TrustedScriptUrlRules {
+  /** Returns the URL unchanged when it may be loaded; throws to refuse it. */
+  createScriptURL: (input: string) => string;
 }
 
 /** Same-origin script URLs the app may load: the service worker and built JS chunks (workers). */

@@ -60,29 +60,35 @@ containers, read [docs/agents/security-checklist.md](docs/agents/security-checkl
 <!-- myskill:begin code-conventions-ts content=0ed2c6edbd8a template=0ed2c6edbd8a -->
 ## Code structure and naming
 
-Code is organized **by domain** (the business concept it serves), not by technical kind; every file name says
-what is inside.
+Code is organized **by domain** (the business concept it serves), then **by kind** inside each domain; every
+file name says what is inside. Enforced by `src/test/code-conventions.test.ts`
+([ADR 0006](docs/decisions/0006-code-structure-and-documentation.md)).
 
 ```
 src/
-  app/                        entry, routing, providers, app-wide *.config.ts
-  <domain>/                   e.g. tasks/, billing/, auth/
-    task-list.component.tsx   UI (+ .component.css, .component.test.tsx); route screens are *.view.tsx
-    use-tasks.hook.ts         UI state and data access for components
-    tasks.service.ts          business logic, framework-free
-    tasks.controller.ts       transport only (HTTP / messages), delegates to the service
-    tasks.repository.ts       persistence (client state: tasks.store.ts)
-    tasks.types.ts            domain types and interfaces
-    tasks.constants.ts        fixed values of this domain
-    tasks.schema.ts / tasks.errors.ts / tasks.utils.ts   validation, domain errors, pure helpers
-  shared/                     cross-domain ui/, utils/, types/, constants/
+  app/                          entry, app.component.tsx (composition root), config/*.config.ts, types/
+  <domain>/                     e.g. game/, settings/
+    game.view.tsx               route screen at the domain root (+ .view.css, .view.test.tsx)
+    components/<name>/          <name>.component.tsx (+ .component.css, .component.test.tsx)
+    hooks/                      use-<name>.hook.ts: all UI state, orchestration and data access
+    services/                   <name>.service.ts: business rules, pure and framework-free
+    store/                      <name>.store.ts (zustand) and <name>-store.context.ts
+    types/ constants/ schema/ utils/ errors/ fixtures/ clients/ workers/   one kind per folder
+    <name>.integration.test.ts  tests across modules
+  shared/                       hooks/, store/, types/, utils/, constants/ (never imports a domain)
+  ui/                           index.ts (only UI import point), candidates/<name>/
 ```
 
+- Create a kind folder only when it has files. A test sits next to the file it tests (`foo.ts` <-> `foo.test.ts`).
+- **Views and components only render.** They never import `*.service`, `*.store`, `*.context`, `*.schema`,
+  `*.client` or `*.worker` modules; what they show and do comes from a hook. Pure UI state (an open menu page)
+  may stay in the component. Business rules stay in pure services that hooks call.
 - Filenames: lowercase kebab-case plus role suffix; hooks are `use-<something>.hook.ts`. Components and types
   PascalCase, functions camelCase, constants `SCREAMING_SNAKE_CASE`; `<Component>Props`, `Use<Hook>Return`.
-- Types live in their domain's `*.types.ts` (only a component's own props stay in the component file).
-- No magic values: `<domain>.constants.ts`, `shared/constants/`, or `app/*.config.ts` for tunables.
-- Dependencies point inward (component -> hook -> service -> repository); domains use each other only through
+- Types live in their domain's `types/*.types.ts` (only a component's own `Props` and a hook's own `Use<Hook>Return`
+  stay in their file).
+- No magic values: `<domain>/constants/`, `shared/constants/`, or `app/config/*.config.ts` for tunables.
+- Dependencies point inward (view/component -> hook -> service -> store); domains use each other only through
   exported functions and types; `shared/` never imports from a domain.
 - Direct imports, no `index.ts` barrels, `@/*` alias. Strict TypeScript: no `any`, `import type`, no enums
   (`as const` objects + unions). Biome lints and formats (2 spaces, double quotes, semicolons, 100 columns).
@@ -130,6 +136,8 @@ the code does what it should without reading it. Examples: [docs/agents/document
 - Every exported or public type, constant, function, method, hook, component and class states what it
   represents or does and why, when to use it, and its contract: results per situation, errors and when, side
   effects.
+- **Every** type and interface (exported or not), **every** property and method signature, every component prop
+  and every field of every union variant has its own JSDoc comment. Name inline object types instead of nesting them.
 - **Never describe the inner structure** (steps, loops, helper calls) and **never restate the types**; document
   a parameter only when it means more than its type says (unit, format, range, default).
 - Non-trivial functions include a usage example. Link `@see <url>` for external libraries.

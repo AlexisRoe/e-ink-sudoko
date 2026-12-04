@@ -1,17 +1,17 @@
 import { useEffect } from "react";
-import type { AppServices } from "@/app/app.types";
+import type { AppServices } from "@/app/types/app.types";
 import { GameView } from "@/game/game.view";
-import { GameStoreContext } from "@/game/game-store.context";
+import { GameStoreContext } from "@/game/store/game-store.context";
 import { HistoryView } from "@/history/history.view";
 import { HomeView } from "@/home/home.view";
 import { HowToPlayView } from "@/how-to-play/how-to-play.view";
 import { SettingsView } from "@/settings/settings.view";
-import { SettingsStoreContext } from "@/settings/settings-store.context";
-import { useNavigation } from "@/shared/navigation/navigation.store";
-import type { Route } from "@/shared/navigation/navigation.types";
-import { useStorageStatus } from "@/shared/storage/storage-status.store";
-import { PuzzleSourceContext } from "@/sudoku/puzzle-source.context";
-import { useStockRefill } from "@/sudoku/use-stock-refill.hook";
+import { SettingsStoreContext } from "@/settings/store/settings-store.context";
+import { useNavigation } from "@/shared/store/navigation.store";
+import { useStorageStatus } from "@/shared/store/storage-status.store";
+import type { Route } from "@/shared/types/navigation.types";
+import { useStockRefill } from "@/sudoku/hooks/use-stock-refill.hook";
+import { PuzzleSourceContext } from "@/sudoku/store/puzzle-source.context";
 import { Button, EinkProvider, Text } from "@/ui/index";
 import "@/app/app.component.css";
 
@@ -21,7 +21,14 @@ export interface AppProps {
   services: AppServices;
 }
 
-function Screen({ route }: { route: Route }) {
+/** Props accepted by {@link Screen}. */
+interface ScreenProps {
+  /** The screen to show. */
+  route: Route;
+}
+
+/** Shows the screen of a route; a game screen restarts its state when another game is opened. */
+function Screen({ route }: ScreenProps) {
   switch (route.name) {
     case "home":
       return <HomeView />;
