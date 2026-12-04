@@ -25,8 +25,8 @@ view / component  ->  hook (use-*.hook.ts)  ->  service (pure rules)  ->  store 
 | `app/`          | Entry (`main.tsx`), app shell and screen switch, services wiring, SW, Trusted Types |
 | `sudoku/`       | Engine: techniques, solver, rater, seeded generator, worker, puzzle stock         |
 | `game/`         | Game record, rules, store, game screen and its input model                        |
-| `daily/`        | Daily seed and status                                                             |
-| `stats/`        | Streaks, per-level best and average times                                         |
+| `daily/`        | Daily seed, status and level                                                      |
+| `stats/`        | Streaks, per-level best and average times, games per day                          |
 | `home/`         | Home screen                                                                       |
 | `history/`      | History screen                                                                    |
 | `settings/`     | Settings store and screen, export/import                                          |

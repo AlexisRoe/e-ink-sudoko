@@ -80,13 +80,14 @@ AC:
 
 - One **Daily** puzzle per calendar day (device local time), the same on every device. It is generated offline
   from a seed derived from the date.
-- Level: **Medium** (configurable in `sudoku.constants.ts`).
+- Level: the **Daily level** setting (default **Medium**). A Daily already started or finished keeps its level.
 - Once started, the daily puzzle is stored like any other game (puzzle and solution strings).
-- The home screen shows whether today's Daily is not started, in progress or completed.
+- The home screen shows whether today's Daily is not started, in progress, completed or solved automatically.
 
 AC:
 - The same date always produces the same daily puzzle; different dates produce different puzzles.
 - The daily puzzle can be completed only once per day; afterwards it is shown as completed.
+- A Daily solved automatically ("Solve puzzle") is done for that day too, without counting as completed.
 
 ## 3. Screens
 
@@ -127,7 +128,8 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 - **Cell first:** with no number selected, tapping an empty or user-filled cell opens a **number modal** (1–9 plus
   Erase). Choosing a number places it and closes the modal.
 - **Notes mode:** with Notes on, both input styles toggle a small pencil mark in the cell instead of placing a
-  number.
+  number. Turning notes mode on releases the selected number; while it is on, the board border is dashed and the
+  header reads "Notes mode". With the Notes setting off, the Notes button and the pencil marks are hidden.
 - **Given cells** (part of the original puzzle) are shown in bold and can never be changed.
 - **Highlight same number:** when a number is selected, or a filled cell is tapped, all cells with that number
   are emphasised (bold/underline). Notes containing that number are emphasised too.
@@ -164,8 +166,11 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 
 #### Menu (modal)
 
-Settings · How to play · New game · Abandon game · Home.
+Settings · How to play · New game · Solve puzzle · Abandon game · Home.
 
+- **Solve puzzle** asks for confirmation, fills in the solution and ends the game as solved automatically. The
+  board stays for inspection with the starting numbers inverted; New game and Home replace the controls. Such
+  games never count for statistics, best times or streaks.
 - **Abandon game** asks for confirmation, marks the game abandoned and returns home.
 - **Home** keeps the game in progress (it can be continued).
 
@@ -180,10 +185,11 @@ AC (selection):
 
 ### 3.3 History screen
 
-- Lists all games, newest first: level, date started, status (in progress, completed, abandoned), time, hints
-  used, mistakes, Daily marker.
+- Lists all games, newest first: level, date started, status (in progress, completed, abandoned, solved
+  automatically), time, hints used, mistakes, Daily marker.
 - Filter by level.
 - Per level: games completed, best time and average time.
+- A histogram of the games started per day over the last 30 days (following the level filter).
 - Tapping an in-progress game continues it.
 
 AC:
@@ -196,15 +202,17 @@ AC:
 | --------------------- | ------- | --------------------------------------------- |
 | Hints                 | On      | Shows the Hint button (3 per game)            |
 | Show errors           | Off     | Inverts wrong numbers on the board            |
+| Notes                 | On      | Shows the Notes button and pencil marks       |
 | Auto-remove notes     | On      | Placing a number clears it from related notes |
 | Highlight same number | On      | Emphasises equal numbers and notes            |
+| Daily level           | Medium  | Level of the next Daily puzzle (dropdown)     |
 
 Plus these actions:
 - **Refresh screen**: a full black/white flash to clear e-ink ghosting.
 - **Export data**: download all games and settings as a JSON file.
 - **Import data**: restore from such a file. The file is validated strictly; invalid files are rejected with a
   clear message and change nothing.
-- About: app version.
+- About: app name, version, the commit it was built from and the build time.
 
 Settings changes apply immediately (also mid-game) and are persisted. Each game stores a snapshot of the
 settings that were active, so history shows whether a game was played with hints or shown errors.
@@ -253,7 +261,7 @@ AC:
 | `board`, `notes` | Current state                                             |
 | `hintedCells`    | Indices of cells revealed by hints                        |
 | `moves`          | Undo history                                              |
-| `status`         | `in_progress` \| `completed` \| `abandoned`               |
+| `status`         | `in_progress` \| `completed` \| `abandoned` \| `auto_solved` |
 | `elapsedMs`      | Active play time                                          |
 | `hintsUsed`, `mistakes` | Counters                                           |
 | `settingsSnapshot` | Settings active during the game                         |

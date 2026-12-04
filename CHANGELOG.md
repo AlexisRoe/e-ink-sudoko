@@ -6,6 +6,39 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+### Added
+
+- History: a histogram of the games started per day over the last 30 days, following the level filter.
+- Settings › About: app name, version, the commit the build was made from (the merge commit on `main`) and the
+  build time.
+- Setting "Daily level" (dropdown, default Medium): the level a new Daily is generated with. A Daily already
+  started or finished keeps its level.
+- Setting "Notes" (default on): when off, the Notes button and pencil marks are hidden; stored notes are kept.
+- "Solve puzzle" in the game menu: after a confirmation it fills in the solution and ends the game as solved
+  automatically. The board stays for inspection with the starting numbers inverted. Such games never count for
+  statistics, best times or streaks; a Daily solved this way is done for the day.
+- Notes mode cue: the board border turns dashed and the header reads "Notes mode".
+- README: motivation, features, screenshots, architecture diagram, security summary, license.
+
+### Changed
+
+- Turning notes mode on releases the selected number.
+- Data schema version 2. Saved settings and games and version-1 backups are migrated on load or import.
+- The puzzle generator verifies every puzzle by independent search and by logic before using it.
+
+### Fixed
+
+- The frame of a selected or highlighted cell now covers all four grid lines evenly; it no longer looks shifted
+  inwards or open on some sides at box edges.
+
+### Security
+
+- Puzzles from the stored stock, worker replies and stored or imported games in progress are rejected unless they
+  have exactly one solution, so a tampered puzzle can no longer start a game that cannot be completed.
+- Build metadata comes only from validated commit hashes; git runs without a shell.
+
 ## [0.1.2] - 2026-12-04
 
 ### Added
@@ -62,7 +95,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...v1.0.0
 [0.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/releases/tag/v0.1.0
