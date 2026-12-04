@@ -20,8 +20,7 @@ Each concern gets its own workflow, so every check is a separate status that can
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | `lint.yml` (Lint)          | Biome, TypeScript                                                                                                                                                            | PRs, pushes to `main`                         |
 | `test.yml` (Test)          | Vitest with coverage thresholds                                                                                                                                              | PRs, pushes to `main`                         |
-| `build.yml` (Build)        | Production build                                                                                                                                                             | PRs, pushes to `main`                         |
-| `e2e.yml` (E2E)            | Playwright (offline play, update on next launch)                                                                                                                             | PRs, pushes to `main`                         |
+| `build.yml` (Build)        | Production build, then Playwright against that build (offline play, layout, keyboard, update on next launch)                                                                 | PRs, pushes to `main`                         |
 | `security.yml` (Security)  | Dependency review (PRs only, fails on high), `npm audit` + `npm audit signatures`, gitleaks scan of the full history, zizmor audit of the workflows                           | PRs, pushes to `main`, weekly, manual         |
 | `codeql.yml` (CodeQL)      | Static analysis of JavaScript/TypeScript                                                                                                                                     | PRs, pushes to `main`, weekly                 |
 | `pr-checks.yml` (PR checks) | PR description sections, Conventional Commits, gitleaks over the PR's commits                                                                                               | PRs                                           |
@@ -29,6 +28,10 @@ Each concern gets its own workflow, so every check is a separate status that can
 - Actions are pinned to commit SHAs. Workflows default to `permissions: contents: read` and checkouts use
   `persist-credentials: false`. A job gets write scopes only when its action needs them (CodeQL
   `security-events`, dependency review `pull-requests`). Superseded runs of the same ref are cancelled.
+- Playwright runs as a second job of `build.yml` (amended 2026-12-04). It downloads the build job's `dist/`
+  artifact instead of building again (`E2E_PREBUILT=1`), restores Chromium from a cache keyed on the
+  Playwright version, and uploads traces and the HTML report when it fails. The job keeps its name, so the
+  required check `Playwright` is unchanged.
 - zizmor is pinned to an exact version and fails the job on any finding. An intended exception is suppressed
   inline, with a reason.
 - Dependabot proposes npm and GitHub Actions updates weekly, grouped by minor and patch. It waits 7 days after a
