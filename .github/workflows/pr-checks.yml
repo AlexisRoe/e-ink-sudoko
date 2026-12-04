@@ -1,0 +1,79 @@
+# Guardrails for every pull request: the description documents the task and its proof, every commit
+# follows Conventional Commits 1.0.0, and no commit adds a secret.
+# Actions are pinned to commit SHAs; untrusted PR data only reaches scripts through environment variables.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    name: Description has the required sections
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR description sections
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          missing=0
+          for section in "## Task" "## Implemented" "## Proof" "## How it was verified"; do
+            if ! printf '%s\n' "$BODY" | tr -d '\r' | grep -qE "^${section}[[:space:]]*$"; then
+              echo "::error::The PR description is missing the section '${section}'."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  commits:
+    name: Commits follow Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check commit messages
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([[:alnum:]._/-]+\))?!?: [^[:space:]].*$'
+          bad=0
+          while IFS= read -r sha; do
+            subject=$(git log -1 --format=%s "$sha")
+            if ! [[ $subject =~ $pattern ]]; then
+              echo "::error::Commit ${sha} does not follow Conventional Commits (https://www.conventionalcommits.org/en/v1.0.0/):"
+              printf '    %s\n' "$subject"
+              bad=1
+            fi
+          done < <(git rev-list --no-merges "${BASE}..${HEAD}")
+          exit "$bad"
+
+  secrets:
+    name: No secrets in the commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned version, verified checksum)
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan the commits of this PR
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --log-opts="${BASE}..${HEAD}" .

@@ -1,0 +1,23 @@
+{
+  "name": "sudoblo",
+  "version": "0.1.0",
+  "description": "An offline first pwa, build with security-by-design, especially meant to being played on e-ink display with low latency",
+  "keywords": [
+    "vite",
+    "pwa",
+    "e-ink",
+    "eink",
+    "sudoko",
+    "game"
+  ],
+  "homepage": "https://github.com/AlexisRoe/e-ink-sudoko#readme",
+  "bugs": {
+    "url": "https://github.com/AlexisRoe/e-ink-sudoko/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexisRoe/e-ink-sudoko.git"
+  },
+  "license": "MIT",
+  "author": "Alexis Roehrling"
+}

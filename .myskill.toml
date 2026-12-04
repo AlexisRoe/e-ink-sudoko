@@ -1,0 +1,14 @@
+# Answers given to `myskill create`. `myskill sync` re-renders the managed blocks from them;
+# edit a value here and run `myskill sync` to apply it.
+version = 1
+stack = "typescript-react-vite"
+mode = "AGENTS.md"
+blocks = ["code-conventions-ts", "testing-vitest", "css-bem", "e-ink-ui", "local-first-pwa"]
+
+[values]
+bem_prefix = "eink"
+check = "npm run check"
+commands = "npm ci             # install from the lockfile\nnpm run dev        # vite dev server\nnpm run build      # tsc -b && vite build\nnpm run typecheck  # tsc --noEmit\nnpm run lint       # biome check\nnpm run format     # biome format --write .\nnpm test           # vitest run\nnpm run security   # npm audit\nnpm run check      # lint + typecheck + test + build"
+project_name = "e-ink-sudoko"
+purpose = "An offline first pwa sudoko game, intented to be played on low-latency e-ink display in portrait mode"
+single_test = "npx vitest run path/to/file.test.ts"
