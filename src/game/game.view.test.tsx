@@ -1,0 +1,437 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
+import { placeNumber } from "@/game/game.service";
+import type { GameRecord } from "@/game/game.types";
+import { useNavigation } from "@/shared/navigation/navigation.store";
+import { HINTS_PER_GAME } from "@/sudoku/sudoku.constants";
+import { CLASSIC_PUZZLE, CLASSIC_SOLUTION } from "@/sudoku/sudoku.fixtures";
+import {
+  createTestServices,
+  flushWrites,
+  type RenderAppOptions,
+  renderApp,
+} from "@/test/app-test.utils";
+
+/** The cell button at 1-based row and column. */
+const cell = (row: number, col: number) =>
+  screen.getByRole("button", { name: new RegExp(`^Row ${row}, column ${col},`) });
+const key = (digit: number) =>
+  within(screen.getByRole("group", { name: "Numbers" })).getByRole("button", {
+    name: new RegExp(`^${digit},`),
+  });
+const tool = (name: string | RegExp) => screen.getByRole("button", { name });
+
+/** Row 1, column 3 is empty in the classic puzzle; its solution is 4. */
+const EMPTY = { row: 1, col: 3, index: 2, solution: 4, wrong: 9 };
+
+async function openGame(game: GameRecord = makeGame(), options: RenderAppOptions = {}) {
+  const result = await renderApp({ ...options, games: [game, ...(options.games ?? [])] });
+  useNavigation.getState().navigate({ name: "game", gameId: game.id });
+  await screen.findByRole("table", { name: "Puzzle" });
+  const stored = () => result.services.games.getState().games[game.id] as GameRecord;
+  return { ...result, stored };
+}
+
+describe("Game screen layout", () => {
+  it("shows level, menu, board, number row and tools, and no timer", async () => {
+    await openGame(makeGame({ level: "medium", elapsedMs: 754_000 }));
+    expect(screen.getByText("Medium")).toBeInTheDocument();
+    expect(tool("Menu")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Row \d, column \d,/ })).toHaveLength(81);
+    expect(
+      within(screen.getByRole("group", { name: "Numbers" })).getAllByRole("button"),
+    ).toHaveLength(9);
+    for (const name of ["Undo", "Erase", "Notes", `Hint ${HINTS_PER_GAME}`]) {
+      expect(tool(name)).toBeInTheDocument();
+    }
+    expect(screen.queryByText(/12:34|\d+:\d\d/)).not.toBeInTheDocument();
+  });
+
+  it("shows how many of each number are missing and marks done numbers", async () => {
+    const fives = [...CLASSIC_PUZZLE].filter((c) => c === "5").length;
+    await openGame();
+    expect(key(5)).toHaveAccessibleName(`5, ${9 - fives} left`);
+  });
+});
+
+describe("Number-first input", () => {
+  it("places the selected number in each tapped cell and clears it on a second tap", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(4));
+    expect(key(4)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/^Row 1, column 3, 4/);
+    expect(stored().board.charAt(EMPTY.index)).toBe("4");
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/^Row 1, column 3, empty/);
+  });
+
+  it("deselects the number when it is tapped again", async () => {
+    await openGame();
+    await userEvent.click(key(4));
+    await userEvent.click(key(4));
+    expect(key(4)).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(screen.getByRole("dialog", { name: "Number for row 1, column 3" })).toBeInTheDocument();
+  });
+});
+
+describe("Cell-first input", () => {
+  it("opens the number modal for an empty cell and places the chosen number", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = screen.getByRole("dialog", { name: "Number for row 1, column 3" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "4" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(stored().board.charAt(EMPTY.index)).toBe("4");
+  });
+
+  it("results in the same board state as number-first input", async () => {
+    const numberFirst = await openGame(makeGame({ id: "00000000-0000-4000-8000-0000000000a1" }));
+    await userEvent.click(key(4));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const a = numberFirst.stored();
+    numberFirst.unmount();
+
+    const cellFirst = await openGame(makeGame({ id: "00000000-0000-4000-8000-0000000000a2" }));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "4" }));
+    const b = cellFirst.stored();
+    expect({ board: b.board, notes: b.notes, moves: b.moves, mistakes: b.mistakes }).toEqual({
+      board: a.board,
+      notes: a.notes,
+      moves: a.moves,
+      mistakes: a.mistakes,
+    });
+  });
+
+  it("erases a cell from the modal", async () => {
+    const game = placeNumber(makeGame(), EMPTY.index, 7, { autoRemoveNotes: true }, TEST_NOW);
+    const { stored } = await openGame(game);
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Erase" }),
+    );
+    expect(stored().board.charAt(EMPTY.index)).toBe("0");
+  });
+});
+
+describe("Notes mode", () => {
+  it("toggles pencil marks with number-first input", async () => {
+    await openGame();
+    await userEvent.click(tool("Notes"));
+    expect(tool("Notes")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(key(1));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await userEvent.click(key(2));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/empty, selected, notes 1 2$/);
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/empty, selected, notes 1$/);
+  });
+
+  it("toggles pencil marks with cell-first input", async () => {
+    await openGame();
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "Note for row 1, column 3" })).getByRole("button", {
+        name: "6",
+      }),
+    );
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/notes 6/);
+  });
+});
+
+describe("Locked cells", () => {
+  it("never change a given cell, by any input", async () => {
+    const { stored } = await openGame();
+    const before = stored();
+    await userEvent.click(cell(1, 1)); // given 5, no number selected: no modal
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(tool("Erase"));
+    await userEvent.click(key(3));
+    await userEvent.click(cell(1, 1));
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(cell(1, 1));
+    expect(stored().board).toBe(before.board);
+    expect(stored().notes).toEqual(before.notes);
+    expect(cell(1, 1)).toHaveAccessibleName(/^Row 1, column 1, 5, given/);
+  });
+
+  it("never change a hinted cell, including Erase", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(tool(`Hint ${HINTS_PER_GAME}`));
+    const hinted = stored().hintedCells[0] as number;
+    const row = Math.floor(hinted / 9) + 1;
+    const col = (hinted % 9) + 1;
+    const value = stored().board.charAt(hinted);
+    await userEvent.click(cell(row, col));
+    await userEvent.click(tool("Erase"));
+    await userEvent.click(key((Number(value) % 9) + 1));
+    await userEvent.click(cell(row, col));
+    expect(stored().board.charAt(hinted)).toBe(value);
+  });
+});
+
+describe("Tools", () => {
+  it("Erase clears the player's number and notes of the selected cell", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(7));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await userEvent.click(key(7));
+    await userEvent.click(tool("Erase"));
+    expect(stored().board.charAt(EMPTY.index)).toBe("0");
+  });
+
+  it("Undo restores the previous board and notes, also after a reload", async () => {
+    const { stored, services, unmount } = await openGame();
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(key(4));
+    await userEvent.click(cell(1, 4)); // note 4 in a related cell
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col)); // place 4: auto-removes the note
+    expect(cell(1, 4)).toHaveAccessibleName("Row 1, column 4, empty");
+    const gameId = stored().id;
+    unmount();
+    await flushWrites(services.dbName);
+
+    // A fresh app on the same device storage: everything comes back from IndexedDB.
+    await renderApp({}, createTestServices(services.dbName));
+    useNavigation.getState().navigate({ name: "game", gameId });
+    await screen.findByRole("table", { name: "Puzzle" });
+    await userEvent.click(tool("Undo"));
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/^Row 1, column 3, empty/);
+    expect(cell(1, 4)).toHaveAccessibleName("Row 1, column 4, empty, notes 4");
+  });
+
+  it("autosaves after every move", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(4));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(stored().moves).toHaveLength(1);
+    await userEvent.click(cell(1, 4));
+    expect(stored().moves).toHaveLength(2);
+  });
+});
+
+describe("Hints", () => {
+  it("fills the next deducible cell correctly, selects it and counts down", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(tool(`Hint ${HINTS_PER_GAME}`));
+    const [hinted] = stored().hintedCells;
+    expect(hinted).toBeDefined();
+    const index = hinted as number;
+    expect(stored().board.charAt(index)).toBe(CLASSIC_SOLUTION.charAt(index));
+    expect(cell(Math.floor(index / 9) + 1, (index % 9) + 1)).toHaveAccessibleName(/hint, selected/);
+    expect(tool(`Hint ${HINTS_PER_GAME - 1}`)).toBeEnabled();
+  });
+
+  it("is disabled and shows 0 when no hints are left", async () => {
+    const { stored } = await openGame();
+    for (let left = HINTS_PER_GAME; left > 0; left--) {
+      await userEvent.click(tool(`Hint ${left}`));
+    }
+    expect(tool("Hint 0")).toBeDisabled();
+    await userEvent.click(tool("Hint 0"));
+    expect(stored().hintsUsed).toBe(HINTS_PER_GAME);
+  });
+
+  it("is hidden when hints are disabled", async () => {
+    await openGame(makeGame(), { settings: { hints: false } });
+    expect(screen.queryByRole("button", { name: /^Hint/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Show errors", () => {
+  async function withEntries(showErrors: boolean) {
+    let game = makeGame();
+    game = placeNumber(game, EMPTY.index, EMPTY.wrong, { autoRemoveNotes: true }, TEST_NOW);
+    game = placeNumber(
+      game,
+      3,
+      Number(CLASSIC_SOLUTION.charAt(3)),
+      { autoRemoveNotes: true },
+      TEST_NOW,
+    );
+    return openGame(game, { settings: { showErrors } });
+  }
+
+  const inverted = () =>
+    screen
+      .getAllByRole("button", { name: /^Row/ })
+      .filter((button) => button.classList.contains("eink-sudoku-board__cell--error"));
+
+  it("inverts exactly the wrong cells when on", async () => {
+    await withEntries(true);
+    expect(inverted().map((button) => button.getAttribute("aria-label"))).toEqual([
+      `Row 1, column 3, ${EMPTY.wrong}, wrong`,
+    ]);
+  });
+
+  it("inverts nothing when off", async () => {
+    await withEntries(false);
+    expect(inverted()).toHaveLength(0);
+  });
+
+  it("takes effect immediately when switched on mid-game", async () => {
+    const { services } = await withEntries(false);
+    services.settings.getState().setSetting("showErrors", true);
+    await waitFor(() => expect(inverted()).toHaveLength(1));
+  });
+
+  it("counts mistakes whatever the setting", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(EMPTY.wrong));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(stored().mistakes).toBe(1);
+  });
+});
+
+describe("Highlight same number", () => {
+  it("emphasises all cells with the selected number", async () => {
+    await openGame();
+    await userEvent.click(key(5));
+    const highlighted = screen
+      .getAllByRole("button", { name: /^Row/ })
+      .filter((button) => button.classList.contains("eink-sudoku-board__cell--highlighted"));
+    const fives = [...CLASSIC_PUZZLE].filter((c) => c === "5").length;
+    expect(highlighted).toHaveLength(fives);
+  });
+
+  it("emphasises nothing when the setting is off", async () => {
+    await openGame(makeGame(), { settings: { highlightSameNumber: false } });
+    await userEvent.click(key(5));
+    const highlighted = document.querySelectorAll(".eink-sudoku-board__cell--highlighted");
+    expect(highlighted).toHaveLength(0);
+  });
+});
+
+describe("Completion", () => {
+  it("locks the board, stores the game as completed and shows the finish screen", async () => {
+    let game = makeGame({ level: "beginner", elapsedMs: 125_000 });
+    for (let i = 0; i < 81; i++) {
+      if (i !== EMPTY.index && CLASSIC_PUZZLE.charAt(i) === "0") {
+        game = placeNumber(
+          game,
+          i,
+          Number(CLASSIC_SOLUTION.charAt(i)),
+          { autoRemoveNotes: true },
+          TEST_NOW,
+        );
+      }
+    }
+    const { stored } = await openGame(game);
+    await userEvent.click(key(EMPTY.solution));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+
+    expect(stored().status).toBe("completed");
+    expect(stored().finishedAt).not.toBeNull();
+    const panel = screen.getByRole("region", { name: /Solved/ });
+    expect(panel).toHaveTextContent("Beginner");
+    expect(panel).toHaveTextContent("2:05");
+    expect(panel).toHaveTextContent("Hints used0");
+    expect(panel).toHaveTextContent("Mistakes0");
+    expect(panel).toHaveTextContent("New best time");
+    expect(screen.queryByRole("group", { name: "Numbers" })).not.toBeInTheDocument();
+
+    await userEvent.click(cell(1, 4));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("offers a new game of the same level and Home", async () => {
+    const { services } = await openGame(makeCompletedGame({ level: "expert" }));
+    await userEvent.click(
+      within(screen.getByRole("region", { name: /Solved/ })).getByRole("button", {
+        name: "New game",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        Object.values(services.games.getState().games).filter((g) => g.status === "in_progress"),
+      ).toHaveLength(1),
+    );
+    const fresh = Object.values(services.games.getState().games).find(
+      (g) => g.status === "in_progress",
+    );
+    expect(fresh?.level).toBe("expert");
+  });
+
+  it("does not claim a new best time when slower than before", async () => {
+    const earlier = makeCompletedGame({ elapsedMs: 10_000 });
+    await openGame(makeCompletedGame({ elapsedMs: 60_000 }), { games: [earlier] });
+    expect(screen.getByRole("region", { name: /Solved/ })).not.toHaveTextContent("New best time");
+  });
+});
+
+describe("Menu", () => {
+  const openMenu = () => userEvent.click(tool("Menu"));
+  const menu = () => screen.getByRole("dialog", { name: "Menu" });
+
+  it("lists Settings, How to play, New game, Abandon game and Home", async () => {
+    await openGame();
+    await openMenu();
+    for (const name of ["Settings", "How to play", "New game", "Abandon game", "Home"]) {
+      expect(within(menu()).getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("Abandon game asks for confirmation, marks the game abandoned and returns home", async () => {
+    const { stored } = await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Abandon game" }));
+    const confirm = screen.getByRole("dialog", { name: "Abandon game?" });
+    expect(stored().status).toBe("in_progress");
+    await userEvent.click(within(confirm).getByRole("button", { name: "Abandon game" }));
+    expect(stored().status).toBe("abandoned");
+    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+  });
+
+  it("Home keeps the game in progress so it can be continued", async () => {
+    const { stored } = await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Home" }));
+    expect(stored().status).toBe("in_progress");
+    expect(screen.getByRole("region", { name: "Continue" })).toBeInTheDocument();
+  });
+
+  it("How to play returns to the unchanged game", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(4));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const before = stored();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "How to play" }));
+    expect(screen.getByRole("heading", { name: "How to play" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+    expect(stored().board).toBe(before.board);
+    expect(stored().moves).toEqual(before.moves);
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/^Row 1, column 3, 4/);
+  });
+
+  it("New game abandons the current regular game and starts the chosen level", async () => {
+    const { stored, services } = await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "New game" }));
+    const dialog = screen.getByRole("dialog", { name: "New game" });
+    expect(dialog).toHaveTextContent("abandons your unfinished game");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Medium" }));
+    await waitFor(() => expect(stored().status).toBe("abandoned"));
+    const fresh = Object.values(services.games.getState().games).find(
+      (g) => g.status === "in_progress",
+    );
+    expect(fresh?.level).toBe("medium");
+  });
+
+  it("Settings opens the settings and Back returns to the game", async () => {
+    await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Settings" }));
+    expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+  });
+});

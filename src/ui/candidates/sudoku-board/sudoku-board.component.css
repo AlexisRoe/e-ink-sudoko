@@ -1,0 +1,143 @@
+/*
+ * Sudoku board candidate. Sizes scale with the board's width (container query units), so the board
+ * fills the portrait screen on any device. The scale factors are this component's tokens.
+ */
+.eink-sudoku-board {
+  --eink-sudoku-board-value-size: calc(100cqi / 15);
+  --eink-sudoku-board-note-size: calc(100cqi / 44);
+  --eink-sudoku-board-highlight-frame: var(--eink-border-width-thick);
+  --eink-sudoku-board-selected-frame: calc(var(--eink-border-width-thick) * 2);
+
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  inline-size: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: var(--eink-border-thick);
+  background-color: var(--eink-color-secondary);
+  color: var(--eink-color-primary);
+  user-select: none;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.eink-sudoku-board__body {
+  display: contents;
+}
+
+.eink-sudoku-board__row {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  min-block-size: 0;
+}
+
+.eink-sudoku-board__gridcell {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+}
+
+.eink-sudoku-board__cell {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-end: var(--eink-border-thin);
+  border-block-end: var(--eink-border-thin);
+  background-color: var(--eink-color-secondary);
+  color: var(--eink-color-primary);
+  font-family: var(--eink-font-family-secondary);
+  font-size: var(--eink-sudoku-board-value-size);
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.eink-sudoku-board--readonly .eink-sudoku-board__cell {
+  cursor: default;
+}
+
+.eink-sudoku-board__gridcell:nth-child(9) .eink-sudoku-board__cell {
+  border-inline-end: 0;
+}
+
+.eink-sudoku-board__row:last-child .eink-sudoku-board__cell {
+  border-block-end: 0;
+}
+
+.eink-sudoku-board__cell--box-right {
+  border-inline-end: var(--eink-border-thick);
+}
+
+.eink-sudoku-board__cell--box-bottom {
+  border-block-end: var(--eink-border-thick);
+}
+
+.eink-sudoku-board__cell--given {
+  font-weight: 700;
+}
+
+.eink-sudoku-board__cell--hinted .eink-sudoku-board__value {
+  text-decoration: underline double;
+  text-underline-offset: var(--eink-size-4);
+}
+
+.eink-sudoku-board__cell--highlighted {
+  outline: var(--eink-sudoku-board-highlight-frame) solid var(--eink-color-primary);
+  outline-offset: calc(var(--eink-sudoku-board-highlight-frame) * -1);
+}
+
+.eink-sudoku-board__cell--highlighted .eink-sudoku-board__value {
+  font-weight: 700;
+  text-decoration-line: underline;
+  text-underline-offset: var(--eink-size-4);
+}
+
+.eink-sudoku-board__cell--selected {
+  outline: var(--eink-sudoku-board-selected-frame) solid var(--eink-color-primary);
+  outline-offset: calc(var(--eink-sudoku-board-selected-frame) * -1);
+}
+
+.eink-sudoku-board__cell--error {
+  background-color: var(--eink-color-primary);
+  color: var(--eink-color-secondary);
+}
+
+.eink-sudoku-board__cell--error.eink-sudoku-board__cell--selected,
+.eink-sudoku-board__cell--error.eink-sudoku-board__cell--highlighted {
+  outline-color: var(--eink-color-secondary);
+}
+
+.eink-sudoku-board__notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  inline-size: 100%;
+  block-size: 100%;
+  font-family: var(--eink-font-family-secondary);
+  font-size: var(--eink-sudoku-board-note-size);
+  line-height: 1;
+}
+
+.eink-sudoku-board__note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eink-sudoku-board__note--highlighted {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.eink-sudoku-board .eink-sudoku-board__cell:focus-visible {
+  outline: var(--eink-sudoku-board-selected-frame) dashed var(--eink-color-primary);
+  outline-offset: calc(var(--eink-sudoku-board-selected-frame) * -1);
+}

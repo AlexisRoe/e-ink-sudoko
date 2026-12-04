@@ -1,0 +1,6 @@
+.eink-number-modal__digits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--eink-size-8);
+  margin-block-end: var(--eink-size-8);
+}

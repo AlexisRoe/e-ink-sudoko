@@ -1,0 +1,45 @@
+.eink-how-to-play {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-24);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--eink-size-720);
+  margin-inline: auto;
+  padding: var(--eink-size-24) var(--eink-size-16);
+}
+
+.eink-how-to-play__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--eink-size-8);
+  padding-block-end: var(--eink-size-16);
+  border-block-end: var(--eink-border-thick);
+}
+
+.eink-how-to-play__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-12);
+}
+
+.eink-how-to-play__example {
+  inline-size: 100%;
+  max-inline-size: var(--eink-size-320);
+}
+
+.eink-how-to-play__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-8);
+  margin: 0;
+}
+
+.eink-how-to-play__list dt {
+  font-weight: 700;
+}
+
+.eink-how-to-play__list dd {
+  margin: 0;
+}

@@ -1,0 +1,14 @@
+.eink-app {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.eink-app__banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eink-size-16);
+  padding: var(--eink-size-16);
+  border-block-end: var(--eink-border-thick);
+}

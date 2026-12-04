@@ -1,0 +1,2 @@
+# Reject commit messages that don't follow Conventional Commits 1.0.0 (rules: commitlint.config.mjs).
+npx --no -- commitlint --edit "$1"

@@ -1,0 +1,15 @@
+.eink-game-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eink-size-4) var(--eink-size-16);
+}
+
+.eink-game-result__title {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.eink-game-result__status {
+  text-decoration: underline;
+}
