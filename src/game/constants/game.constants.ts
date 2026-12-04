@@ -36,3 +36,6 @@ export const STATUS_LABELS: Readonly<Record<GameStatus, string>> = {
   abandoned: "Abandoned",
   auto_solved: "Solved automatically",
 };
+
+/** Header text after a hint that no known technique explains (the solution value was revealed). */
+export const REVEALED_HINT_LABEL = "Hint: revealed";

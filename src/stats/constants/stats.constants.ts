@@ -9,3 +9,6 @@ export const HEAT_LEVEL_MAX = 5;
 
 /** Days per heatmap column, Monday first. */
 export const DAYS_PER_WEEK = 7;
+
+/** Factor that turns a share (0–1) into a percentage. */
+export const PERCENT = 100;

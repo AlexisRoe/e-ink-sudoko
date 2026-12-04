@@ -27,6 +27,40 @@ describe("useGameScreen", () => {
     expect(result.current.title).toBe("Notes mode");
   });
 
+  it("titles the screen with the technique of the last hint", async () => {
+    const game = makeGame();
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    act(() => result.current.play.hint());
+    expect(result.current.title).toMatch(/^Hint: (Naked|Hidden) single$/);
+  });
+
+  it("says a hint was revealed when no known technique finds its cell", async () => {
+    // On an empty board no technique applies, so the hint reveals a cell instead.
+    const empty = "0".repeat(81);
+    const game = makeGame({ puzzle: empty, board: empty });
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    act(() => result.current.play.hint());
+    expect(result.current.title).toBe("Hint: revealed");
+  });
+
+  it.each([
+    ["restarts the puzzle", "restart"],
+    ["fills in all notes", "fillNotes"],
+  ] as const)("%s from the menu and closes it", async (_, action) => {
+    const game = makeGame();
+    const { result, services } = await renderAppHook(() => useGameScreen(game.id), {
+      games: [game],
+    });
+    act(() => result.current.play.selectCell(2));
+    act(() => result.current.play.typeDigit(9));
+    act(() => result.current.openMenu());
+    act(() => result.current[action]());
+    expect(result.current.menuOpen).toBe(false);
+    const saved = services.games.getState().games[game.id];
+    expect(saved?.board.charAt(2)).toBe(action === "restart" ? "0" : "9");
+    if (action === "fillNotes") expect(saved?.moves.at(-1)?.type).toBe("note");
+  });
+
   it("has an empty title and nothing to play for an unknown game", async () => {
     const { result } = await renderAppHook(() => useGameScreen("missing"));
     expect(result.current.title).toBe("");

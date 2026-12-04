@@ -16,6 +16,7 @@ describe("How to play screen", () => {
       "Notes",
       "Hints",
       "Show errors",
+      "Menu",
       "The Daily",
     ]) {
       expect(screen.getByText(term)).toBeInTheDocument();

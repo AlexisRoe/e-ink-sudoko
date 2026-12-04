@@ -12,7 +12,7 @@ import {
 } from "@/home/constants/home.constants";
 import type { ContinueCard, DailyCard } from "@/home/types/home.types";
 import { useNavigate } from "@/shared/hooks/use-navigate.hook";
-import { computeStreaks } from "@/stats/services/stats.service";
+import { computeStreaks, dailyStreaks } from "@/stats/services/stats.service";
 import type { Streaks } from "@/stats/types/stats.types";
 import { CELL_COUNT, LEVEL_LABELS } from "@/sudoku/constants/sudoku.constants";
 import type { Level } from "@/sudoku/types/sudoku.types";
@@ -23,6 +23,8 @@ export interface UseHomeReturn {
   dateLabel: string;
   /** Current and best day streaks. */
   streaks: Streaks;
+  /** Current run of days with a completed Daily. */
+  dailyStreak: number;
   /** The game "Continue" resumes; `null` when every game is finished. */
   continueGame: ContinueCard | null;
   /** Today's Daily. */
@@ -76,6 +78,7 @@ export function useHome(now: () => number = Date.now): UseHomeReturn {
   return {
     dateLabel: today.toLocaleDateString(HOME_DATE_LOCALE, HOME_DATE_FORMAT),
     streaks: computeStreaks(Object.values(games), today),
+    dailyStreak: dailyStreaks(Object.values(games), today).current,
     continueGame: unfinished && {
       text: `${unfinished.isDaily ? "Daily · " : ""}${LEVEL_LABELS[unfinished.level]} · ${placedCount(unfinished)}/${CELL_COUNT}`,
       open: () => navigate({ name: "game", gameId: unfinished.id }),

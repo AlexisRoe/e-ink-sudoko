@@ -25,6 +25,7 @@ describe("useHome", () => {
     expect(result.current.continueGame).toBeNull();
     expect(result.current.results).toEqual([]);
     expect(result.current.streaks).toEqual({ current: 0, best: 0 });
+    expect(result.current.dailyStreak).toBe(0);
   });
 
   it("offers the unfinished game with its level and progress, and opens it", async () => {

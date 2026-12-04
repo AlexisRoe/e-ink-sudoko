@@ -10,6 +10,11 @@ export interface Settings {
   /** Inverts every user-filled number that differs from the solution. */
   showErrors: boolean;
   /**
+   * Strikes through every number that repeats in its row, column or box. Unlike `showErrors` it
+   * only points out what the board already shows, never compares with the solution.
+   */
+  showConflicts: boolean;
+  /**
    * Offers pencil marks: shows the Notes button and the notes on the board. When off, notes mode
    * ends and existing notes are hidden, not deleted; they reappear when it is turned on again.
    */

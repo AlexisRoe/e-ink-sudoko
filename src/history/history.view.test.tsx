@@ -56,13 +56,15 @@ describe("History screen", () => {
     for (const row of rows()) expect(row).toHaveTextContent("Beginner");
   });
 
-  it("shows completed count, best and average time per level from completed games only", async () => {
+  it("shows completed count, completion rate, best and average time per level", async () => {
     await openHistory();
     const stats = screen.getByRole("table", { name: "Statistics per level" });
+    expect(within(stats).getByRole("columnheader", { name: "Rate" })).toBeInTheDocument();
     const beginner = within(stats).getByRole("row", { name: /Beginner/ });
-    expect(beginner).toHaveTextContent("Beginner22:003:00");
+    // 2 completed, 1 abandoned: 67 %.
+    expect(beginner).toHaveTextContent("Beginner267%2:003:00");
     const expert = within(stats).getByRole("row", { name: /Expert/ });
-    expect(expert).toHaveTextContent("Expert0––");
+    expect(expert).toHaveTextContent("Expert0–––");
   });
 
   it("continues an in-progress game when tapped", async () => {

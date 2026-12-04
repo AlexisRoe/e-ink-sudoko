@@ -20,6 +20,7 @@ describe("Home screen", () => {
     }
     expect(screen.getByRole("region", { name: "The Daily" })).toHaveTextContent("Not started");
     expect(screen.getByRole("region", { name: "Streaks" })).toHaveTextContent("0Day streak");
+    expect(screen.getByRole("region", { name: "Streaks" })).toHaveTextContent("0Daily streak");
     for (const name of ["History", "Settings", "How to play"]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
@@ -148,6 +149,28 @@ describe("Home screen", () => {
     const streaks = screen.getByRole("region", { name: "Streaks" });
     expect(streaks).toHaveTextContent("3Day streak");
     expect(streaks).toHaveTextContent("3Best streak");
+  });
+
+  it("shows the Daily streak, counting only days with a completed Daily", async () => {
+    const day = (offset: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() - offset);
+      date.setHours(12, 0, 0, 0);
+      return date;
+    };
+    const games = [0, 1, 2].map((offset) =>
+      makeCompletedGame({
+        isDaily: offset < 2,
+        dailyDate: offset < 2 ? localDateKey(day(offset)) : null,
+        createdAt: day(offset).getTime() - 1000,
+        finishedAt: day(offset).getTime(),
+        updatedAt: day(offset).getTime(),
+      }),
+    );
+    await renderApp({ games });
+    const streaks = screen.getByRole("region", { name: "Streaks" });
+    expect(streaks).toHaveTextContent("3Day streak");
+    expect(streaks).toHaveTextContent("2Daily streak");
   });
 
   describe("The Daily", () => {
