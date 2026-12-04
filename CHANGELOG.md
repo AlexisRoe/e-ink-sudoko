@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+### Changed
+
+- History: the games started per day over the last 30 days are shown as a heatmap from the UI library instead
+  of a column chart. Each column is a week (Monday at the top) and each day is shaded by the games started on
+  it, darkest at five or more. Every day has a screen-reader label such as "2026-12-04: 3 games". The level
+  filter still applies.
+- History: the summary ("N games in the last 30 days, most on one day: N.") sits right under the section title,
+  above the heatmap. The legend ("Less" to "More") starts at the left edge with extra space above it.
+
 ## [1.0.1] - 2026-12-04
 
 ### Changed
@@ -110,7 +121,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...v1.0.0
 [0.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.1...v0.1.2
