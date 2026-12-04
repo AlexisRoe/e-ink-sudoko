@@ -5,6 +5,7 @@ import {
   formatDateTime,
   formatDuration,
   localDateKey,
+  msUntilNextLocalDay,
 } from "@/shared/utils/date.utils";
 
 describe("localDateKey", () => {
@@ -18,6 +19,24 @@ describe("addDays", () => {
   it("moves by calendar days across months and years", () => {
     expect(localDateKey(addDays(new Date(2026, 11, 31, 12), 1))).toBe("2027-01-01");
     expect(localDateKey(addDays(new Date(2026, 2, 1, 12), -1))).toBe("2026-02-28");
+  });
+});
+
+describe("msUntilNextLocalDay", () => {
+  it.each([
+    ["one second before midnight", new Date(2026, 11, 4, 23, 59, 59), 1_000],
+    ["at noon", new Date(2026, 11, 4, 12, 0, 0), 12 * 60 * 60 * 1_000],
+    ["exactly at midnight, a whole day", new Date(2026, 11, 4, 0, 0, 0), 24 * 60 * 60 * 1_000],
+    ["on the last day of the year", new Date(2026, 11, 31, 23, 0, 0), 60 * 60 * 1_000],
+  ])("counts the time %s", (_, date, ms) => {
+    expect(msUntilNextLocalDay(date)).toBe(ms);
+  });
+
+  it("ends exactly when the local date changes", () => {
+    const date = new Date(2026, 2, 28, 15, 30);
+    const next = new Date(date.getTime() + msUntilNextLocalDay(date));
+    expect(localDateKey(next)).toBe("2026-03-29");
+    expect(localDateKey(new Date(next.getTime() - 1))).toBe("2026-03-28");
   });
 });
 

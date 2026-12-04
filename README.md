@@ -28,7 +28,7 @@ without a connection.
 - **Endless puzzles** in three levels (Beginner, Medium, Expert), defined by the solving techniques a puzzle needs.
   Every puzzle has exactly one solution: the generator verifies it, and puzzles from storage or imports are
   checked again.
-- **The Daily**: one puzzle per day, the same on every device; its level is a setting. Day streak and best streak.
+- **The Daily**: one puzzle per day, the same on every device at the same level; the level is a setting per device. Day streak and best streak.
 - **Two input styles**: number first (pick a number, tap cells) or cell first (tap a cell, pick a number).
 - **Notes** (pencil marks) with auto-removal, a clear notes mode (dashed board border, "Notes mode" header);
   notes can be turned off completely.

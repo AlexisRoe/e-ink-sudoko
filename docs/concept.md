@@ -78,14 +78,20 @@ AC:
 
 ### 2.3 Daily puzzle
 
-- One **Daily** puzzle per calendar day (device local time), the same on every device. It is generated offline
-  from a seed derived from the date.
-- Level: the **Daily level** setting (default **Medium**). A Daily already started or finished keeps its level.
+- One **Daily** puzzle per calendar day (device local time). It is generated offline from a seed derived from the
+  date, so devices playing it at the same level get the same puzzle.
+- Level: the **Daily level** setting (default **Medium**), chosen per device. Devices with different Daily levels
+  get different puzzles on the same day; this is intended, as there is no sharing or comparison between devices.
+  A Daily already started or finished keeps its level.
+- If the day's puzzle cannot be generated from its seed, the next of the day's fixed fallback seeds is tried
+  (three in all, the same order on every device).
+- "Today" moves on at local midnight, also while the home screen stays open, and tapping the Daily always opens
+  the Daily of the moment it is tapped.
 - Once started, the daily puzzle is stored like any other game (puzzle and solution strings).
 - The home screen shows whether today's Daily is not started, in progress, completed or solved automatically.
 
 AC:
-- The same date always produces the same daily puzzle; different dates produce different puzzles.
+- The same date and level always produce the same daily puzzle; different dates produce different puzzles.
 - The daily puzzle can be completed only once per day; afterwards it is shown as completed.
 - A Daily solved automatically ("Solve puzzle") is done for that day too, without counting as completed.
 
