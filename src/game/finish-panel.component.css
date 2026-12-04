@@ -1,0 +1,31 @@
+.eink-finish-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-16);
+  padding-block: var(--eink-size-16);
+  border-block-start: var(--eink-border-thick);
+}
+
+.eink-finish-panel__facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--eink-size-16);
+  margin: 0;
+}
+
+.eink-finish-panel__facts dt {
+  font-size: var(--eink-size-12);
+  text-transform: uppercase;
+}
+
+.eink-finish-panel__facts dd {
+  margin: 0;
+  font-size: var(--eink-size-24);
+  font-weight: 700;
+}
+
+.eink-finish-panel__actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--eink-size-8);
+}

@@ -1,6 +1,8 @@
 {
   "name": "sudoblo",
   "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "description": "An offline first pwa, build with security-by-design, especially meant to being played on e-ink display with low latency",
   "keywords": [
     "vite",
@@ -19,5 +21,54 @@
     "url": "git+https://github.com/AlexisRoe/e-ink-sudoko.git"
   },
   "license": "MIT",
-  "author": "Alexis Roehrling"
+  "author": "Alexis Roehrling",
+  "engines": {
+    "node": ">=24.17.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "security": "npm audit",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "e-ink-ui-lib": "1.7.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.65.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "fake-indexeddb": "6.2.8",
+    "husky": "9.1.7",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2",
+    "workbox-window": "7.4.1"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "14.0.7"
+    }
+  }
 }

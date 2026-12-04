@@ -160,3 +160,10 @@ vite.config.ts.timestamp-*
 
 prototype/
 resources/
+
+# Playwright
+test-results/
+playwright-report/
+
+# vite-plugin-pwa dev output
+dev-dist/

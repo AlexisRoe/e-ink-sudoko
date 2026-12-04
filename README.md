@@ -1,2 +1,33 @@
-# e-ink-sudoko
-An offline first pwa, build with security-by-design, especially meant to being played on e-ink display with low latency
+# Sudoblo (e-ink-sudoko)
+
+An offline-first Sudoku PWA for low-latency e-ink screens in portrait mode, built with security by design.
+Everything stays on the device; the app makes no network requests.
+
+- Three levels (Beginner, Medium, Expert) defined by the solving techniques a puzzle needs; every puzzle has
+  exactly one solution.
+- A Daily puzzle, the same on every device; streaks, history and per-level best times.
+- Number-first and cell-first input, notes, unlimited undo, hints, optional error display.
+- Pure black and white, no animations, large touch targets, autosave after every move.
+
+## Getting started
+
+Requires Node.js `>=24.17.0` (see `.nvmrc`).
+
+```bash
+npm ci            # install from the lockfile
+npm run dev       # dev server (no service worker)
+npm run check     # lint + typecheck + unit/UI/integration tests + build
+npm run e2e       # end-to-end tests against the production build (first: npx playwright install chromium)
+npm run build && npm run preview   # try the installable, offline-capable build
+```
+
+To install it on a device, open the preview (or a deployment) in the browser and use "Add to home screen" /
+"Install app". After the first visit it works fully offline. Updates download in the background and apply the
+next time the app is opened.
+
+## Documentation
+
+- [Concept](docs/concept.md): what the app does and its acceptance criteria
+- [Architecture](docs/architecture.md): layers, domains, flows, threat model
+- [Decisions](docs/decisions/): engine, PWA updates, state and storage
+- [AGENTS.md](AGENTS.md): how work is done in this repository

@@ -1,0 +1,5 @@
+.eink-game-menu__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-8);
+}

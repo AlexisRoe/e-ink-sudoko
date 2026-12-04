@@ -1,0 +1,59 @@
+.eink-number-pad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: var(--eink-size-4);
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.eink-number-pad__key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eink-size-2);
+  min-block-size: var(--eink-size-64);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--eink-size-4) 0;
+  box-sizing: border-box;
+  border: var(--eink-border-medium);
+  background-color: var(--eink-color-secondary);
+  color: var(--eink-color-primary);
+  font-family: var(--eink-font-family-secondary);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.eink-number-pad__key--selected {
+  background-color: var(--eink-color-primary);
+  color: var(--eink-color-secondary);
+}
+
+.eink-number-pad__key:disabled {
+  cursor: not-allowed;
+}
+
+.eink-number-pad__digit {
+  font-size: var(--eink-size-32);
+  line-height: 1;
+}
+
+.eink-number-pad__key--done .eink-number-pad__digit {
+  text-decoration: line-through;
+}
+
+.eink-number-pad__caption {
+  font-family: var(--eink-font-family-main);
+  font-size: var(--eink-size-10);
+  line-height: 1;
+}
+
+.eink-number-pad__key:focus-visible {
+  outline: var(--eink-border-thick);
+  outline-style: dashed;
+  outline-offset: calc(var(--eink-border-width-thick) * -2);
+}

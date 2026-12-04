@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Offline-first Sudoku PWA for e-ink screens: home, game, history, settings and how-to-play screens.
+- Own puzzle engine: logical solver with singles, pairs, triples, pointing, box-line, X-Wing, Swordfish and
+  XY-Wing; rating by hardest technique; seeded generation in a Web Worker with a stock of 3 per level.
+- Daily puzzle per local date, identical on every device; day streak and best streak.
+- Number-first and cell-first input, notes with auto-removal, unlimited undo that survives reloads, erase,
+  3 hints per game, optional error display, highlight of equal numbers.
+- Autosave of every move to IndexedDB through zustand stores, validated on load, with schema versioning.
+- Export and strictly validated import of all data; screen refresh flash for e-ink ghosting.
+- Service worker precaching for full offline use; updates apply on the next launch, never mid-game.
+- Strict Content Security Policy with Trusted Types in production builds.
+
+### Security
+
+- `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
+  advisories.
