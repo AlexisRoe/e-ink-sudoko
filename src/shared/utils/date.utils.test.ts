@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addDays, formatDate, formatDuration, localDateKey } from "@/shared/utils/date.utils";
+import {
+  addDays,
+  formatDate,
+  formatDateTime,
+  formatDuration,
+  localDateKey,
+} from "@/shared/utils/date.utils";
 
 describe("localDateKey", () => {
   it("uses the local calendar date, zero-padded", () => {
@@ -30,5 +36,11 @@ describe("formatDuration", () => {
 describe("formatDate", () => {
   it("formats a short English date", () => {
     expect(formatDate(new Date(2026, 11, 4, 12).getTime())).toBe("4 Dec 2026");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("formats a short English date with the local 24-hour time", () => {
+    expect(formatDateTime(new Date(2026, 11, 4, 13, 5).getTime())).toBe("4 Dec 2026, 13:05");
   });
 });

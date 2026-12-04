@@ -6,10 +6,15 @@ import type { ImportResult } from "@/settings/data-transfer.types";
 import { RefreshScreen } from "@/settings/refresh-screen.component";
 import { SETTING_KEYS, SETTING_TEXTS } from "@/settings/settings.constants";
 import { useSettingsStore, useSettingsStoreApi } from "@/settings/settings-store.context";
-import { APP_NAME, APP_VERSION } from "@/shared/constants/app.constants";
+import {
+  APP_BUILD_TIME,
+  APP_COMMIT,
+  APP_NAME,
+  APP_VERSION,
+} from "@/shared/constants/app.constants";
 import { useNavigation } from "@/shared/navigation/navigation.store";
 import type { Route } from "@/shared/navigation/navigation.types";
-import { localDateKey } from "@/shared/utils/date.utils";
+import { formatDateTime, localDateKey } from "@/shared/utils/date.utils";
 import { Button, downloadFile, Modal, Text, Title, Toggle } from "@/ui/index";
 import "@/settings/settings.view.css";
 
@@ -22,9 +27,10 @@ export interface SettingsViewProps {
 type PendingImport = Extract<ImportResult, { ok: true }>;
 
 /**
- * The settings screen: the four toggles (applied and saved immediately, also mid-game), Refresh
- * screen, Export and Import of all data, and the app version. An import is validated completely and
- * confirmed before it replaces anything; a rejected file changes nothing.
+ * The settings screen: the preferences (applied and saved immediately, also mid-game), Refresh
+ * screen, Export and Import of all data, and the app's name, version, commit and build time. An
+ * import is validated completely and confirmed before it replaces anything; a rejected file
+ * changes nothing.
  */
 export function SettingsView({ returnTo }: SettingsViewProps) {
   const settings = useSettingsStore((state) => state.settings);
@@ -122,7 +128,24 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
         <Title size="3" id="eink-settings-about">
           About
         </Title>
-        <Text>{`${APP_NAME} ${APP_VERSION}`}</Text>
+        <dl className="eink-settings__about">
+          <div>
+            <dt>Name</dt>
+            <dd>{APP_NAME}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>{APP_VERSION}</dd>
+          </div>
+          <div>
+            <dt>Commit</dt>
+            <dd>{APP_COMMIT}</dd>
+          </div>
+          <div>
+            <dt>Built</dt>
+            <dd>{formatDateTime(APP_BUILD_TIME)}</dd>
+          </div>
+        </dl>
       </section>
 
       <Modal

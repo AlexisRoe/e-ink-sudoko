@@ -10,7 +10,12 @@ const { version } = JSON.parse(
 };
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  // Fixed build info keeps tests deterministic; the real values come from vite.config.ts.
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify("0123456"),
+    __APP_BUILD_TIME__: JSON.stringify(1_780_000_000_000),
+  },
   plugins: [react()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

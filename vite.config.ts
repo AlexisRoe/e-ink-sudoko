@@ -1,8 +1,10 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { resolveBuildInfo } from "./src/app/build-info.config.ts";
 import { CONTENT_SECURITY_POLICY_DIRECTIVES } from "./src/app/deployment.config.ts";
 
 /** Content Security Policy of the production build; see `src/app/deployment.config.ts`. */
@@ -29,8 +31,23 @@ const { version } = JSON.parse(
   version: string;
 };
 
+// `execFileSync` runs git directly, without a shell; the result is validated by resolveBuildInfo.
+const buildInfo = resolveBuildInfo({
+  env: process.env,
+  readGitHead: () =>
+    execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }),
+  now: Date.now(),
+});
+
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify(buildInfo.commit),
+    __APP_BUILD_TIME__: JSON.stringify(buildInfo.builtAt),
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
 import { createExport, serializeExport } from "@/settings/data-transfer.service";
 import { DEFAULT_SETTINGS, REFRESH_FLASH_PHASE_MS } from "@/settings/settings.constants";
-import { APP_VERSION } from "@/shared/constants/app.constants";
+import { APP_BUILD_TIME, APP_COMMIT, APP_VERSION } from "@/shared/constants/app.constants";
 import { useNavigation } from "@/shared/navigation/navigation.store";
+import { formatDateTime } from "@/shared/utils/date.utils";
 import { createTestServices, flushWrites, renderApp } from "@/test/app-test.utils";
 
 async function openSettings(
@@ -44,9 +45,13 @@ describe("Settings screen", () => {
     expect(screen.getByRole("switch", { name: "Show errors" })).toBeChecked();
   });
 
-  it("shows the app version", async () => {
+  it("shows the app name, version, commit and build time under About", async () => {
     await openSettings();
-    expect(screen.getByText(`Sudoblo ${APP_VERSION}`)).toBeInTheDocument();
+    const about = screen.getByRole("region", { name: "About" });
+    expect(about).toHaveTextContent("NameSudoblo");
+    expect(about).toHaveTextContent(`Version${APP_VERSION}`);
+    expect(about).toHaveTextContent(`Commit${APP_COMMIT}`);
+    expect(about).toHaveTextContent(`Built${formatDateTime(APP_BUILD_TIME)}`);
   });
 
   it("goes back to where it was opened from", async () => {

@@ -41,3 +41,14 @@ export function formatDate(timestamp: number): string {
     year: "numeric",
   });
 }
+
+/** Formats a timestamp as a short local date and 24-hour time, e.g. `4 Dec 2026, 13:05`. */
+export function formatDateTime(timestamp: number): string {
+  const time = new Date(timestamp).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
+  return `${formatDate(timestamp)}, ${time}`;
+}
