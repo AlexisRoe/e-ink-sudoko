@@ -36,7 +36,7 @@ union variant has a JSDoc comment. `src/test/code-conventions.test.ts` enforces 
 | `sudoku/`       | Engine: techniques, solver, rater, seeded generator, worker, puzzle stock         |
 | `game/`         | Game record, rules, store, game screen and its input model                        |
 | `daily/`        | Daily seed, status and level                                                      |
-| `stats/`        | Streaks, per-level best and average times, games per day                          |
+| `stats/`        | Streaks, per-level completion rate and times, games per day                       |
 | `home/`         | Home screen                                                                       |
 | `history/`      | History screen                                                                    |
 | `settings/`     | Settings store and screen, export/import                                          |

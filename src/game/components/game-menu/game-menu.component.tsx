@@ -8,8 +8,10 @@ import "@/game/components/game-menu/game-menu.component.css";
 export interface GameMenuProps {
   /** Whether the menu is shown; it always opens on its main page. */
   open: boolean;
-  /** Whether the current game can still be abandoned or solved (it is in progress). */
+  /** Whether the current game can still be restarted, abandoned or solved (it is in progress). */
   canAbandon: boolean;
+  /** Whether "Fill in all notes" is offered (notes are turned on and the game is in progress). */
+  canFillNotes: boolean;
   /** Whether starting a new game abandons an unfinished game, which needs saying. */
   newGameAbandons: boolean;
   /** Called when the menu is dismissed without choosing an action. */
@@ -24,21 +26,26 @@ export interface GameMenuProps {
   onAbandon: () => void;
   /** Solves the game automatically ("Solve puzzle", after confirmation). */
   onSolve: () => void;
+  /** Starts the puzzle over from its starting numbers ("Restart puzzle", after confirmation). */
+  onRestart: () => void;
+  /** Fills in every possible pencil mark ("Fill in all notes", undoable, so no confirmation). */
+  onFillNotes: () => void;
   /** Returns to the home screen. */
   onHome: () => void;
 }
 
 /** The page the menu shows: the main list, the level choice, or a confirmation. */
-type MenuPage = "main" | "new-game" | "abandon" | "solve";
+type MenuPage = "main" | "new-game" | "restart" | "abandon" | "solve";
 
 /**
- * The game menu: Settings, How to play, New game, Solve puzzle, Abandon game and Home. New game asks
- * for the level (and says when the current game would be abandoned); Solve puzzle and Abandon game
- * ask for confirmation.
+ * The game menu: Settings, How to play, New game, Fill in all notes, Restart puzzle, Solve puzzle,
+ * Abandon game and Home. New game asks for the level (and says when the current game would be
+ * abandoned); Restart puzzle, Solve puzzle and Abandon game ask for confirmation.
  */
 export function GameMenu({
   open,
   canAbandon,
+  canFillNotes,
   newGameAbandons,
   onClose,
   onSettings,
@@ -46,6 +53,8 @@ export function GameMenu({
   onNewGame,
   onAbandon,
   onSolve,
+  onRestart,
+  onFillNotes,
   onHome,
 }: GameMenuProps) {
   const [page, setPage] = useState<MenuPage>("main");
@@ -57,6 +66,7 @@ export function GameMenu({
   const titles: Record<MenuPage, string> = {
     main: "Menu",
     "new-game": "New game",
+    restart: "Restart puzzle?",
     abandon: "Abandon game?",
     solve: "Solve puzzle?",
   };
@@ -83,8 +93,16 @@ export function GameMenu({
             <Button.Outlined size="xl" fullWidth onClick={() => setPage("new-game")}>
               New game
             </Button.Outlined>
+            {canFillNotes && (
+              <Button.Outlined size="xl" fullWidth onClick={onFillNotes}>
+                Fill in all notes
+              </Button.Outlined>
+            )}
             {canAbandon && (
               <>
+                <Button.Outlined size="xl" fullWidth onClick={() => setPage("restart")}>
+                  Restart puzzle
+                </Button.Outlined>
                 <Button.Outlined size="xl" fullWidth onClick={() => setPage("solve")}>
                   Solve puzzle
                 </Button.Outlined>
@@ -113,6 +131,20 @@ export function GameMenu({
             >
               Back
             </Button.Naked>
+          </>
+        )}
+        {page === "restart" && (
+          <>
+            <Text>
+              All your numbers, notes and hints are removed. Time, mistakes and hints used stay.
+              This cannot be undone.
+            </Text>
+            <Button size="xl" fullWidth onClick={onRestart}>
+              Restart puzzle
+            </Button>
+            <Button.Outlined size="xl" fullWidth onClick={() => setPage("main")}>
+              Keep playing
+            </Button.Outlined>
           </>
         )}
         {page === "solve" && (

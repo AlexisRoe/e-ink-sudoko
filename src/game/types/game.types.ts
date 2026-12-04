@@ -68,7 +68,7 @@ export interface GameRecord {
   hintsUsed: number;
   /** Numbers placed that differ from the solution, counted whatever the settings. */
   mistakes: number;
-  /** Settings active during the game; `hints` and `showErrors` stay on once used. */
+  /** Settings active during the game; `hints`, `showErrors` and `showConflicts` stay on once used. */
   settingsSnapshot: Settings;
   /** When the game was started (Unix ms). */
   createdAt: number;

@@ -28,13 +28,14 @@ without a connection.
 - **Endless puzzles** in three levels (Beginner, Medium, Expert), defined by the solving techniques a puzzle needs.
   Every puzzle has exactly one solution: the generator verifies it, and puzzles from storage or imports are
   checked again.
-- **The Daily**: one puzzle per day, the same on every device at the same level; the level is a setting per device. Day streak and best streak.
+- **The Daily**: one puzzle per day, the same on every device at the same level; the level is a setting per device. Day streak, best streak and Daily streak.
 - **Two input styles**: number first (pick a number, tap cells) or cell first (tap a cell, pick a number).
 - **Notes** (pencil marks) with auto-removal, a clear notes mode (dashed board border, "Notes mode" header);
   notes can be turned off completely.
-- **Help when stuck**: unlimited undo, erase, 3 hints per game, optional error display, highlight of equal numbers,
-  and "Solve puzzle", which shows the solution with the starting numbers inverted (not counted in statistics).
-- **History**: every game, filterable by level, best and average times, and a heatmap of the games played per
+- **Help when stuck**: unlimited undo and redo, erase, 3 hints per game that name the technique behind them,
+  optional error and conflict display, highlight of equal numbers, "Fill in all notes", "Restart puzzle", and
+  "Solve puzzle", which shows the solution with the starting numbers inverted (not counted in statistics).
+- **History**: every game, filterable by level, completion rate, best and average times, and a heatmap of the games played per
   day over the last 30 days.
 - **Made for e-ink**: pure black and white, no animations, large touch targets, a "Refresh screen" flash against
   ghosting.

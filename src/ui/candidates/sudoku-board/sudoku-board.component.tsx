@@ -39,6 +39,12 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
   /** Cells to show as wrong; shown inverted (white on black). */
   errors?: ReadonlySet<number>;
   /**
+   * Cells whose number repeats in their row, column or box; the number is struck through and the
+   * cell is announced as "repeated". Independent of `errors`: a repetition is visible on the board,
+   * a wrong number is not.
+   */
+  conflicts?: ReadonlySet<number>;
+  /**
    * Cells to emphasise by inversion (white on black) without calling them wrong, e.g. the starting
    * numbers of an automatically solved puzzle.
    */
@@ -68,18 +74,28 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
   onEraseKey?: () => void;
 }
 
-function describeCell(
-  cell: number,
-  value: number,
-  noteDigits: number[],
-  flags: { given: boolean; hinted: boolean; error: boolean; selected: boolean },
-): string {
+/** What a cell is, for its accessible name. */
+interface CellFlags {
+  /** Part of the original puzzle. */
+  given: boolean;
+  /** Revealed by a hint. */
+  hinted: boolean;
+  /** Shown as wrong. */
+  error: boolean;
+  /** Its number repeats in its row, column or box. */
+  conflict: boolean;
+  /** The selected cell. */
+  selected: boolean;
+}
+
+function describeCell(cell: number, value: number, noteDigits: number[], flags: CellFlags): string {
   const parts = [`Row ${Math.floor(cell / SIZE) + 1}, column ${(cell % SIZE) + 1}`];
   parts.push(value ? String(value) : "empty");
 
   if (flags.given) parts.push("given");
   if (flags.hinted) parts.push("hint");
   if (flags.error) parts.push("wrong");
+  if (flags.conflict) parts.push("repeated");
   if (flags.selected) parts.push("selected");
   if (!value && noteDigits.length > 0) parts.push(`notes ${noteDigits.join(" ")}`);
 
@@ -113,6 +129,7 @@ export function SudokuBoard({
   notes,
   hinted = EMPTY_SET,
   errors = EMPTY_SET,
+  conflicts = EMPTY_SET,
   inverted = EMPTY_SET,
   selectedCell = null,
   highlightDigit = null,
@@ -171,6 +188,7 @@ export function SudokuBoard({
                 given: givens.has(cell),
                 hinted: hinted.has(cell),
                 error: errors.has(cell),
+                conflict: value !== 0 && conflicts.has(cell),
                 selected: selectedCell === cell,
               };
               const highlighted = highlightDigit !== null && value === highlightDigit;
@@ -179,6 +197,7 @@ export function SudokuBoard({
                 ["eink-sudoku-board__cell--given", flags.given],
                 ["eink-sudoku-board__cell--hinted", flags.hinted],
                 ["eink-sudoku-board__cell--error", flags.error],
+                ["eink-sudoku-board__cell--conflict", flags.conflict],
                 ["eink-sudoku-board__cell--inverted", inverted.has(cell)],
                 ["eink-sudoku-board__cell--selected", flags.selected],
                 ["eink-sudoku-board__cell--highlighted", highlighted],

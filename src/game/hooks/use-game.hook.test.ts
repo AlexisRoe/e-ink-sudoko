@@ -147,4 +147,106 @@ describe("useGame", () => {
       expect(result.current.selectedCell).toBeNull();
     });
   });
+
+  describe("restart, fill notes, conflicts, redo and hint technique", () => {
+    const EMPTY_CELL = 2;
+    const SOLUTION_DIGIT = Number(CLASSIC_SOLUTION[EMPTY_CELL]);
+
+    it("restarts the puzzle from the starting numbers, keeping play time and mistakes", async () => {
+      const game = makeGame({ elapsedMs: PLAYED_MS });
+      const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(SOLUTION_DIGIT === 9 ? 1 : 9));
+      vi.setSystemTime(TEST_NOW + THINKING_MS);
+      act(() => result.current.restart());
+      const saved = services.games.getState().games[game.id];
+      expect(saved?.board).toBe(game.puzzle);
+      expect(saved?.mistakes).toBe(1);
+      expect(saved?.elapsedMs).toBe(PLAYED_MS + THINKING_MS);
+      expect(result.current.canUndo).toBe(false);
+    });
+
+    it("fills in all notes as one move that a single undo takes back", async () => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      expect(result.current.canFillNotes).toBe(true);
+      act(() => result.current.fillNotes());
+      expect(result.current.visibleNotes?.[EMPTY_CELL]).not.toBe(0);
+      act(() => result.current.undo());
+      expect(result.current.visibleNotes?.every((mask) => mask === 0)).toBe(true);
+    });
+
+    it("offers no note filling while the Notes setting is off", async () => {
+      const game = makeGame();
+      const { result, services } = await renderAppHook(() => useGame(game.id), {
+        games: [game],
+        settings: { notes: false },
+      });
+      expect(result.current.canFillNotes).toBe(false);
+      act(() => result.current.fillNotes());
+      expect(services.games.getState().games[game.id]?.moves).toHaveLength(0);
+    });
+
+    it("marks repeated numbers only while Show conflicts is on", async () => {
+      const game = makeGame();
+      const off = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => off.result.current.selectCell(EMPTY_CELL));
+      act(() => off.result.current.typeDigit(5));
+      expect(off.result.current.conflicts.size).toBe(0);
+
+      const on = await renderAppHook(() => useGame(game.id), {
+        games: [game],
+        settings: { showConflicts: true },
+      });
+      act(() => on.result.current.selectCell(EMPTY_CELL));
+      act(() => on.result.current.typeDigit(5));
+      expect([...on.result.current.conflicts]).toEqual([0, EMPTY_CELL]);
+    });
+
+    it("redoes an undone move and forgets the redo after another move", async () => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(SOLUTION_DIGIT));
+      expect(result.current.canRedo).toBe(false);
+      act(() => result.current.undo());
+      expect(result.current.values[EMPTY_CELL]).toBe(0);
+      expect(result.current.canRedo).toBe(true);
+      act(() => result.current.redo());
+      expect(result.current.values[EMPTY_CELL]).toBe(SOLUTION_DIGIT);
+      act(() => result.current.undo());
+      act(() => result.current.selectCell(3));
+      act(() => result.current.typeDigit(Number(CLASSIC_SOLUTION[3])));
+      expect(result.current.canRedo).toBe(false);
+      act(() => result.current.redo());
+      expect(result.current.values[EMPTY_CELL]).toBe(0);
+    });
+
+    it("redoes several undone moves in order", async () => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(SOLUTION_DIGIT));
+      act(() => result.current.selectCell(3));
+      act(() => result.current.typeDigit(Number(CLASSIC_SOLUTION[3])));
+      act(() => result.current.undo());
+      act(() => result.current.undo());
+      act(() => result.current.redo());
+      expect(result.current.values[EMPTY_CELL]).toBe(SOLUTION_DIGIT);
+      expect(result.current.values[3]).toBe(0);
+      act(() => result.current.redo());
+      expect(result.current.values[3]).toBe(Number(CLASSIC_SOLUTION[3]));
+      expect(result.current.canRedo).toBe(false);
+    });
+
+    it("names the technique of the last hint until the next move", async () => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      expect(result.current.hintTechnique).toBeNull();
+      act(() => result.current.hint());
+      expect(result.current.hintTechnique).toMatch(/single/);
+      act(() => result.current.undo());
+      expect(result.current.hintTechnique).toBeNull();
+    });
+  });
 });

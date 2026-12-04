@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
 import { migrateSettings, parseSettings } from "@/settings/schema/settings.schema";
+import { SCHEMA_VERSION } from "@/shared/constants/storage.constants";
 
 describe("parseSettings", () => {
   it.each(["beginner", "medium", "expert"] as const)("accepts the daily level %s", (dailyLevel) => {
@@ -25,6 +26,13 @@ describe("parseSettings", () => {
       { hints: true, showErrors: false, autoRemoveNotes: true, highlightSameNumber: true },
     ],
     ["a non-boolean notes value", { ...DEFAULT_SETTINGS, notes: "on" }],
+    ["a non-boolean show-conflicts value", { ...DEFAULT_SETTINGS, showConflicts: 1 }],
+    [
+      "a missing show-conflicts value",
+      Object.fromEntries(
+        Object.entries(DEFAULT_SETTINGS).filter(([key]) => key !== "showConflicts"),
+      ),
+    ],
     ["an unknown daily level", { ...DEFAULT_SETTINGS, dailyLevel: "hard" }],
     ["a daily level of the wrong type", { ...DEFAULT_SETTINGS, dailyLevel: 2 }],
     ["a daily level with markup", { ...DEFAULT_SETTINGS, dailyLevel: "<script>alert(1)</script>" }],
@@ -38,24 +46,27 @@ describe("parseSettings", () => {
 describe("migrateSettings", () => {
   const v1 = { hints: false, showErrors: true, autoRemoveNotes: false, highlightSameNumber: true };
 
-  it("adds the daily level and notes defaults to version-1 settings and keeps the rest", () => {
+  it("adds the daily level, notes and show-conflicts defaults to version-1 settings", () => {
     expect(parseSettings(migrateSettings(v1, 1))).toEqual({
       ...v1,
       dailyLevel: "medium",
       notes: true,
+      showConflicts: false,
     });
+  });
+
+  it("adds only show conflicts, switched off, to version-2 settings", () => {
+    const v2 = { ...v1, dailyLevel: "expert", notes: false };
+    expect(parseSettings(migrateSettings(v2, 2))).toEqual({ ...v2, showConflicts: false });
   });
 
   it("keeps values of the new settings that are already there", () => {
-    expect(migrateSettings({ ...v1, dailyLevel: "expert", notes: false }, 1)).toEqual({
-      ...v1,
-      dailyLevel: "expert",
-      notes: false,
-    });
+    const stored = { ...v1, dailyLevel: "expert", notes: false, showConflicts: true };
+    expect(migrateSettings(stored, 1)).toEqual(stored);
   });
 
   it("changes nothing for settings of the current version", () => {
-    expect(parseSettings(migrateSettings(v1, 2))).toBeNull();
+    expect(parseSettings(migrateSettings(v1, SCHEMA_VERSION))).toBeNull();
   });
 
   it.each([

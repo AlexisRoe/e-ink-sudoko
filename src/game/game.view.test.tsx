@@ -43,7 +43,7 @@ describe("Game screen layout", () => {
     expect(
       within(screen.getByRole("group", { name: "Numbers" })).getAllByRole("button"),
     ).toHaveLength(9);
-    for (const name of ["Undo", "Erase", "Notes", `Hint ${HINTS_PER_GAME}`]) {
+    for (const name of ["Undo", "Redo", "Erase", "Notes", `Hint ${HINTS_PER_GAME}`]) {
       expect(tool(name)).toBeInTheDocument();
     }
     expect(screen.queryByText(/12:34|\d+:\d\d/)).not.toBeInTheDocument();
@@ -357,9 +357,51 @@ describe("Hints", () => {
     expect(stored().hintsUsed).toBe(HINTS_PER_GAME);
   });
 
+  it("names the technique that finds the cell in the header until the next move", async () => {
+    await openGame();
+    await userEvent.click(tool(`Hint ${HINTS_PER_GAME}`));
+    expect(screen.getByText(/^Hint: (Naked|Hidden) single$/)).toBeInTheDocument();
+    await userEvent.click(tool("Undo"));
+    expect(screen.queryByText(/^Hint:/)).not.toBeInTheDocument();
+    expect(screen.getByText("Beginner")).toBeInTheDocument();
+  });
+
   it("is hidden when hints are disabled", async () => {
     await openGame(makeGame(), { settings: { hints: false } });
     expect(screen.queryByRole("button", { name: /^Hint/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Redo", () => {
+  it("is disabled until a move is undone, then restores it", async () => {
+    const { stored } = await openGame();
+    expect(tool("Redo")).toBeDisabled();
+    await userEvent.click(key(EMPTY.solution));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await userEvent.click(tool("Undo"));
+    expect(stored().board.charAt(EMPTY.index)).toBe("0");
+    await userEvent.click(tool("Redo"));
+    expect(stored().board.charAt(EMPTY.index)).toBe(String(EMPTY.solution));
+    expect(tool("Redo")).toBeDisabled();
+  });
+});
+
+describe("Show conflicts", () => {
+  it("strikes through numbers that repeat in a row, column or box when on", async () => {
+    await openGame(makeGame(), { settings: { showConflicts: true } });
+    // 5 is given at row 1, column 1, so a 5 at row 1, column 3 repeats it.
+    await userEvent.click(key(5));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(cell(1, 1)).toHaveAccessibleName(/repeated/);
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/repeated/);
+    expect(cell(EMPTY.row, EMPTY.col)).not.toHaveAccessibleName(/wrong/);
+  });
+
+  it("marks nothing when off", async () => {
+    await openGame();
+    await userEvent.click(key(5));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(cell(EMPTY.row, EMPTY.col)).not.toHaveAccessibleName(/repeated/);
   });
 });
 
@@ -488,13 +530,63 @@ describe("Menu", () => {
   const openMenu = () => userEvent.click(tool("Menu"));
   const menu = () => screen.getByRole("dialog", { name: "Menu" });
 
-  it("lists Settings, How to play, New game, Solve puzzle, Abandon game and Home", async () => {
+  it("lists Settings, How to play, New game, the game actions and Home", async () => {
     await openGame();
     await openMenu();
-    const names = ["Settings", "How to play", "New game", "Solve puzzle", "Abandon game", "Home"];
+    const names = [
+      "Settings",
+      "How to play",
+      "New game",
+      "Fill in all notes",
+      "Restart puzzle",
+      "Solve puzzle",
+      "Abandon game",
+      "Home",
+    ];
     for (const name of names) {
       expect(within(menu()).getByRole("button", { name })).toBeInTheDocument();
     }
+  });
+
+  it("Fill in all notes writes every candidate as pencil marks, undone in one step", async () => {
+    const { stored } = await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Fill in all notes" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/notes 1 2 4$/);
+    await userEvent.click(tool("Undo"));
+    expect(stored().notes.every((mask) => mask === 0)).toBe(true);
+  });
+
+  it("offers no Fill in all notes while notes are turned off", async () => {
+    await openGame(makeGame(), { settings: { notes: false } });
+    await openMenu();
+    expect(within(menu()).queryByRole("button", { name: "Fill in all notes" })).toBeNull();
+  });
+
+  it("Restart puzzle asks for confirmation, then clears every entry but keeps the mistakes", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(EMPTY.wrong));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Restart puzzle" }));
+    const confirm = screen.getByRole("dialog", { name: "Restart puzzle?" });
+    expect(stored().board).not.toBe(CLASSIC_PUZZLE);
+    await userEvent.click(within(confirm).getByRole("button", { name: "Restart puzzle" }));
+    expect(stored().board).toBe(CLASSIC_PUZZLE);
+    expect(stored().mistakes).toBe(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/empty/);
+  });
+
+  it("Restart puzzle can be cancelled and keeps the entries", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(EMPTY.wrong));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Restart puzzle" }));
+    await userEvent.click(screen.getByRole("button", { name: "Keep playing" }));
+    expect(stored().board.charAt(EMPTY.index)).toBe(String(EMPTY.wrong));
   });
 
   it("Abandon game asks for confirmation, marks the game abandoned and returns home", async () => {
@@ -541,9 +633,12 @@ describe("Menu", () => {
     expect(within(menu()).getByRole("button", { name: "Solve puzzle" })).toBeInTheDocument();
   });
 
-  it("offers neither Solve puzzle nor Abandon game for a finished game", async () => {
+  it("offers no game actions for a finished game", async () => {
     await openGame(makeCompletedGame());
     await openMenu();
+    for (const name of ["Fill in all notes", "Restart puzzle"]) {
+      expect(within(menu()).queryByRole("button", { name })).not.toBeInTheDocument();
+    }
     expect(within(menu()).queryByRole("button", { name: "Solve puzzle" })).not.toBeInTheDocument();
     expect(within(menu()).queryByRole("button", { name: "Abandon game" })).not.toBeInTheDocument();
   });

@@ -2,8 +2,8 @@ import type { CellSnapshot, GameRecord, Move, MoveType } from "@/game/types/game
 import type { Settings } from "@/settings/types/settings.types";
 import { BOARD_SIZE, CELL_COUNT, HINTS_PER_GAME } from "@/sudoku/constants/sudoku.constants";
 import { findHint } from "@/sudoku/services/solver.service";
-import type { GeneratedPuzzle } from "@/sudoku/types/sudoku.types";
-import { digitBit, PEERS, parseGrid } from "@/sudoku/utils/grid.utils";
+import type { GeneratedPuzzle, Technique } from "@/sudoku/types/sudoku.types";
+import { ALL_DIGITS_MASK, digitBit, PEERS, parseGrid } from "@/sudoku/utils/grid.utils";
 
 /** What a new game is created from. */
 export interface NewGameInput {
@@ -230,6 +230,11 @@ export interface HintResult {
   game: GameRecord;
   /** The revealed cell (0–80), or `null` when no hint was given. */
   cell: number | null;
+  /**
+   * How the cell follows from the board: the technique a logical solver used, `reveal` when no
+   * known technique applies, or `null` when no hint was given.
+   */
+  technique: Technique | "reveal" | null;
 }
 
 /**
@@ -243,9 +248,9 @@ export interface HintResult {
  * if (cell !== null) selectCell(cell);
  */
 export function takeHint(game: GameRecord, settings: Settings, now: number): HintResult {
-  if (!canTakeHint(game, settings)) return { game, cell: null };
+  if (!canTakeHint(game, settings)) return { game, cell: null, technique: null };
   const hint = findHint(parseGrid(game.board), parseGrid(game.solution));
-  if (!hint) return { game, cell: null };
+  if (!hint) return { game, cell: null, technique: null };
   const draft = startDraft(game);
   setCell(draft, hint.cell, hint.value, 0);
   if (settings.autoRemoveNotes) removeNoteFromPeers(draft, hint.cell, hint.value);
@@ -254,7 +259,7 @@ export function takeHint(game: GameRecord, settings: Settings, now: number): Hin
     hintsUsed: game.hintsUsed + 1,
     settingsSnapshot: { ...game.settingsSnapshot, hints: true },
   });
-  return { game: next, cell: hint.cell };
+  return { game: next, cell: hint.cell, technique: hint.technique };
 }
 
 /**
@@ -324,7 +329,7 @@ export function autoSolveGame(game: GameRecord, now: number): GameRecord {
 
 /**
  * Records settings changed during a game in its snapshot, so history shows how it was played:
- * `hints` and `showErrors` stay on once they were on at any point; the others follow the latest
+ * `hints`, `showErrors` and `showConflicts` stay on once they were on at any point; the others follow the latest
  * value. Finished games and unchanged snapshots are returned as they are.
  */
 export function syncSettingsSnapshot(game: GameRecord, settings: Settings): GameRecord {
@@ -332,6 +337,7 @@ export function syncSettingsSnapshot(game: GameRecord, settings: Settings): Game
   const snapshot: Settings = {
     hints: game.settingsSnapshot.hints || settings.hints,
     showErrors: game.settingsSnapshot.showErrors || settings.showErrors,
+    showConflicts: game.settingsSnapshot.showConflicts || settings.showConflicts,
     notes: settings.notes,
     autoRemoveNotes: settings.autoRemoveNotes,
     highlightSameNumber: settings.highlightSameNumber,
@@ -341,4 +347,108 @@ export function syncSettingsSnapshot(game: GameRecord, settings: Settings): Game
     (key) => snapshot[key] === game.settingsSnapshot[key],
   );
   return unchanged ? game : { ...game, settingsSnapshot: snapshot };
+}
+
+/**
+ * Starts the puzzle over ("Restart puzzle" in the menu): the board goes back to the starting
+ * numbers, and notes, hinted cells and the undo history are cleared. Play time, mistakes and hints
+ * used are kept, so a restart never improves a result. Returns the game unchanged when it is
+ * finished or nothing was changed yet.
+ *
+ * @example
+ * store.getState().updateGame(id, (game) => restartGame(game, Date.now()));
+ */
+export function restartGame(game: GameRecord, now: number): GameRecord {
+  if (game.status !== "in_progress") return game;
+  const untouched =
+    game.board === game.puzzle && game.moves.length === 0 && game.notes.every((m) => m === 0);
+  if (untouched) return game;
+  return {
+    ...game,
+    board: game.puzzle,
+    notes: new Array<number>(CELL_COUNT).fill(0),
+    hintedCells: [],
+    moves: [],
+    updatedAt: now,
+  };
+}
+
+/** The digits (as a bitmask) that no peer of a cell holds on the board. */
+function candidatesOf(board: readonly number[], cell: number): number {
+  let mask = ALL_DIGITS_MASK;
+  for (const peer of PEERS[cell] as number[]) {
+    const value = board[peer] ?? 0;
+    if (value) mask &= ~digitBit(value);
+  }
+  return mask;
+}
+
+/**
+ * Fills in every possible pencil mark ("Fill in all notes" in the menu): each empty cell gets the
+ * digits no number in its row, column or box rules out, replacing the notes it had. It is one move,
+ * so a single undo takes it back. Returns the game unchanged when the notes already match or the
+ * game is finished.
+ *
+ * @example
+ * store.getState().updateGame(id, (game) => fillAllNotes(game, Date.now()));
+ */
+export function fillAllNotes(game: GameRecord, now: number): GameRecord {
+  if (game.status !== "in_progress") return game;
+  const draft = startDraft(game);
+  for (let cell = 0; cell < CELL_COUNT; cell++) {
+    if (draft.board[cell] !== 0) continue;
+    const mask = candidatesOf(draft.board, cell);
+    if (draft.notes[cell] !== mask) setCell(draft, cell, 0, mask);
+  }
+  if (draft.before.size === 0) return game;
+  return commit(game, draft, "note", now);
+}
+
+/**
+ * Cells whose number repeats in their row, column or box (option "Show conflicts"). Unlike
+ * {@link wrongCells} it never compares with the solution, so it reveals only what the board already
+ * shows. Both cells of a repetition are returned, givens included, in board order.
+ */
+export function conflictCells(game: GameRecord): number[] {
+  const board = Array.from(game.board, Number);
+  const cells: number[] = [];
+  for (let cell = 0; cell < CELL_COUNT; cell++) {
+    const value = board[cell] ?? 0;
+    if (value && (PEERS[cell] as number[]).some((peer) => board[peer] === value)) cells.push(cell);
+  }
+  return cells;
+}
+
+/** Whether two games show the same board, notes, hinted cells and undo history length. */
+function samePosition(a: GameRecord, b: GameRecord): boolean {
+  return (
+    a.board === b.board &&
+    a.moves.length === b.moves.length &&
+    a.hintedCells.length === b.hintedCells.length &&
+    a.hintedCells.every((cell, i) => b.hintedCells[i] === cell) &&
+    a.notes.every((mask, i) => b.notes[i] === mask)
+  );
+}
+
+/**
+ * Redoes the last undone move: `undone` is the game as it was right before that undo. The board,
+ * notes, hinted cells, undo history and counters come back from it, while play time and the
+ * settings snapshot stay as they are now. Redo only exists in the running session; any other move
+ * makes it impossible. Returns `current` unchanged when it is finished, belongs to another game, or
+ * no longer is exactly the position the undo produced.
+ *
+ * @param undone - The game as it was before the undo being redone.
+ * @example
+ * const redoStack = [gameBeforeUndo];
+ * game = redoMove(game, redoStack.pop(), Date.now());
+ */
+export function redoMove(current: GameRecord, undone: GameRecord, now: number): GameRecord {
+  if (current.status !== "in_progress" || undone.id !== current.id) return current;
+  if (!samePosition(undoMove(undone, now), current)) return current;
+  return {
+    ...undone,
+    elapsedMs: current.elapsedMs,
+    settingsSnapshot: current.settingsSnapshot,
+    updatedAt: now,
+  };
 }

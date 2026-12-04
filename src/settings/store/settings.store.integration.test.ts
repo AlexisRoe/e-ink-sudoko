@@ -53,7 +53,25 @@ describe("settings persistence", () => {
       .put({ state: { settings: v1 }, version: 1 }, SETTINGS_STORAGE_NAME);
     await transactionDone(transaction);
     const store = await reopen(dbName);
-    expect(store.getState().settings).toEqual({ ...v1, dailyLevel: "medium", notes: true });
+    expect(store.getState().settings).toEqual({
+      ...v1,
+      dailyLevel: "medium",
+      notes: true,
+      showConflicts: false,
+    });
+  });
+
+  it("upgrades settings saved by schema version 2 with show conflicts switched off", async () => {
+    const dbName = uniqueDb();
+    const db = await openDatabase(dbName);
+    const transaction = db.transaction(KEY_VALUE_STORE, "readwrite");
+    const { showConflicts: _, ...v2 } = { ...DEFAULT_SETTINGS, hints: false, dailyLevel: "expert" };
+    transaction
+      .objectStore(KEY_VALUE_STORE)
+      .put({ state: { settings: v2 }, version: 2 }, SETTINGS_STORAGE_NAME);
+    await transactionDone(transaction);
+    const store = await reopen(dbName);
+    expect(store.getState().settings).toEqual({ ...v2, showConflicts: false });
   });
 
   it("keeps the chosen daily level after an app restart", async () => {

@@ -65,6 +65,24 @@ describe("SudokuBoard", () => {
     );
   });
 
+  it("strikes through repeated numbers and names them repeated, without calling them wrong", () => {
+    render(
+      <SudokuBoard
+        label="Puzzle"
+        values={values}
+        givens={givens}
+        conflicts={new Set([0, 10])}
+        onCellPress={() => {}}
+      />,
+    );
+    const given = screen.getByRole("button", { name: "Row 1, column 1, 5, given, repeated" });
+    expect(given).toHaveClass("eink-sudoku-board__cell--conflict");
+    expect(given).not.toHaveAccessibleName(/wrong/);
+    expect(screen.getByRole("button", { name: /^Row 1, column 2, 3$/ })).not.toHaveClass(
+      "eink-sudoku-board__cell--conflict",
+    );
+  });
+
   it("emphasises every cell with the highlighted digit", () => {
     render(
       <SudokuBoard

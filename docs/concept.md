@@ -108,7 +108,7 @@ Shown when the app opens. It contains:
   "Medium · 42/81").
 - **New game**: choose Beginner, Medium or Expert.
 - **The Daily**: start or continue today's daily puzzle.
-- **Stats overview**: current day streak and best streak (see 4.4).
+- **Stats overview**: current day streak, best streak and Daily streak (see 4.4).
 - **Last 5 results**: level, date, result (completed or abandoned), time, hints used.
 - Navigation to **History**, **Settings** and **How to play**.
 
@@ -126,7 +126,7 @@ Layout (portrait, top to bottom):
 1. Header: level, menu button.
 2. The 9×9 board, with thick 3×3 box borders.
 3. Number row 1–9. Each number shows how many are still missing, and is marked as done when all 9 are placed.
-4. Tool row: **Undo**, **Erase**, **Notes** (toggle), **Hint** (with remaining count, e.g. "Hint 2").
+4. Tool row: **Undo**, **Redo**, **Erase**, **Notes** (toggle), **Hint** (with remaining count, e.g. "Hint 2").
 
 There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 
@@ -150,6 +150,8 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 
 - **Undo:** reverts the last move (number placed or cleared, note toggled, hint). Unlimited within a game, and it
   survives reloads.
+- **Redo:** brings back the last undone move, also several in a row. It lasts only while the game screen is
+  open; any other move discards it.
 - **Erase:** clears a user-filled number and the notes of the selected cell. Does nothing on given or hinted cells.
 - **Auto-remove notes** (setting, default on): placing a number removes that number from the notes in its row,
   column and box.
@@ -161,6 +163,8 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
   current board. Only givens and correct entries are used for the calculation; wrong entries are ignored.
 - The revealed cell gets its solution value, is marked as hinted (e.g. underlined) and is locked like a given.
 - The revealed cell is shown briefly selected so the player sees where it went.
+- The header names the technique that finds the cell (e.g. "Hint: Hidden single") until the next move, or
+  "Hint: revealed" when no known technique applies.
 - When no hints are left, the button is disabled and shows "0".
 
 #### Errors
@@ -168,6 +172,9 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 - Setting **Show errors** (default: off). When on, every user-filled number that differs from the solution is
   shown **inverted** (white on black).
 - Switching it on mid-game takes effect immediately.
+- Setting **Show conflicts** (default: off). When on, every number that repeats in its row, column or box is
+  **struck through**, givens included. It never compares with the solution, so it only points out what the
+  board already shows.
 - Whatever the setting, the game counts **mistakes** (numbers placed that differ from the solution) for history.
 
 #### Completion
@@ -178,7 +185,12 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 
 #### Menu (modal)
 
-Settings · How to play · New game · Solve puzzle · Abandon game · Home.
+Settings · How to play · New game · Fill in all notes · Restart puzzle · Solve puzzle · Abandon game · Home.
+
+- **Fill in all notes** (only with the Notes setting on) writes every possible pencil mark into every empty cell,
+  replacing the notes there. It is one move: a single Undo takes it back.
+- **Restart puzzle** asks for confirmation and puts the board back to the starting numbers, clearing notes,
+  hinted cells and the undo history. Time, mistakes and hints used stay, so a restart never improves a result.
 
 - **Solve puzzle** asks for confirmation, fills in the solution and ends the game as solved automatically. The
   board stays for inspection with the starting numbers inverted; New game and Home replace the controls. Such
@@ -194,6 +206,7 @@ AC (selection):
 - A hint fills the next logically deducible cell with the correct value and decreases the remaining count; with 0
   left or hints disabled, no hint can be taken.
 - With Show errors on, exactly the wrong cells are inverted; with it off, none are.
+- With Show conflicts on, exactly the repeated numbers are struck through; with it off, none are.
 - Completing the board stores the game as completed with its finish time.
 
 ### 3.3 History screen
@@ -208,6 +221,8 @@ AC (selection):
 AC:
 - Every game ever started is listed with correct status and values.
 - Best and average times use only completed games.
+- The completion rate per level is completed games out of finished games (completed, abandoned or solved
+  automatically), as a whole percentage; games in progress do not count.
 
 ### 3.4 Settings
 
@@ -215,6 +230,7 @@ AC:
 | --------------------- | ------- | --------------------------------------------- |
 | Hints                 | On      | Shows the Hint button (3 per game)            |
 | Show errors           | Off     | Inverts wrong numbers on the board            |
+| Show conflicts        | Off     | Strikes through numbers that repeat           |
 | Notes                 | On      | Shows the Notes button and pencil marks       |
 | Auto-remove notes     | On      | Placing a number clears it from related notes |
 | Highlight same number | On      | Emphasises equal numbers and notes            |
@@ -298,6 +314,7 @@ All games are kept. At least the last unfinished game must always be continuable
 - **Day streak:** consecutive calendar days (local time) with at least one completed game. A day without a
   completed game resets it to 0 (shown from the next day on).
 - **Best streak:** the longest day streak ever.
+- **Daily streak:** like the day streak, but only days with a completed Daily count.
 
 AC:
 - Completing games on consecutive days increases the streak; a missed day resets it; several games on one day
