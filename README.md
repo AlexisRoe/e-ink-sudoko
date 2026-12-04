@@ -18,7 +18,9 @@ Requires Node.js `>=24.17.0` (see `.nvmrc`).
 ```bash
 npm ci            # install from the lockfile
 npm run dev       # dev server (no service worker)
-npm run check     # lint + typecheck + unit/UI/integration tests + build
+npm run check     # lint + typecheck + unit/UI/integration tests with coverage thresholds + build
+npm run coverage  # tests with the coverage report (fails below the thresholds)
+npm run security  # npm audit + registry signature verification
 npm run e2e       # end-to-end tests against the production build (first: npx playwright install chromium)
 npm run build && npm run preview   # try the installable, offline-capable build
 ```
@@ -37,5 +39,6 @@ assets on the custom domain; `public/_headers` sets the security headers. No cre
 
 - [Concept](docs/concept.md): what the app does and its acceptance criteria
 - [Architecture](docs/architecture.md): layers, domains, flows, threat model
-- [Decisions](docs/decisions/): engine, PWA updates, state and storage, deployment
+- [Decisions](docs/decisions/): engine, PWA updates, state and storage, deployment, CI and supply chain
+- [Security policy](SECURITY.md): reporting vulnerabilities, automated checks
 - [AGENTS.md](AGENTS.md): how work is done in this repository

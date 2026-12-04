@@ -18,8 +18,10 @@ npm run typecheck  # tsc --noEmit
 npm run lint       # biome check
 npm run format     # biome format --write .
 npm test           # vitest run
-npm run security   # npm audit
-npm run check      # lint + typecheck + test + build
+npm run coverage   # vitest run --coverage (fails below the thresholds)
+npm run e2e        # playwright end-to-end tests
+npm run security   # npm audit + npm audit signatures
+npm run check      # lint + typecheck + coverage + build
 ```
 
 Run a single test: `npx vitest run path/to/file.test.ts`

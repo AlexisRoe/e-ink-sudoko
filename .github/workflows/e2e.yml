@@ -1,17 +1,23 @@
-# Runs the definition-of-done check on every pull request and on pushes to main.
-# Actions are pinned to commit SHAs; the job only gets read access.
-name: CI
+# End-to-end user flows in a real browser: offline play and the update on next launch.
+# Actions are pinned to commit SHAs; the job only gets read access and never keeps the checkout token.
+name: E2E
 
 on:
   pull_request:
+    branches: [main]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  check:
+  e2e:
+    name: Playwright
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,8 +29,6 @@ jobs:
           cache: npm
       - name: Install dependencies from the lockfile
         run: npm ci
-      - name: Check
-        run: npm run check
       - name: Install the Playwright browser
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests (offline play, update on next launch)

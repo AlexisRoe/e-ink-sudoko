@@ -21,5 +21,12 @@ export default defineConfig({
     setupFiles: ["./src/test/setup-tests.ts"],
     restoreMocks: true,
     testTimeout: 30_000,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/app/main.tsx", "src/**/*.types.ts"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 70 },
+    },
   },
 });
