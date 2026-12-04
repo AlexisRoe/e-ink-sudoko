@@ -74,7 +74,8 @@ Out of scope:
   rejected as a whole and leaves existing data untouched.
 - **Worker messages** are validated in both directions.
 - **Supply chain**: exact-pinned dependencies installed from the lockfile, `npm audit` and registry signature
-  verification in the checks, Dependabot updates after a 7-day cooldown, GitHub Actions pinned to commit SHAs,
+  verification in the checks, a 7-day release-age cooldown for npm installs (`min-release-age` in `.npmrc`)
+  and for Dependabot updates, GitHub Actions pinned to commit SHAs,
   and a secret scan (gitleaks) before every commit.
 
 ## Automated checks
