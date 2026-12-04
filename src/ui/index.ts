@@ -8,6 +8,7 @@ import "e-ink-ui-lib/style.css";
 export type { ButtonProps } from "e-ink-ui-lib";
 export {
   Button,
+  ColumnChart,
   Divider,
   downloadFile,
   EinkProvider,

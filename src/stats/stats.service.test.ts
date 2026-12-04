@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeCompletedGame, makeGame } from "@/game/game.fixtures";
-import { computeStreaks, isNewBestTime, levelStats } from "@/stats/stats.service";
+import { computeStreaks, gamesPerDay, isNewBestTime, levelStats } from "@/stats/stats.service";
 
 /** A completed game finished at local noon of a day in December 2026. */
 function completedOn(day: number, elapsedMs = 60_000) {
@@ -91,5 +91,54 @@ describe("isNewBestTime", () => {
     const b = completedOn(2, 100_000);
     expect(isNewBestTime([a, b], b)).toBe(false);
     expect(isNewBestTime([a], makeGame())).toBe(false);
+  });
+});
+
+describe("gamesPerDay", () => {
+  const startedOn = (month: number, day: number, hour = 12) => {
+    const createdAt = new Date(2026, month, day, hour).getTime();
+    return makeGame({ createdAt, updatedAt: createdAt });
+  };
+
+  it("counts every started game per local day, oldest day first, with empty days as zero", () => {
+    const games = [startedOn(11, 4), startedOn(11, 4, 23), startedOn(11, 2, 0)];
+    expect(gamesPerDay(games, today(4), 4)).toEqual([
+      { dateKey: "2026-12-01", count: 0 },
+      { dateKey: "2026-12-02", count: 1 },
+      { dateKey: "2026-12-03", count: 0 },
+      { dateKey: "2026-12-04", count: 2 },
+    ]);
+  });
+
+  it("counts games of any status", () => {
+    const abandoned = makeGame({
+      status: "abandoned",
+      createdAt: today(4, 9).getTime(),
+      updatedAt: today(4, 9).getTime(),
+      finishedAt: today(4, 10).getTime(),
+    });
+    const completed = makeCompletedGame({ createdAt: today(4, 8).getTime() });
+    expect(gamesPerDay([abandoned, completed], today(4), 1)).toEqual([
+      { dateKey: "2026-12-04", count: 2 },
+    ]);
+  });
+
+  it("ignores games before the first day and after today", () => {
+    const games = [startedOn(11, 1, 23), startedOn(11, 2, 0), startedOn(11, 5, 0)];
+    expect(gamesPerDay(games, today(4), 3).map((day) => day.count)).toEqual([1, 0, 0]);
+  });
+
+  it("covers the days across a month boundary", () => {
+    const days = gamesPerDay([], new Date(2026, 2, 1, 12), 3).map((day) => day.dateKey);
+    expect(days).toEqual(["2026-02-27", "2026-02-28", "2026-03-01"]);
+  });
+
+  it.each([0, -1, 1.5, Number.NaN])("returns no days for an invalid day count (%s)", (days) => {
+    expect(gamesPerDay([startedOn(11, 4)], today(4), days)).toEqual([]);
+  });
+
+  it("returns all zero for no games", () => {
+    expect(gamesPerDay([], today(4), 30)).toHaveLength(30);
+    expect(gamesPerDay([], today(4), 30).every((day) => day.count === 0)).toBe(true);
   });
 });
