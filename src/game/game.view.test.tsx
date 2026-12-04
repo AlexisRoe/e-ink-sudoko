@@ -145,6 +145,41 @@ describe("Notes mode", () => {
   });
 });
 
+describe("Notes mode cues", () => {
+  it("releases the selected number when notes mode is turned on", async () => {
+    await openGame();
+    await userEvent.click(key(4));
+    expect(key(4)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(tool("Notes"));
+    expect(key(4)).toHaveAttribute("aria-pressed", "false");
+    // Tapping an empty cell now opens the note picker instead of placing the 4.
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(screen.getByRole("dialog", { name: "Note for row 1, column 3" })).toBeInTheDocument();
+  });
+
+  it("keeps the selected number when notes mode is turned off", async () => {
+    await openGame();
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(key(4));
+    await userEvent.click(tool("Notes"));
+    expect(key(4)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("marks the board and the header while notes mode is on", async () => {
+    await openGame(makeGame({ level: "medium" }));
+    const board = screen.getByRole("table", { name: "Puzzle" });
+    expect(board).not.toHaveClass("eink-sudoku-board--notes");
+    expect(screen.queryByText("Notes mode")).not.toBeInTheDocument();
+    await userEvent.click(tool("Notes"));
+    expect(board).toHaveClass("eink-sudoku-board--notes");
+    expect(screen.getByText("Notes mode")).toBeInTheDocument();
+    expect(screen.queryByText("Medium")).not.toBeInTheDocument();
+    await userEvent.click(tool("Notes"));
+    expect(board).not.toHaveClass("eink-sudoku-board--notes");
+    expect(screen.getByText("Medium")).toBeInTheDocument();
+  });
+});
+
 describe("Notes setting", () => {
   it("hides the Notes button when notes are turned off", async () => {
     await openGame(makeGame(), { settings: { notes: false } });

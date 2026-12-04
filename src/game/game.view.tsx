@@ -20,10 +20,12 @@ export interface GameViewProps {
 }
 
 /**
- * The game screen (portrait, top to bottom): header with level and menu, the board, the number row
- * and the tool row (Undo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible timer. Once solved, the controls
- * are replaced by the finish panel; after "Solve puzzle" the board stays for inspection with the
- * starting numbers inverted, and the controls are replaced by the auto-solved panel.
+ * The game screen (portrait, top to bottom): header with level (or "Notes mode" while notes mode is
+ * on, together with a dashed board border) and menu, the board, the number row and the tool row
+ * (Undo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible
+ * timer. Once solved, the controls are replaced by the finish panel; after "Solve puzzle" the board
+ * stays for inspection with the starting numbers inverted, and the controls are replaced by the
+ * auto-solved panel.
  */
 export function GameView({ gameId }: GameViewProps) {
   const view = useGame(gameId);
@@ -58,10 +60,16 @@ export function GameView({ gameId }: GameViewProps) {
     <main className="eink-game">
       <header className="eink-game__header">
         <Text as="span" className="eink-game__level">
-          {game.isDaily ? "Daily · " : ""}
-          {LEVEL_LABELS[game.level]}
-          {game.status === "abandoned" ? " · Abandoned" : ""}
-          {autoSolved ? " · Solved automatically" : ""}
+          {view.notesMode ? (
+            "Notes mode"
+          ) : (
+            <>
+              {game.isDaily ? "Daily · " : ""}
+              {LEVEL_LABELS[game.level]}
+              {game.status === "abandoned" ? " · Abandoned" : ""}
+              {autoSolved ? " · Solved automatically" : ""}
+            </>
+          )}
         </Text>
         <Button.Outlined size="xl" onClick={() => setMenuOpen(true)}>
           Menu
@@ -78,6 +86,7 @@ export function GameView({ gameId }: GameViewProps) {
         inverted={autoSolved ? view.givens : undefined}
         selectedCell={view.selectedCell}
         highlightDigit={view.highlightDigit}
+        notesMode={view.notesMode}
         onCellPress={view.pressCell}
       />
 

@@ -34,6 +34,8 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
   selectedCell?: number | null;
   /** A digit (1–9) to emphasise in cells (bold, underline, thick frame) and notes; `null` for none. */
   highlightDigit?: number | null;
+  /** Marks the board as taking pencil marks: its outer border turns dashed. */
+  notesMode?: boolean;
   /** Called with the cell index when a cell is tapped. Without it, the board is read-only. */
   onCellPress?: (cell: number) => void;
 }
@@ -84,6 +86,7 @@ export function SudokuBoard({
   inverted = EMPTY_SET,
   selectedCell = null,
   highlightDigit = null,
+  notesMode = false,
   onCellPress,
   className,
   ...rest
@@ -97,6 +100,7 @@ export function SudokuBoard({
       className={cx(
         "eink-sudoku-board",
         ["eink-sudoku-board--readonly", !interactive],
+        ["eink-sudoku-board--notes", notesMode],
         [className ?? "", Boolean(className)],
       )}
     >

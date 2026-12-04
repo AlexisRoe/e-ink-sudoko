@@ -65,6 +65,7 @@ export interface UseGameReturn {
  * - number first: select a digit, then each tapped cell gets it (tapping it again clears it);
  * - cell first: with no digit selected, tapping an empty or player-filled cell opens the number modal;
  * - notes mode: both styles toggle pencil marks instead (only while the Notes setting is on);
+ *   entering it releases the selected number;
  * - locked cells (givens, hints) only get selected, for highlighting.
  * Every change is saved immediately (autosave) together with the play time counted so far.
  *
@@ -156,8 +157,11 @@ export function useGame(gameId: string): UseGameReturn {
     apply((g, now) => eraseCell(g, cell, now));
   }, [selectedCell, apply]);
   const toggleNotesMode = useCallback(() => {
-    if (settings.notes) setNotesMode((on) => !on);
-  }, [settings.notes]);
+    if (!settings.notes) return;
+    // Entering notes mode releases the selected number, so the next tap starts a fresh choice.
+    if (!notesMode) setSelectedDigit(null);
+    setNotesMode(!notesMode);
+  }, [settings.notes, notesMode]);
 
   useEffect(() => {
     if (!settings.notes) setNotesMode(false);

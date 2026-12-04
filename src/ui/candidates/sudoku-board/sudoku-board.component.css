@@ -24,6 +24,10 @@
   border-spacing: 0;
 }
 
+.eink-sudoku-board--notes {
+  border-style: dashed;
+}
+
 .eink-sudoku-board__body {
   display: contents;
 }

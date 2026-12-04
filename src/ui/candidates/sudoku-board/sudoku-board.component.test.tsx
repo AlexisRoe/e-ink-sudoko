@@ -176,3 +176,14 @@ describe("SudokuBoard cell frames", () => {
     expect(document.querySelectorAll(".eink-sudoku-board__frame")).toHaveLength(1);
   });
 });
+
+describe("SudokuBoard notes mode", () => {
+  it("gets a dashed border only in notes mode", () => {
+    const { rerender } = render(<SudokuBoard label="Puzzle" values={values} givens={givens} />);
+    expect(screen.getByRole("table", { name: "Puzzle" })).not.toHaveClass(
+      "eink-sudoku-board--notes",
+    );
+    rerender(<SudokuBoard label="Puzzle" values={values} givens={givens} notesMode />);
+    expect(screen.getByRole("table", { name: "Puzzle" })).toHaveClass("eink-sudoku-board--notes");
+  });
+});
