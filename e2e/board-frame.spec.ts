@@ -68,14 +68,24 @@ test("highlighted cells are framed evenly over their grid lines on every side", 
   page,
 }) => {
   const numbers = page.getByRole("group", { name: "Numbers" });
+  let framed = 0;
   for (let digit = 1; digit <= 9; digit++) {
-    await numbers.getByRole("button", { name: new RegExp(`^${digit},`) }).click();
+    const key = numbers.getByRole("button", { name: new RegExp(`^${digit},`) });
+    await key.click();
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+    // A random puzzle may hold no cell with this digit yet; then there is nothing to frame.
+    const cellsWithDigit = await page
+      .getByRole("button", { name: new RegExp(`^Row \\d, column \\d, ${digit}(,|$)`) })
+      .count();
     const { frames, wrong } = await misalignedFrames(page);
-    expect(frames).toBeGreaterThan(0);
+    expect(frames).toBe(cellsWithDigit);
     expect(wrong).toEqual([]);
+    framed += frames;
     // Tapping the digit again deselects it, so the next digit starts from a clean board.
-    await numbers.getByRole("button", { name: new RegExp(`^${digit},`) }).click();
+    await key.click();
+    await expect(key).toHaveAttribute("aria-pressed", "false");
   }
+  expect(framed).toBeGreaterThan(0);
 });
 
 test("the selected cell is framed evenly at corners, box edges and inside boxes", async ({
