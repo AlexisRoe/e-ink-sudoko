@@ -37,7 +37,11 @@
     "e2e": "playwright test",
     "security": "npm audit && npm audit signatures --min-release-age=0",
     "check": "npm run lint && npm run typecheck && npm run coverage && npm run build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint:fix": "biome check --write .",
+    "test:watch": "vitest",
+    "test:changed": "vitest run --changed",
+    "e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "e-ink-ui-lib": "1.7.0",

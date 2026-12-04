@@ -61,7 +61,8 @@ npm run dev       # dev server (no service worker)
 npm run check     # lint + typecheck + unit/UI/integration tests with coverage thresholds + build
 npm run coverage  # tests with the coverage report (fails below the thresholds)
 npm run security  # npm audit + registry signature verification
-npm run e2e       # end-to-end tests against the production build (first: npx playwright install chromium)
+npm run e2e:install  # once: download the Playwright browser
+npm run e2e       # end-to-end tests against the production build
 npm run build && npm run preview   # try the installable, offline-capable build
 ```
 
