@@ -10,10 +10,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   description:
     name: Description has the required sections
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check PR description sections
         env:
@@ -31,6 +36,7 @@ jobs:
   commits:
     name: Commits follow Conventional Commits
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +58,7 @@ jobs:
   secrets:
     name: No secrets in the commits
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

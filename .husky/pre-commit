@@ -4,3 +4,7 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 gitleaks git --pre-commit --redact --staged --verbose
+
+# Lint and format check of the staged files (the same rules as `npm run lint` and CI), so problems show up
+# before the push. Checks only; fix with `npm run format` or `npx biome check --write .`.
+npx --no -- biome check --staged --no-errors-on-unmatched
