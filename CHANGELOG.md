@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-04
+
+### Fixed
+
+- Game screen: on small portrait readers (such as 6" at 360×480) the whole game fits on one screen. The board
+  takes the space left by the header and controls and stays square; before, the controls were pushed below
+  the screen edge and the Hint button off its right side.
+- Back and Home buttons are at least 48 px tall (were 24 px), so they are easy to tap.
+- Touch: no grey flash on taps (each one cost an e-ink refresh), no pull-to-refresh or bounce, no long-press
+  menu, and content keeps clear of notches and rounded corners.
+
 ## [1.1.1] - 2026-12-04
 
 ### Fixed
@@ -142,7 +153,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...v1.0.1
