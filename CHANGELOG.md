@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-04
+
+### Fixed
+
+- Play time: the time spent before the move that finishes a game (the winning number, a hint that fills the
+  last cell, "Abandon" or "Solve puzzle") is now counted. Before, it was dropped, so best and average times in
+  History came out too low. Times saved earlier are unchanged.
+
 ## [1.1.0] - 2026-12-04
 
 ### Changed
@@ -121,7 +129,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...v1.0.0
