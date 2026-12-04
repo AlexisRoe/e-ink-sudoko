@@ -3,28 +3,10 @@ import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { CONTENT_SECURITY_POLICY_DIRECTIVES } from "./src/app/deployment.config";
 
-/**
- * Content Security Policy of the production build. Everything is same-origin: the app makes no
- * network requests, loads no external fonts or assets, and every script URL handed to a DOM sink
- * must pass the Trusted Types policy in `src/app/trusted-types.ts`.
- * Only applied to the build, because the dev server injects inline scripts for hot reloading.
- */
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self'",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "worker-src 'self'",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "require-trusted-types-for 'script'",
-  "trusted-types default",
-].join("; ");
+/** Content Security Policy of the production build; see `src/app/deployment.config.ts`. */
+const CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY_DIRECTIVES.join("; ");
 
 /** Adds the CSP meta tag to `index.html` in production builds only. */
 function contentSecurityPolicy(): Plugin {

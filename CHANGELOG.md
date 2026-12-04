@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- Deployment to Cloudflare Workers at https://sudoko.mnrv.cc, built and deployed from `main` by Workers
+  Builds.
+
+### Security
+
+- Security headers on every response: the Content Security Policy as a header plus `frame-ancestors 'none'`,
+  HSTS, `nosniff`, `no-referrer`, COOP and a restrictive `Permissions-Policy`.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added
