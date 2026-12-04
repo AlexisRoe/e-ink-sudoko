@@ -16,6 +16,16 @@ All notable changes to this project are documented in this file. The format foll
 - New game: when the puzzle generator crashes, cannot be loaded or stops answering for two minutes, starting a
   game now fails with the usual "try again" message and the next try starts a fresh generator. Before, "New
   game" could stay on "Preparing…" until the app was restarted.
+- Daily: if a day's puzzle cannot be generated from its seed, two further fixed seeds of that day are tried, in
+  the same order on every device. Before, such a Daily failed for the whole day. Dailies that already worked
+  are unchanged.
+- Daily: tapping the Daily always opens the Daily of the moment you tap, and a home screen left open moves to
+  the new day at local midnight or when the device wakes up. Before, it could start yesterday's Daily.
+
+### Changed
+
+- Docs: the Daily level is a setting per device, so devices share a Daily only when they play it at the same
+  level.
 
 ## [1.1.0] - 2026-12-04
 
