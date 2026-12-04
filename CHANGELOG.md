@@ -13,6 +13,9 @@ All notable changes to this project are documented in this file. The format foll
 - Play time: the time spent before the move that finishes a game (the winning number, a hint that fills the
   last cell, "Abandon" or "Solve puzzle") is now counted. Before, it was dropped, so best and average times in
   History came out too low. Times saved earlier are unchanged.
+- New game: when the puzzle generator crashes, cannot be loaded or stops answering for two minutes, starting a
+  game now fails with the usual "try again" message and the next try starts a fresh generator. Before, "New
+  game" could stay on "Preparing…" until the app was restarted.
 
 ## [1.1.0] - 2026-12-04
 
