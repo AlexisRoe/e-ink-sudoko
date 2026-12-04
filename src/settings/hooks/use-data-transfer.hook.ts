@@ -68,7 +68,7 @@ export function useDataTransfer(): UseDataTransferReturn {
     },
     chooseImportFile: async (file) => {
       if (!file) return;
-      const result = await readImportFile(file);
+      const result = await readImportFile(file, Date.now());
       if (result.ok) {
         setMessage(null);
         setPending(result);

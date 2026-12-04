@@ -224,7 +224,9 @@ Plus these actions:
 - **Refresh screen**: a full black/white flash to clear e-ink ghosting.
 - **Export data**: download all games and settings as a JSON file.
 - **Import data**: restore from such a file. The file is validated strictly; invalid files are rejected with a
-  clear message and change nothing.
+  clear message and change nothing. Unfinished Dailies dated before yesterday are imported as abandoned, as at
+  startup. A file with unfinished games the app cannot produce (two regular games, two Dailies of one date, a
+  Daily dated after tomorrow) is rejected before any puzzle is checked.
 - About: app name, version, the commit it was built from and the build time.
 
 Settings changes apply immediately (also mid-game) and are persisted. Each game stores a snapshot of the
@@ -234,6 +236,7 @@ AC:
 - Changed settings survive an app restart.
 - Exporting and importing again results in identical data.
 - Importing a malformed, oversized or wrong-schema file is rejected and leaves existing data untouched.
+- A crafted file full of unfinished games is rejected without solving their puzzles.
 
 ### 3.5 How to play
 
