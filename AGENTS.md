@@ -183,7 +183,7 @@ the code does what it should without reading it. Examples: [docs/agents/document
 
 - **One task, one commit**, message per [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
   `<type>[(scope)][!]: <description>`, optional body (why) and footers. Types: `feat`, `fix`, `build`, `chore`,
-  `ci`, `docs`, `perf`, `refactor`, `style`, `test`. The description is imperative, lowercase, specific
+  `ci`, `docs`, `perf`, `refactor`, `revert`, `style`, `test`. The description is imperative, lowercase, specific
   (`fix(auth): reject expired refresh tokens`, not `fix: bug`). Breaking changes: `!` and/or a
   `BREAKING CHANGE:` footer. Run `npm run check` before committing.
 - Each task on its own branch (`feat/<short-name>`, `fix/<short-name>`); never commit to `main`.

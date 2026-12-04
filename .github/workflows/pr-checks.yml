@@ -1,5 +1,5 @@
 # Guardrails for every pull request: the description documents the task and its proof, every commit
-# follows Conventional Commits 1.0.0, and no commit adds a secret.
+# follows Conventional Commits 1.0.0 (checked by commitlint, as in the local hook), and no commit adds a secret.
 # Actions are pinned to commit SHAs; untrusted PR data only reaches scripts through environment variables.
 name: PR checks
 
@@ -36,22 +36,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check commit messages
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies from the lockfile
+        run: npm ci
+      # The same rules as the local commit-msg hook (commitlint.config.mjs): subject, body and footers.
+      - name: Check commit messages with commitlint
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([[:alnum:]._/-]+\))?!?: [^[:space:]].*$'
-          bad=0
-          while IFS= read -r sha; do
-            subject=$(git log -1 --format=%s "$sha")
-            if ! [[ $subject =~ $pattern ]]; then
-              echo "::error::Commit ${sha} does not follow Conventional Commits (https://www.conventionalcommits.org/en/v1.0.0/):"
-              printf '    %s\n' "$subject"
-              bad=1
-            fi
-          done < <(git rev-list --no-merges "${BASE}..${HEAD}")
-          exit "$bad"
+        run: npx --no -- commitlint --from "$BASE" --to "$HEAD" --verbose
 
   secrets:
     name: No secrets in the commits
