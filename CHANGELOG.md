@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 
 - Offline-first Sudoku PWA for e-ink screens: home, game, history, settings and how-to-play screens.
@@ -18,8 +20,12 @@ All notable changes to this project are documented in this file. The format foll
 - Export and strictly validated import of all data; screen refresh flash for e-ink ghosting.
 - Service worker precaching for full offline use; updates apply on the next launch, never mid-game.
 - Strict Content Security Policy with Trusted Types in production builds.
+- `SECURITY.md` with the supported versions, private vulnerability reporting and the security model.
 
 ### Security
 
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
+
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/releases/tag/v0.1.0
