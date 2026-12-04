@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DAILY_SEED_ATTEMPTS } from "@/daily/constants/daily.constants";
-import { dailyLevel, dailySeed, dailyStatus, openDailyGame } from "@/daily/services/daily.service";
+import {
+  dailyLevel,
+  dailySeed,
+  dailyStatus,
+  isStaleDaily,
+  openDailyGame,
+} from "@/daily/services/daily.service";
 import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
 import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
 import { generatePuzzle } from "@/sudoku/services/generator.service";
@@ -107,5 +113,36 @@ describe("dailyLevel", () => {
       makeGame({ isDaily: true, dailyDate: "2026-12-03", level: "beginner" }),
     ];
     expect(dailyLevel(games, DAY, "expert")).toBe("expert");
+  });
+});
+
+describe("isStaleDaily", () => {
+  it.each([
+    ["an open Daily from two days ago", makeGame({ isDaily: true, dailyDate: "2026-12-02" }), true],
+    ["an open Daily from last year", makeGame({ isDaily: true, dailyDate: "2025-12-31" }), true],
+    ["an open Daily from yesterday", makeGame({ isDaily: true, dailyDate: "2026-12-03" }), false],
+    ["today's open Daily", makeGame({ isDaily: true, dailyDate: DAY }), false],
+    [
+      "an open Daily dated in the future",
+      makeGame({ isDaily: true, dailyDate: "2026-12-09" }),
+      false,
+    ],
+    ["a completed old Daily", makeCompletedGame({ isDaily: true, dailyDate: "2026-11-01" }), false],
+    [
+      "an abandoned old Daily",
+      makeGame({ isDaily: true, dailyDate: "2026-11-01", status: "abandoned" }),
+      false,
+    ],
+    ["an old regular game", makeGame({ createdAt: 0 }), false],
+  ])("decides for %s", (_, game, stale) => {
+    expect(isStaleDaily(game, DAY)).toBe(stale);
+  });
+
+  it("counts calendar days across a month and a year boundary", () => {
+    const daily = (dailyDate: string) => makeGame({ isDaily: true, dailyDate });
+    expect(isStaleDaily(daily("2026-11-30"), "2026-12-01")).toBe(false);
+    expect(isStaleDaily(daily("2026-11-29"), "2026-12-01")).toBe(true);
+    expect(isStaleDaily(daily("2026-12-31"), "2027-01-01")).toBe(false);
+    expect(isStaleDaily(daily("2026-12-30"), "2027-01-01")).toBe(true);
   });
 });

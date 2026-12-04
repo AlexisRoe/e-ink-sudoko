@@ -85,6 +85,8 @@ AC:
   A Daily already started or finished keeps its level.
 - If the day's puzzle cannot be generated from its seed, the next of the day's fixed fallback seeds is tried
   (three in all, the same order on every device).
+- An unfinished Daily stays playable on its day and the day after (for a game that runs past midnight). Older
+  unfinished Dailies are marked abandoned when the app starts; their board and play time are kept in History.
 - "Today" moves on at local midnight, also while the home screen stays open, and tapping the Daily always opens
   the Daily of the moment it is tapped.
 - Once started, the daily puzzle is stored like any other game (puzzle and solution strings).
@@ -94,6 +96,7 @@ AC:
 - The same date and level always produce the same daily puzzle; different dates produce different puzzles.
 - The daily puzzle can be completed only once per day; afterwards it is shown as completed.
 - A Daily solved automatically ("Solve puzzle") is done for that day too, without counting as completed.
+- At startup, an unfinished Daily dated two or more days ago is abandoned; yesterday's stays open.
 
 ## 3. Screens
 
