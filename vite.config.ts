@@ -100,6 +100,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,ttf,webmanifest}"],
+        // The UI library ships italic fonts (~1.1 MB) that the app never uses; precaching them would
+        // only lengthen the first install and every font update.
+        globIgnores: ["**/*-Italic-*.ttf"],
         navigateFallback: "/index.html",
         skipWaiting: false,
         clientsClaim: false,
