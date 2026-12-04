@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-04
+
+### Added
+
+- Separate CI workflows per concern (Lint, Test, Build, E2E, Security, CodeQL), each its own status check.
+- Test coverage thresholds (80% lines, statements and functions, 70% branches), enforced by `npm run check`
+  and CI; new `npm run coverage` script.
+- `.github/CODEOWNERS`, Dependabot for npm and GitHub Actions (weekly, grouped, 7-day cooldown) and
+  `.editorconfig`.
+
+### Security
+
+- Security workflow: dependency review on pull requests, `npm audit` plus registry signature verification,
+  gitleaks over the full history and a zizmor audit of the workflows; runs on PRs, `main`, weekly and on demand.
+- CodeQL static analysis on PRs, `main` and weekly.
+- Hardened `.npmrc` (`save-exact`, `engine-strict`, `audit`) with a 7-day release-age cooldown
+  (`min-release-age=7`) for every version npm resolves.
+
 ## [0.1.1] - 2026-12-04
 
 ### Added
@@ -44,6 +62,7 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/releases/tag/v0.1.0
