@@ -76,3 +76,11 @@ test("the production build enforces the CSP and still runs the generator worker"
   await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
   expect(violations).toEqual([]);
 });
+
+test("the service worker precaches only the fonts the app uses", async ({ page }) => {
+  // The precache manifest is inlined in the generated service worker.
+  const sw = await (await page.request.get("/sw.js")).text();
+  expect(sw).toMatch(/Inter-VariableFont[^"']*\.ttf/);
+  expect(sw).toMatch(/JetBrainsMono-VariableFont[^"']*\.ttf/);
+  expect(sw).not.toMatch(/Italic/);
+});
