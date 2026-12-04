@@ -13,6 +13,9 @@ const PORTRAIT_VIEWPORTS = [
 /** Smallest size of a tap target, CSS px (WCAG 2.5.5 and platform guidelines use 44–48). */
 const MIN_TARGET_PX = 44;
 
+/** Smallest font size of the "3 left" captions under the number keys, CSS px. */
+const MIN_CAPTION_PX = 12;
+
 /** Smallest acceptable board edge, as a share of the viewport width, so cells stay tappable. */
 const MIN_BOARD_SHARE = 0.55;
 
@@ -52,6 +55,23 @@ for (const viewport of PORTRAIT_VIEWPORTS) {
       if (!board) return;
       expect(Math.abs(board.width - board.height)).toBeLessThanOrEqual(TOLERANCE_PX);
       expect(board.width).toBeGreaterThanOrEqual(viewport.width * MIN_BOARD_SHARE);
+    });
+
+    test("number keys are wide enough to tap and their captions readable", async ({ page }) => {
+      await startGame(page);
+      const keys = page.getByRole("group", { name: "Numbers" }).getByRole("button");
+      await expect(keys).toHaveCount(9);
+      for (const key of await keys.all()) {
+        const box = await key.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+        expect(box?.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+      }
+      const captionPx = await page.evaluate(() =>
+        Number.parseFloat(
+          getComputedStyle(document.querySelector(".eink-number-pad__caption") as Element).fontSize,
+        ),
+      );
+      expect(captionPx).toBeGreaterThanOrEqual(MIN_CAPTION_PX);
     });
 
     test("back and home buttons are large enough to tap", async ({ page }) => {

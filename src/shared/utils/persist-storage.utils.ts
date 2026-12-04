@@ -92,6 +92,8 @@ export function createRecordStorage<S, R extends StoredRecord>(
   const dbName = options.dbName ?? DB_NAME;
   const written = new Map<string, R>();
   const loadedUpdatedAt = new Map<string, number>();
+  /** The version known to be on disk; `undefined` until loaded or written. */
+  let storedVersion: number | undefined;
   const rowKey = (name: string, id: string) => `${name}:${id}`;
 
   return {
@@ -107,6 +109,7 @@ export function createRecordStorage<S, R extends StoredRecord>(
       if (rows.length === 0 && version === undefined) return null;
       written.clear();
       loadedUpdatedAt.clear();
+      storedVersion = typeof version === "number" ? version : undefined;
       for (const row of rows as unknown[]) {
         if (isStoredRecordLike(row)) loadedUpdatedAt.set(row.id, row.updatedAt);
       }
@@ -118,30 +121,45 @@ export function createRecordStorage<S, R extends StoredRecord>(
     async setItem(name, value) {
       try {
         const records = options.toRecords(value.state);
+        const version = value.version ?? 0;
+        // Saves may overlap: everything from here to the transaction runs synchronously, so each
+        // save compares against the bookkeeping of the saves before it.
         const db = await openDatabase(dbName);
-        const transaction = db.transaction([RECORD_STORE, KEY_VALUE_STORE], "readwrite");
-        const store = transaction.objectStore(RECORD_STORE);
+        const puts: [string, R][] = [];
         for (const [id, record] of Object.entries(records)) {
           if (written.get(id) === record) continue;
           if (!written.has(id) && loadedUpdatedAt.get(id) === record.updatedAt) {
             written.set(id, record);
             continue;
           }
+          puts.push([id, record]);
+        }
+        const deletes = [...written.keys()].filter((id) => !(id in records));
+        const versionChanged = storedVersion !== version;
+        // A save after a move that changed nothing on disk (e.g. a no-op tap) opens no transaction.
+        if (puts.length === 0 && deletes.length === 0 && !versionChanged) return;
+
+        const transaction = db.transaction([RECORD_STORE, KEY_VALUE_STORE], "readwrite");
+        const store = transaction.objectStore(RECORD_STORE);
+        for (const [id, record] of puts) {
           store.put(record, rowKey(name, id));
           written.set(id, record);
         }
-        for (const id of [...written.keys()]) {
-          if (id in records) continue;
+        for (const id of deletes) {
           store.delete(rowKey(name, id));
           written.delete(id);
           loadedUpdatedAt.delete(id);
         }
-        transaction.objectStore(KEY_VALUE_STORE).put(value.version ?? 0, `version:${name}`);
+        if (versionChanged) {
+          transaction.objectStore(KEY_VALUE_STORE).put(version, `version:${name}`);
+        }
+        storedVersion = version;
         await transactionDone(transaction);
       } catch (error) {
         // Unknown what reached the disk: forget the bookkeeping so the next save rewrites everything.
         written.clear();
         loadedUpdatedAt.clear();
+        storedVersion = undefined;
         options.onError?.(error);
       }
     },
@@ -155,6 +173,7 @@ export function createRecordStorage<S, R extends StoredRecord>(
         await transactionDone(transaction);
         written.clear();
         loadedUpdatedAt.clear();
+        storedVersion = undefined;
       } catch (error) {
         options.onError?.(error);
       }
