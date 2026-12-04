@@ -10,6 +10,7 @@ import {
   isUuid,
 } from "@/shared/utils/validation.utils";
 import { isPuzzleString, isSolutionOf } from "@/sudoku/grid.utils";
+import { hasUniqueSolution } from "@/sudoku/solver.service";
 import { CELL_COUNT, LEVELS } from "@/sudoku/sudoku.constants";
 import type { Level } from "@/sudoku/sudoku.types";
 
@@ -82,8 +83,9 @@ function parseNotes(value: unknown): number[] | null {
 /**
  * Validates an untrusted game record (from IndexedDB or an import file) against the allowlist of
  * concept §4.1. Returns a clean copy, or `null` when anything is off: unknown or missing keys,
- * wrong types, out-of-range numbers, malformed boards, a solution that does not solve the puzzle,
- * changed givens, hints on wrong cells, or a status that contradicts the board.
+ * wrong types, out-of-range numbers, malformed boards, a solution that does not solve the puzzle (or,
+ * for a game in progress, a puzzle with more than one solution), changed givens, hints on wrong
+ * cells, or a status that contradicts the board.
  *
  * @example
  * const games = rows.map(parseGameRecord).filter((game) => game !== null);
@@ -149,6 +151,9 @@ export function parseGameRecord(value: unknown): GameRecord | null {
   }
 
   if (status === "in_progress" ? v.finishedAt !== null : !isTimestamp(v.finishedAt)) return null;
+  // Only a game still to be played needs a fair puzzle; checking finished games too would slow
+  // down every app start with a long history.
+  if (status === "in_progress" && !hasUniqueSolution(puzzle, solution)) return null;
   if ((status === "completed" || status === "auto_solved") && board !== solution) return null;
 
   return {

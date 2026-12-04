@@ -9,6 +9,7 @@ import {
   serializeExport,
 } from "@/settings/data-transfer.service";
 import { DEFAULT_SETTINGS } from "@/settings/settings.constants";
+import { TWO_SOLUTION_PUZZLE } from "@/sudoku/sudoku.fixtures";
 
 const settings = { ...DEFAULT_SETTINGS, showErrors: true };
 
@@ -93,6 +94,12 @@ describe("parseImport rejects", () => {
   ])("%s", (_, text, code) => {
     const result = parseImport(text);
     expect(result).toEqual({ ok: false, code, message: IMPORT_ERROR_MESSAGES[code as never] });
+  });
+
+  it("a game in progress whose puzzle has more than one solution", () => {
+    const unfair = makeGame({ puzzle: TWO_SOLUTION_PUZZLE, board: TWO_SOLUTION_PUZZLE });
+    const result = parseImport(exportText({ games: [unfair] }));
+    expect(result).toMatchObject({ ok: false, code: "invalid-data" });
   });
 
   it("duplicate game ids", () => {

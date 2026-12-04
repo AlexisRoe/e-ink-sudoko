@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseGeneratedPuzzle, parseGenerateResponse } from "@/sudoku/generator-worker.schema";
-import { CLASSIC_PUZZLE, CLASSIC_SOLUTION } from "@/sudoku/sudoku.fixtures";
+import { CLASSIC_PUZZLE, CLASSIC_SOLUTION, TWO_SOLUTION_PUZZLE } from "@/sudoku/sudoku.fixtures";
 
 const puzzle = { level: "beginner", puzzle: CLASSIC_PUZZLE, solution: CLASSIC_SOLUTION, seed: 5 };
 
@@ -13,6 +13,7 @@ describe("parseGeneratedPuzzle", () => {
 
   it.each([
     ["a wrong solution", { ...puzzle, solution: CLASSIC_SOLUTION.replace("5", "6") }],
+    ["a puzzle with two solutions", { ...puzzle, puzzle: TWO_SOLUTION_PUZZLE }],
     ["an unknown level", { ...puzzle, level: "hard" }],
     ["a malformed puzzle", { ...puzzle, puzzle: "<img src=x onerror=alert(1)>" }],
     ["an extra key", { ...puzzle, extra: 1 }],

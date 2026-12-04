@@ -11,6 +11,7 @@ import {
 } from "@/sudoku/puzzle-stock.store";
 import { LEVELS, STOCK_SIZE } from "@/sudoku/sudoku.constants";
 import { GenerationFailedError } from "@/sudoku/sudoku.errors";
+import { CLASSIC_SOLUTION, TWO_SOLUTION_PUZZLE } from "@/sudoku/sudoku.fixtures";
 
 let dbCounter = 0;
 const uniqueDb = () => `sudoblo-test-stock-${++dbCounter}`;
@@ -102,7 +103,11 @@ describe("puzzle stock", () => {
       {
         state: {
           stock: {
-            beginner: [valid, { ...valid, solution: "x" }],
+            beginner: [
+              valid,
+              { ...valid, solution: "x" },
+              { ...valid, puzzle: TWO_SOLUTION_PUZZLE, solution: CLASSIC_SOLUTION },
+            ],
             medium: [{ ...valid }],
             expert: "nope",
           },

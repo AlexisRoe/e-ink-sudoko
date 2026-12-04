@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { generatePuzzle, generateSolution } from "@/sudoku/generator.service";
-import { isCompleteSolution, isSolutionOf, parseGrid } from "@/sudoku/grid.utils";
+import { isCompleteSolution, isSolutionOf, parseGrid, serializeGrid } from "@/sudoku/grid.utils";
 import { createRng } from "@/sudoku/prng.utils";
-import { countSolutions, ratePuzzle } from "@/sudoku/solver.service";
+import { countSolutions, ratePuzzle, solveLogically } from "@/sudoku/solver.service";
 import { LEVELS, MIN_GIVENS } from "@/sudoku/sudoku.constants";
 
 const SEEDS = [1, 2, 3, 42, 2026, 123456789];
@@ -31,6 +31,27 @@ describe("generatePuzzle", () => {
       expect(grid.filter((v) => v !== 0).length).toBeGreaterThanOrEqual(MIN_GIVENS[level]);
     });
   });
+
+  // A wider sweep than the seeds above: every generated puzzle must be fair, whatever the seed.
+  it.each([
+    ["beginner", 100],
+    ["medium", 40],
+    ["expert", 12],
+  ] as const)(
+    "every %s puzzle of %i seeds is solved uniquely, by search and by logic",
+    (level, count) => {
+      for (let n = 0; n < count; n++) {
+        const seed = (n * 2_654_435_761) >>> 0;
+        const generated = generatePuzzle(level, seed);
+        const grid = parseGrid(generated.puzzle);
+        const logical = solveLogically(grid);
+        expect(countSolutions(grid, 2), `seed ${seed}`).toBe(1);
+        expect(logical.solved, `seed ${seed}`).toBe(true);
+        expect(serializeGrid(logical.grid), `seed ${seed}`).toBe(generated.solution);
+        expect(ratePuzzle(grid), `seed ${seed}`).toBe(level);
+      }
+    },
+  );
 
   it("generates the same puzzle for the same level and seed", () => {
     expect(generatePuzzle("medium", 99)).toEqual(generatePuzzle("medium", 99));

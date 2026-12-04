@@ -6,11 +6,12 @@ import {
   createCandidateState,
   findHint,
   findNextStep,
+  hasUniqueSolution,
   ratePuzzle,
   solveLogically,
   solveUnique,
 } from "@/sudoku/solver.service";
-import { CLASSIC_PUZZLE, CLASSIC_SOLUTION } from "@/sudoku/sudoku.fixtures";
+import { CLASSIC_PUZZLE, CLASSIC_SOLUTION, TWO_SOLUTION_PUZZLE } from "@/sudoku/sudoku.fixtures";
 
 const puzzle = parseGrid(CLASSIC_PUZZLE);
 const solution = parseGrid(CLASSIC_SOLUTION);
@@ -138,5 +139,25 @@ describe("findHint", () => {
     const hint = findHint(sparse, solution);
     expect(hint).not.toBeNull();
     expect(hint && solution[hint.cell]).toBe(hint?.value);
+  });
+});
+
+describe("hasUniqueSolution", () => {
+  it("is true for a proper puzzle and its solution", () => {
+    expect(hasUniqueSolution(CLASSIC_PUZZLE, CLASSIC_SOLUTION)).toBe(true);
+  });
+
+  it("is false for a puzzle with two solutions, even when the solution given is one of them", () => {
+    expect(countSolutions(parseGrid(TWO_SOLUTION_PUZZLE), 3)).toBe(2);
+    expect(hasUniqueSolution(TWO_SOLUTION_PUZZLE, CLASSIC_SOLUTION)).toBe(false);
+  });
+
+  it.each([
+    ["a solution that breaks a given", CLASSIC_PUZZLE, CLASSIC_SOLUTION.replace("5", "6")],
+    ["an empty puzzle", "0".repeat(81), CLASSIC_SOLUTION],
+    ["a malformed puzzle", "<script>", CLASSIC_SOLUTION],
+    ["a malformed solution", CLASSIC_PUZZLE, "1".repeat(80)],
+  ])("is false for %s", (_name, puzzleText, solutionText) => {
+    expect(hasUniqueSolution(puzzleText, solutionText)).toBe(false);
   });
 });

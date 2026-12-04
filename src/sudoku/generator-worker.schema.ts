@@ -1,5 +1,5 @@
 import { hasExactKeys, isIntegerInRange, isPlainObject } from "@/shared/utils/validation.utils";
-import { isSolutionOf } from "@/sudoku/grid.utils";
+import { hasUniqueSolution } from "@/sudoku/solver.service";
 import { isLevel } from "@/sudoku/sudoku.schema";
 import type { GeneratedPuzzle, Level } from "@/sudoku/sudoku.types";
 
@@ -34,7 +34,8 @@ export function parseGenerateRequest(data: unknown): GenerateRequest | null {
 
 /**
  * Validates a generated puzzle from an untrusted source (the worker, or storage): both boards
- * well-formed, the solution solving the puzzle, a known level and an optional 32-bit seed.
+ * well-formed, the solution being the puzzle's one and only solution, a known level and an optional
+ * 32-bit seed. A puzzle with several solutions is rejected: the game could never be completed.
  */
 export function parseGeneratedPuzzle(value: unknown): GeneratedPuzzle | null {
   if (!isPlainObject(value) || !hasExactKeys(value, ["level", "puzzle", "solution"], ["seed"])) {
@@ -44,7 +45,7 @@ export function parseGeneratedPuzzle(value: unknown): GeneratedPuzzle | null {
   const { level, puzzle, solution, seed } = value;
 
   if (!isLevel(level) || typeof puzzle !== "string" || typeof solution !== "string") return null;
-  if (!isSolutionOf(puzzle, solution)) return null;
+  if (!hasUniqueSolution(puzzle, solution)) return null;
   if (seed !== undefined && !isIntegerInRange(seed, 0, 0xffffffff)) return null;
 
   return seed === undefined ? { level, puzzle, solution } : { level, puzzle, solution, seed };
