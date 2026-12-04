@@ -124,3 +124,55 @@ describe("SudokuBoard", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });
+
+describe("SudokuBoard cell frames", () => {
+  const frameOf = (name: RegExp) =>
+    screen.getByRole("button", { name }).querySelector(".eink-sudoku-board__frame");
+
+  it("frames the selected cell with the thick frame and highlighted cells with the thinner one", () => {
+    render(
+      <SudokuBoard
+        label="Puzzle"
+        values={values}
+        givens={givens}
+        selectedCell={0}
+        highlightDigit={5}
+        onCellPress={() => {}}
+      />,
+    );
+    expect(frameOf(/^Row 1, column 1,/)).toHaveClass("eink-sudoku-board__frame--selected");
+    expect(frameOf(/^Row 2, column 2,/)).toHaveClass("eink-sudoku-board__frame--highlighted");
+    expect(frameOf(/^Row 1, column 3,/)).toBeNull();
+    expect(document.querySelectorAll(".eink-sudoku-board__frame")).toHaveLength(2);
+    expect(frameOf(/^Row 1, column 1,/)).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it.each([
+    ["the top-left corner", 0, ["top", "left"]],
+    ["a cell inside a box", 10, []],
+    ["the right edge of the first box", 2, ["top", "right"]],
+    ["the bottom-right corner of the middle box", 50, ["right", "bottom"]],
+    ["the bottom-right corner of the board", 80, ["right", "bottom"]],
+    ["the left edge of the middle box", 39, ["left"]],
+  ] as const)("covers the thick box lines at %s", (_name, cell, thickSides) => {
+    render(
+      <SudokuBoard
+        label="Puzzle"
+        values={values}
+        givens={givens}
+        selectedCell={cell}
+        onCellPress={() => {}}
+      />,
+    );
+    const frame = document.querySelector(".eink-sudoku-board__frame") as HTMLElement;
+    for (const side of ["top", "left", "right", "bottom"]) {
+      const expected = (thickSides as readonly string[]).includes(side);
+      expect(frame.classList.contains(`eink-sudoku-board__frame--box-${side}`)).toBe(expected);
+    }
+  });
+
+  it("also frames cells of a read-only board", () => {
+    render(<SudokuBoard label="Puzzle" values={values} givens={givens} selectedCell={40} />);
+    expect(document.querySelectorAll(".eink-sudoku-board__frame")).toHaveLength(1);
+  });
+});

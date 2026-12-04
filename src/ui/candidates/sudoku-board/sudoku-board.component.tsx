@@ -27,9 +27,12 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
    * numbers of an automatically solved puzzle.
    */
   inverted?: ReadonlySet<number>;
-  /** The selected cell, framed with a thick border; `null` for none. */
+  /**
+   * The selected cell, framed with a double-thick border; `null` for none. Frames lie on the
+   * cell's four grid lines, so they look the same at box edges, the board edge and inside a box.
+   */
   selectedCell?: number | null;
-  /** A digit (1–9) to emphasise in cells (bold, underline) and notes; `null` for none. */
+  /** A digit (1–9) to emphasise in cells (bold, underline, thick frame) and notes; `null` for none. */
   highlightDigit?: number | null;
   /** Called with the cell index when a cell is tapped. Without it, the board is read-only. */
   onCellPress?: (cell: number) => void;
@@ -123,6 +126,19 @@ export function SudokuBoard({
                 ["eink-sudoku-board__cell--box-right", col % BOX === BOX - 1 && col < SIZE - 1],
                 ["eink-sudoku-board__cell--box-bottom", row % BOX === BOX - 1 && row < SIZE - 1],
               );
+              const frame = flags.selected ? "selected" : highlighted ? "highlighted" : null;
+              const frameElement = frame && (
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    `eink-sudoku-board__frame eink-sudoku-board__frame--${frame}`,
+                    ["eink-sudoku-board__frame--box-top", row % BOX === 0],
+                    ["eink-sudoku-board__frame--box-left", col % BOX === 0],
+                    ["eink-sudoku-board__frame--box-right", col % BOX === BOX - 1],
+                    ["eink-sudoku-board__frame--box-bottom", row % BOX === BOX - 1],
+                  )}
+                />
+              );
               const content = value ? (
                 <span className="eink-sudoku-board__value">{value}</span>
               ) : (
@@ -151,10 +167,12 @@ export function SudokuBoard({
                       onClick={() => onCellPress(cell)}
                     >
                       {content}
+                      {frameElement}
                     </button>
                   ) : (
                     <span className={classes} role="img" aria-label={name}>
                       {content}
+                      {frameElement}
                     </span>
                   )}
                 </td>
