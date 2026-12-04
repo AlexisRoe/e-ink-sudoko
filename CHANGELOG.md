@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-04
+
+### Security
+
+- Import: a backup with unfinished games the app cannot produce (more than one unfinished regular game, two
+  open Dailies of one date, or a Daily dated after tomorrow) is rejected before any puzzle is checked. Before,
+  a crafted file with thousands of unfinished games on hard puzzles could freeze the app for a long time.
+
+### Fixed
+
+- Import: unfinished Dailies dated before yesterday are imported as abandoned, as at startup, so backups from
+  older versions still import.
+- Import: the size limit counts bytes, not characters.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
@@ -170,7 +184,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.1...v1.1.2
