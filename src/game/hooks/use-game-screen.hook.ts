@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
 import { type UseGameReturn, useGame } from "@/game/hooks/use-game.hook";
 import { useStartGame } from "@/game/hooks/use-start-game.hook";
-import { abandonGame, autoSolveGame } from "@/game/services/game.service";
-import { useGameStore, useGameStoreApi } from "@/game/store/game-store.context";
+import { useGameStore } from "@/game/store/game-store.context";
 import type { GameRecord } from "@/game/types/game.types";
 import { useNavigate } from "@/shared/hooks/use-navigate.hook";
 import { isNewBestTime } from "@/stats/services/stats.service";
@@ -68,7 +67,7 @@ function titleOf(game: GameRecord | undefined, notesMode: boolean): string {
 /**
  * Everything the game screen shows and does: the board (see `useGame`), the header text, which
  * panel replaces the controls once the game is over, and the menu actions (new game, solve,
- * abandon, navigation). Abandon and solve are saved immediately.
+ * abandon, navigation). Abandon and solve are saved immediately, with the play time counted until then.
  *
  * @example
  * const screen = useGameScreen(gameId);
@@ -76,7 +75,6 @@ function titleOf(game: GameRecord | undefined, notesMode: boolean): string {
  */
 export function useGameScreen(gameId: string): UseGameScreenReturn {
   const play = useGame(gameId);
-  const store = useGameStoreApi();
   const allGames = useGameStore((state) => state.games);
   const navigate = useNavigate();
   const { startGame, needsConfirmation, preparing, failed } = useStartGame();
@@ -111,12 +109,12 @@ export function useGameScreen(gameId: string): UseGameScreenReturn {
       if (game) void startGame(game.level);
     },
     abandon: () => {
-      store.getState().updateGame(gameId, (g) => abandonGame(g, Date.now()));
+      play.abandon();
       navigate({ name: "home" });
     },
     solve: () => {
       setMenuOpen(false);
-      store.getState().updateGame(gameId, (g) => autoSolveGame(g, Date.now()));
+      play.solve();
     },
     goHome: () => navigate({ name: "home" }),
     openSettings: () => navigate({ name: "settings", returnTo: here }),

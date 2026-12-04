@@ -1,0 +1,83 @@
+import { act } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
+import { useGame } from "@/game/hooks/use-game.hook";
+import { CLASSIC_SOLUTION } from "@/sudoku/fixtures/sudoku.fixtures";
+import { renderAppHook } from "@/test/app-test.utils";
+
+/** An empty cell of the classic puzzle and its solution digit. */
+const LAST_CELL = 2;
+const LAST_DIGIT = Number(CLASSIC_SOLUTION[LAST_CELL]);
+/** Play time before the test starts, and the time spent before the final move. */
+const PLAYED_MS = 60_000;
+const THINKING_MS = 5_000;
+
+/** An in-progress game whose only empty cell is `LAST_CELL`. */
+function oneCellLeft() {
+  const board = [...CLASSIC_SOLUTION].map((d, cell) => (cell === LAST_CELL ? "0" : d)).join("");
+  return makeGame({ board, elapsedMs: PLAYED_MS });
+}
+
+describe("useGame", () => {
+  beforeEach(() => {
+    // Only the clock is faked: IndexedDB and React still need real timers.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(TEST_NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("counts the play time before the move that solves the puzzle", async () => {
+    const game = oneCellLeft();
+    const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+    vi.setSystemTime(TEST_NOW + THINKING_MS);
+    act(() => result.current.pressDigit(LAST_DIGIT));
+    act(() => result.current.pressCell(LAST_CELL));
+    const saved = services.games.getState().games[game.id];
+    expect(saved?.status).toBe("completed");
+    expect(saved?.elapsedMs).toBe(PLAYED_MS + THINKING_MS);
+  });
+
+  it("counts the play time before a hint that solves the puzzle", async () => {
+    const game = oneCellLeft();
+    const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+    vi.setSystemTime(TEST_NOW + THINKING_MS);
+    act(() => result.current.hint());
+    const saved = services.games.getState().games[game.id];
+    expect(saved?.status).toBe("completed");
+    expect(saved?.elapsedMs).toBe(PLAYED_MS + THINKING_MS);
+  });
+
+  it("counts the play time before a move that changes nothing", async () => {
+    const game = makeGame({ elapsedMs: PLAYED_MS });
+    const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+    vi.setSystemTime(TEST_NOW + THINKING_MS);
+    act(() => result.current.undo());
+    expect(services.games.getState().games[game.id]?.elapsedMs).toBe(PLAYED_MS + THINKING_MS);
+  });
+
+  it.each([
+    ["abandoning", "abandon", "abandoned"],
+    ["solving automatically", "solve", "auto_solved"],
+  ] as const)("counts the play time before %s the game", async (_, action, status) => {
+    const game = makeGame({ elapsedMs: PLAYED_MS });
+    const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+    vi.setSystemTime(TEST_NOW + THINKING_MS);
+    act(() => result.current[action]());
+    const saved = services.games.getState().games[game.id];
+    expect(saved?.status).toBe(status);
+    expect(saved?.elapsedMs).toBe(PLAYED_MS + THINKING_MS);
+  });
+
+  it("does not count time for a game that is already finished", async () => {
+    const game = makeGame({ status: "abandoned", finishedAt: TEST_NOW, elapsedMs: PLAYED_MS });
+    const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+    vi.setSystemTime(TEST_NOW + THINKING_MS);
+    act(() => result.current.solve());
+    const saved = services.games.getState().games[game.id];
+    expect(saved?.status).toBe("abandoned");
+    expect(saved?.elapsedMs).toBe(PLAYED_MS);
+  });
+});
