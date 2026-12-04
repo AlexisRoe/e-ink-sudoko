@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { DAILY_SEED_ATTEMPTS } from "@/daily/constants/daily.constants";
 import { dailyLevel, dailySeed, dailyStatus, openDailyGame } from "@/daily/services/daily.service";
 import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
 import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
 import { generatePuzzle } from "@/sudoku/services/generator.service";
+import { hashToSeed } from "@/sudoku/utils/prng.utils";
 
 const DAY = "2026-12-04";
 
@@ -24,6 +26,21 @@ describe("dailySeed", () => {
   it("is a stable value, so every device generates the same daily", () => {
     expect(dailySeed(DAY)).toBe(dailySeed(DAY));
     expect(Number.isInteger(dailySeed(DAY))).toBe(true);
+  });
+
+  it("keeps the first attempt's seed unchanged, so existing Dailies stay the same", () => {
+    expect(dailySeed(DAY, 0)).toBe(dailySeed(DAY));
+    expect(dailySeed(DAY)).toBe(hashToSeed(`sudoblo:daily:${DAY}`));
+  });
+
+  it("gives a different, stable fallback seed for every further attempt", () => {
+    const seeds = [0, 1, 2].map((attempt) => dailySeed(DAY, attempt));
+    expect(new Set(seeds).size).toBe(3);
+    expect(dailySeed(DAY, 2)).toBe(dailySeed(DAY, 2));
+  });
+
+  it.each([-1, 1.5, Number.NaN, DAILY_SEED_ATTEMPTS])("rejects attempt %s", (attempt) => {
+    expect(() => dailySeed(DAY, attempt)).toThrow(RangeError);
   });
 });
 

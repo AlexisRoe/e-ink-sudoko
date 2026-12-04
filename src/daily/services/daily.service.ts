@@ -1,16 +1,30 @@
+import { DAILY_SEED_ATTEMPTS } from "@/daily/constants/daily.constants";
 import type { DailyStatus } from "@/daily/types/daily.types";
 import type { GameRecord } from "@/game/types/game.types";
 import type { Level } from "@/sudoku/types/sudoku.types";
 import { hashToSeed } from "@/sudoku/utils/prng.utils";
 
 /**
- * The generator seed of the daily puzzle for a local date. The same date gives the same seed (and
- * thus the same puzzle) on every device; different dates give different seeds.
+ * The generator seed of the daily puzzle for a local date. The same date (and attempt) gives the
+ * same seed on every device; different dates give different seeds. The puzzle also depends on the
+ * level, which comes from each device's "Daily level" setting: devices share a Daily only when they
+ * play it at the same level.
  *
  * @param dateKey - Local date as `YYYY-MM-DD`.
+ * @param attempt - Which of the day's seeds, from `0` (the Daily) up to `DAILY_SEED_ATTEMPTS - 1`
+ *   (fallbacks for when generation from the earlier seeds fails). Defaults to `0`.
+ * @throws {RangeError} when `attempt` is not an integer in that range.
+ * @example
+ * const seed = dailySeed("2026-12-04"); // today's Daily
+ * const fallback = dailySeed("2026-12-04", 1); // if the first one cannot be generated
  */
-export function dailySeed(dateKey: string): number {
-  return hashToSeed(`sudoblo:daily:${dateKey}`);
+export function dailySeed(dateKey: string, attempt = 0): number {
+  if (!Number.isInteger(attempt) || attempt < 0 || attempt >= DAILY_SEED_ATTEMPTS) {
+    throw new RangeError(`Daily seed attempt must be 0 to ${DAILY_SEED_ATTEMPTS - 1}.`);
+  }
+  // The first seed keeps its original form, so Dailies started before fallbacks existed are unchanged.
+  const suffix = attempt === 0 ? "" : `:${attempt}`;
+  return hashToSeed(`sudoblo:daily:${dateKey}${suffix}`);
 }
 
 /** All games played for the Daily of a date (restarts after abandoning included). */

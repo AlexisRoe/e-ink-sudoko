@@ -21,6 +21,19 @@ export function addDays(date: Date, days: number): Date {
   return next;
 }
 
+/**
+ * Milliseconds from `date` until the local calendar date changes (the next local midnight); a
+ * whole day at midnight itself. Follows the device time zone, including daylight-saving days.
+ *
+ * @example
+ * setTimeout(refreshToday, msUntilNextLocalDay(new Date()));
+ */
+export function msUntilNextLocalDay(date: Date): number {
+  const nextMidnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+
+  return nextMidnight.getTime() - date.getTime();
+}
+
 /** Formats a play time for people, e.g. `4:05` or `1:02:09`. Negative input is shown as `0:00`. */
 export function formatDuration(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));

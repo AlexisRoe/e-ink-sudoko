@@ -1,13 +1,14 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { DAILY_SEED_ATTEMPTS } from "@/daily/constants/daily.constants";
 import { dailyLevel, dailySeed, dailyStatus, openDailyGame } from "@/daily/services/daily.service";
 import type { DailyStatus } from "@/daily/types/daily.types";
 import { createGame } from "@/game/services/game.service";
 import { useGameStore, useGameStoreApi } from "@/game/store/game-store.context";
 import { useSettingsStore, useSettingsStoreApi } from "@/settings/store/settings-store.context";
 import { useNavigation } from "@/shared/store/navigation.store";
-import { localDateKey } from "@/shared/utils/date.utils";
+import { localDateKey, msUntilNextLocalDay } from "@/shared/utils/date.utils";
 import { usePuzzleSource } from "@/sudoku/store/puzzle-source.context";
-import type { Level } from "@/sudoku/types/sudoku.types";
+import type { GeneratedPuzzle, Level } from "@/sudoku/types/sudoku.types";
 
 /** What {@link useDaily} returns. */
 export interface UseDailyReturn {
@@ -18,10 +19,11 @@ export interface UseDailyReturn {
   /** Level of today's Daily: the started attempt's level, else the "Daily level" setting. */
   level: Level;
   /**
-   * Opens today's Daily: continues the open attempt, or generates today's puzzle at the "Daily
-   * level" setting (the same puzzle on every device for the same date and level) and starts it.
-   * Does nothing once today's Daily is completed or solved automatically. Resolves `false` when
-   * the puzzle could not be generated.
+   * Opens the Daily of the day it is called (not of the last render): continues the open attempt,
+   * or generates the day's puzzle at this device's "Daily level" setting and starts it. Devices
+   * share the puzzle only at the same level. When a seed cannot be generated, the day's next seed
+   * is tried (`DAILY_SEED_ATTEMPTS` in all). Does nothing once the Daily is completed or solved
+   * automatically. Resolves `false` when no seed could be generated.
    */
   playDaily: () => Promise<boolean>;
   /** Whether today's puzzle is being generated. */
@@ -32,7 +34,8 @@ export interface UseDailyReturn {
 
 /**
  * Today's Daily puzzle: its status for the home screen and the action to play it. "Today" follows
- * the device's local calendar and is read on every render (a render always follows user input).
+ * the device's local calendar. It moves on at local midnight and when the app becomes visible
+ * again, re-rendering only when the date actually changed (one e-ink refresh a day at most).
  *
  * @param now - Current time; injectable for tests. Defaults to `Date.now()`.
  */
@@ -43,19 +46,62 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
   const navigate = useNavigation((state) => state.navigate);
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
-  const dateKey = localDateKey(new Date(now()));
+  const [dateKey, setDateKey] = useState(() => localDateKey(new Date(now())));
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => setDateKey(localDateKey(new Date(now())));
+    const scheduleMidnight = () => {
+      timer = setTimeout(
+        () => {
+          refresh();
+          scheduleMidnight();
+        },
+        msUntilNextLocalDay(new Date(now())),
+      );
+    };
+    // A sleeping device delays timers, so waking up checks the date as well.
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    scheduleMidnight();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [now]);
+
   const status = useGameStore((state) => dailyStatus(Object.values(state.games), dateKey));
   const preferredLevel = useSettingsStore((state) => state.settings.dailyLevel);
   const level = useGameStore((state) =>
     dailyLevel(Object.values(state.games), dateKey, preferredLevel),
   );
 
+  /** Generates the day's puzzle from its first seed that works; rejects when none does. */
+  const generateDaily = useCallback(
+    async (level: Level, day: string): Promise<GeneratedPuzzle> => {
+      let lastError: unknown;
+      for (let attempt = 0; attempt < DAILY_SEED_ATTEMPTS; attempt++) {
+        try {
+          return await generator.generate(level, dailySeed(day, attempt));
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError;
+    },
+    [generator],
+  );
+
   const playDaily = useCallback(async () => {
+    const today = localDateKey(new Date(now()));
+    setDateKey(today);
     const all = Object.values(games.getState().games);
-    const current = dailyStatus(all, dateKey);
+    const current = dailyStatus(all, today);
     if (current === "completed" || current === "solved") return false;
 
-    const open = openDailyGame(all, dateKey);
+    const open = openDailyGame(all, today);
 
     if (open) {
       navigate({ name: "game", gameId: open.id });
@@ -66,14 +112,11 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
     setPreparing(true);
 
     try {
-      const generated = await generator.generate(
-        settings.getState().settings.dailyLevel,
-        dailySeed(dateKey),
-      );
+      const generated = await generateDaily(settings.getState().settings.dailyLevel, today);
       const game = createGame({
         id: crypto.randomUUID(),
         generated,
-        dailyDate: dateKey,
+        dailyDate: today,
         settings: settings.getState().settings,
         now: now(),
       });
@@ -86,7 +129,7 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
     } finally {
       setPreparing(false);
     }
-  }, [games, settings, generator, navigate, dateKey, now]);
+  }, [games, settings, navigate, generateDaily, now]);
 
   return { dateKey, status, level, playDaily, preparing, failed };
 }
