@@ -18,7 +18,7 @@ interface Misalignment {
  */
 async function misalignedFrames(page: Page): Promise<{ frames: number; wrong: Misalignment[] }> {
   return page.evaluate((tolerance) => {
-    const table = document.querySelector("table[aria-label='Puzzle']") as HTMLTableElement;
+    const table = document.querySelector("[role='grid'][aria-label='Puzzle']") as HTMLTableElement;
     const cells = [...table.querySelectorAll<HTMLElement>(".eink-sudoku-board__cell")];
     const board = table.getBoundingClientRect();
     const wrong: Misalignment[] = [];
@@ -61,7 +61,7 @@ async function misalignedFrames(page: Page): Promise<{ frames: number; wrong: Mi
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Beginner" }).click();
-  await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
 });
 
 test("highlighted cells are framed evenly over their grid lines on every side", async ({

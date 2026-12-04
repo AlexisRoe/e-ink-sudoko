@@ -61,6 +61,17 @@ export interface UseGameReturn {
   pressCell: (cell: number) => void;
   /** Selects a digit (1–9) for number-first input; pressing it again releases it. */
   pressDigit: (digit: number) => void;
+  /**
+   * Selects a cell (0–80) for keyboard input, e.g. when arrow keys move focus: it is highlighted
+   * like a tapped cell, but nothing is placed and the number modal stays closed. Invalid indexes
+   * are ignored.
+   */
+  selectCell: (cell: number) => void;
+  /**
+   * Types a digit (1–9) into the selected cell, as a pencil mark in notes mode. Does nothing without
+   * a selected cell, on a locked cell, in a finished game, or for any other value.
+   */
+  typeDigit: (digit: number) => void;
   /** Places (or, in notes mode, toggles as a note) a digit in the modal's cell and closes the modal. */
   chooseInModal: (digit: number) => void;
   /** Clears the modal's cell and closes the modal. */
@@ -155,6 +166,20 @@ export function useGame(gameId: string): UseGameReturn {
     setSelectedDigit((current) => (current === digit ? null : digit));
   }, []);
 
+  const selectCell = useCallback((cell: number) => {
+    if (Number.isInteger(cell) && cell >= 0 && cell < CELL_COUNT) setSelectedCell(cell);
+  }, []);
+
+  const typeDigit = useCallback(
+    (digit: number) => {
+      if (!Number.isInteger(digit) || digit < 1 || digit > DIGITS.length) return;
+      if (selectedCell === null || game?.status !== "in_progress") return;
+      if (isLockedCell(game, selectedCell)) return;
+      place(selectedCell, digit);
+    },
+    [game, selectedCell, place],
+  );
+
   const chooseInModal = useCallback(
     (digit: number) => {
       if (modalCell !== null) place(modalCell, digit);
@@ -240,6 +265,8 @@ export function useGame(gameId: string): UseGameReturn {
     canHint: game ? canTakeHint(game, settings) : false,
     pressCell,
     pressDigit,
+    selectCell,
+    typeDigit,
     chooseInModal,
     eraseInModal,
     closeModal,

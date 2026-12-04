@@ -189,6 +189,6 @@ describe("Settings from a game", () => {
       .getState()
       .navigate({ name: "settings", returnTo: { name: "game", gameId: game.id } });
     await userEvent.click(await screen.findByRole("button", { name: "Back" }));
-    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument();
   });
 });

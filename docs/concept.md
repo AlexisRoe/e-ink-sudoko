@@ -139,6 +139,9 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 - **Notes mode:** with Notes on, both input styles toggle a small pencil mark in the cell instead of placing a
   number. Turning notes mode on releases the selected number; while it is on, the board border is dashed and the
   header reads "Notes mode". With the Notes setting off, the Notes button and the pencil marks are hidden.
+- **Keyboard** (tablets with a keyboard, screen readers): the board is one Tab stop; arrow keys, Home and End
+  move between cells and select them, digits 1–9 type into the selected cell (a pencil mark in notes mode),
+  Backspace or Delete erase it, and Enter or Space act like a tap. Givens and hinted cells stay locked.
 - **Given cells** (part of the original puzzle) are shown in bold and can never be changed.
 - **Highlight same number:** when a number is selected, or a filled cell is tapped, all cells with that number
   are emphasised (bold/underline). Notes containing that number are emphasised too.
@@ -185,6 +188,7 @@ Settings · How to play · New game · Solve puzzle · Abandon game · Home.
 
 AC (selection):
 - Placing a number in number-first and in cell-first mode results in the same board state.
+- A whole game can be played with the keyboard alone.
 - Given and hinted cells cannot be changed by any input, including Erase.
 - Undo after any sequence of moves restores the exact previous board and notes.
 - A hint fills the next logically deducible cell with the correct value and decreases the remaining count; with 0

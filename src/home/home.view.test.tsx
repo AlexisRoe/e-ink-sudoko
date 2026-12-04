@@ -67,7 +67,7 @@ describe("Home screen", () => {
     const { services } = await renderApp();
     const stocked = services.puzzles.stock.getState().stock.expert[0];
     await userEvent.click(screen.getByRole("button", { name: "Expert" }));
-    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument();
     expect(screen.getByText("Expert")).toBeInTheDocument();
     const games = Object.values(services.games.getState().games);
     expect(games).toHaveLength(1);
@@ -82,7 +82,7 @@ describe("Home screen", () => {
     expect(services.games.getState().games[unfinished.id]?.status).toBe("in_progress");
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Start new game" }));
-    await waitFor(() => expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument());
     expect(services.games.getState().games[unfinished.id]?.status).toBe("abandoned");
     expect(Object.values(services.games.getState().games)).toHaveLength(2);
   });
@@ -158,9 +158,7 @@ describe("Home screen", () => {
           name: "Play",
         }),
       );
-      await waitFor(() =>
-        expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument(),
-      );
+      await waitFor(() => expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument());
       const [daily] = Object.values(services.games.getState().games);
       expect(daily).toMatchObject({
         isDaily: true,
@@ -175,9 +173,7 @@ describe("Home screen", () => {
       const region = screen.getByRole("region", { name: "The Daily" });
       expect(region).toHaveTextContent("Beginner · Not started");
       await userEvent.click(within(region).getByRole("button", { name: "Play" }));
-      await waitFor(() =>
-        expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument(),
-      );
+      await waitFor(() => expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument());
       const [daily] = Object.values(services.games.getState().games);
       expect(daily).toMatchObject({ isDaily: true, level: "beginner" });
       expect(services.generator.calls).toEqual(["beginner"]);
@@ -227,9 +223,7 @@ describe("Home screen", () => {
           name: "Play",
         }),
       );
-      await waitFor(() =>
-        expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument(),
-      );
+      await waitFor(() => expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument());
       const [daily] = Object.values(services.games.getState().games);
       // The test generator maps seeds to a few cached ones; the real worker uses the seed as is.
       const expected = generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(today()) % 4);

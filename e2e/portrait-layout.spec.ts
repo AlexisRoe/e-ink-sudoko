@@ -22,7 +22,7 @@ const TOLERANCE_PX = 1;
 async function startGame(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Beginner" }).click();
-  await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
 }
 
 for (const viewport of PORTRAIT_VIEWPORTS) {
@@ -47,7 +47,7 @@ for (const viewport of PORTRAIT_VIEWPORTS) {
 
     test("the board stays square and large enough to tap", async ({ page }) => {
       await startGame(page);
-      const board = await page.getByRole("table", { name: "Puzzle" }).boundingBox();
+      const board = await page.getByRole("grid", { name: "Puzzle" }).boundingBox();
       expect(board).not.toBeNull();
       if (!board) return;
       expect(Math.abs(board.width - board.height)).toBeLessThanOrEqual(TOLERANCE_PX);
