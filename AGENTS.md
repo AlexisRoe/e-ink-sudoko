@@ -14,7 +14,7 @@ task, whether it is a feature, a fix or a refactor.
 npm ci             # install from the lockfile
 npm run dev        # vite dev server
 npm run build      # tsc -b && vite build
-npm run typecheck  # tsc --noEmit
+npm run typecheck  # tsc -b (incremental, both projects)
 npm run lint       # biome check
 npm run format     # biome format --write .
 npm test           # vitest run
