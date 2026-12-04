@@ -25,6 +25,7 @@ export interface GameResultProps {
  */
 export function GameResult({ game, dateOf, showMistakes = false }: GameResultProps) {
   const date = game[dateOf] ?? game.createdAt;
+
   return (
     <span className="eink-game-result">
       <span className="eink-game-result__title">

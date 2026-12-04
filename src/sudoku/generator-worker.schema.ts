@@ -32,6 +32,7 @@ export function parseGenerateRequest(data: unknown): GenerateRequest | null {
     return null;
   if (data.type !== "generate" || !isIntegerInRange(data.requestId, 0, MAX_REQUEST_ID)) return null;
   if (!isLevel(data.level) || !isIntegerInRange(data.seed, 0, 0xffffffff)) return null;
+
   return { type: "generate", requestId: data.requestId, level: data.level, seed: data.seed };
 }
 
@@ -43,21 +44,28 @@ export function parseGeneratedPuzzle(value: unknown): GeneratedPuzzle | null {
   if (!isPlainObject(value) || !hasExactKeys(value, ["level", "puzzle", "solution"], ["seed"])) {
     return null;
   }
+
   const { level, puzzle, solution, seed } = value;
+
   if (!isLevel(level) || typeof puzzle !== "string" || typeof solution !== "string") return null;
   if (!isSolutionOf(puzzle, solution)) return null;
   if (seed !== undefined && !isIntegerInRange(seed, 0, 0xffffffff)) return null;
+
   return seed === undefined ? { level, puzzle, solution } : { level, puzzle, solution, seed };
 }
 
 /** Validates a message received from the worker. Returns `null` for anything unexpected. */
 export function parseGenerateResponse(data: unknown): GenerateResponse | null {
   if (!isPlainObject(data) || !isIntegerInRange(data.requestId, 0, MAX_REQUEST_ID)) return null;
+
   if (data.type === "failed" && hasExactKeys(data, ["type", "requestId"])) {
     return { type: "failed", requestId: data.requestId };
   }
+
   if (data.type !== "generated" || !hasExactKeys(data, ["type", "requestId", "puzzle"]))
     return null;
+
   const puzzle = parseGeneratedPuzzle(data.puzzle);
+
   return puzzle ? { type: "generated", requestId: data.requestId, puzzle } : null;
 }

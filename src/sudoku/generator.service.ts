@@ -16,15 +16,19 @@ export function generateSolution(rng: Rng): Grid {
   const values = new Array<number>(CELL_COUNT).fill(0);
   const fill = (cell: number): boolean => {
     if (cell === CELL_COUNT) return true;
+
     for (const digit of shuffled(DIGITS, rng)) {
       if ((PEERS[cell] as number[]).some((peer) => values[peer] === digit)) continue;
       values[cell] = digit;
       if (fill(cell + 1)) return true;
     }
+
     values[cell] = 0;
+
     return false;
   };
   fill(0);
+
   return values;
 }
 
@@ -37,16 +41,19 @@ export function generateSolution(rng: Rng): Grid {
 function digPuzzle(solution: Grid, level: Level, rng: Rng): { puzzle: Grid; rating: Level | null } {
   const puzzle = solution.slice();
   let givens = CELL_COUNT;
+
   for (const cell of shuffled(CELLS, rng)) {
     if (givens <= MIN_GIVENS[level]) break;
     const value = puzzle[cell] as number;
     puzzle[cell] = 0;
+
     if (ratePuzzle(puzzle, level) === null) {
       puzzle[cell] = value;
     } else {
       givens--;
     }
   }
+
   return { puzzle, rating: ratePuzzle(puzzle) };
 }
 
@@ -63,12 +70,15 @@ function digPuzzle(solution: Grid, level: Level, rng: Rng): { puzzle: Grid; rati
  */
 export function generatePuzzle(level: Level, seed: number): GeneratedPuzzle {
   const rng = createRng(seed);
+
   for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
     const solution = generateSolution(rng);
     const { puzzle, rating } = digPuzzle(solution, level, rng);
+
     if (rating === level) {
       return { level, puzzle: serializeGrid(puzzle), solution: serializeGrid(solution), seed };
     }
   }
+
   throw new GenerationFailedError(level);
 }

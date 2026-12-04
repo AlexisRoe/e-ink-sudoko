@@ -8,6 +8,7 @@ import { type GenerateResponse, parseGenerateRequest } from "@/sudoku/generator-
 export function respondToGeneratorMessage(data: unknown): GenerateResponse | null {
   const request = parseGenerateRequest(data);
   if (!request) return null;
+
   try {
     return {
       type: "generated",

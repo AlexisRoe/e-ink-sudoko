@@ -18,5 +18,6 @@ export const PuzzleSourceContext = createContext<PuzzleSource | null>(null);
 export function usePuzzleSource(): PuzzleSource {
   const source = useContext(PuzzleSourceContext);
   if (!source) throw new Error("PuzzleSourceContext is missing.");
+
   return source;
 }

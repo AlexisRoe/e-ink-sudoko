@@ -66,19 +66,23 @@ export function digitBit(digit: number): number {
 export function bitCount(mask: number): number {
   let count = 0;
   let rest = mask;
+
   while (rest) {
     rest &= rest - 1;
     count++;
   }
+
   return count;
 }
 
 /** The digits (ascending) set in a candidate bitmask. */
 export function digitsOf(mask: number): number[] {
   const digits: number[] = [];
+
   for (let d = 1; d <= BOARD_SIZE; d++) {
     if (mask & digitBit(d)) digits.push(d);
   }
+
   return digits;
 }
 
@@ -108,6 +112,7 @@ export function parseGrid(text: string): Grid {
   if (!isPuzzleString(text)) {
     throw new RangeError("A board must be 81 characters of 0-9.");
   }
+
   return Array.from(text, Number);
 }
 
@@ -125,11 +130,14 @@ export function isConsistent(grid: Grid): boolean {
     let seen = 0;
     for (const cell of unit) {
       const value = grid[cell] ?? 0;
+
       if (value === 0) continue;
       const bit = digitBit(value);
+
       if (seen & bit) return false;
       seen |= bit;
     }
+
     return true;
   });
 }
@@ -145,9 +153,11 @@ export function isCompleteSolution(grid: Grid): boolean {
  */
 export function isSolutionOf(puzzle: string, solution: string): boolean {
   if (!isPuzzleString(puzzle) || !isSolutionString(solution)) return false;
+
   for (let i = 0; i < CELL_COUNT; i++) {
     const given = puzzle.charAt(i);
     if (given !== "0" && given !== solution.charAt(i)) return false;
   }
+
   return isCompleteSolution(parseGrid(solution));
 }

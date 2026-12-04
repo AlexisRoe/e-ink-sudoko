@@ -45,13 +45,17 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
   const playDaily = useCallback(async () => {
     const all = Object.values(games.getState().games);
     if (dailyStatus(all, dateKey) === "completed") return false;
+
     const open = openDailyGame(all, dateKey);
+
     if (open) {
       navigate({ name: "game", gameId: open.id });
       return true;
     }
+
     setFailed(false);
     setPreparing(true);
+
     try {
       const generated = await generator.generate(DAILY_LEVEL, dailySeed(dateKey));
       const game = createGame({

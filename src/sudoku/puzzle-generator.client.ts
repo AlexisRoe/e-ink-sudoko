@@ -38,25 +38,30 @@ export function createWorkerGenerator(createWorker: () => WorkerLike): PuzzleGen
 
   const connect = (): WorkerLike => {
     if (worker) return worker;
+
     worker = createWorker();
     worker.addEventListener("message", (event) => {
       const requestId = (event.data as { requestId?: unknown } | null)?.requestId;
       const request = typeof requestId === "number" ? pending.get(requestId) : undefined;
       if (!request || typeof requestId !== "number") return;
+
       pending.delete(requestId);
       const response = parseGenerateResponse(event.data);
+
       if (response?.type === "generated" && response.puzzle.level === request.level) {
         request.resolve(response.puzzle);
       } else {
         request.reject(new GenerationFailedError(request.level));
       }
     });
+
     return worker;
   };
 
   return {
     generate(level, seed) {
       const requestId = nextId++;
+
       return new Promise<GeneratedPuzzle>((resolve, reject) => {
         pending.set(requestId, { level, resolve, reject });
         connect().postMessage({ type: "generate", requestId, level, seed });

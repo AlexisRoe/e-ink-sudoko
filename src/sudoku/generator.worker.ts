@@ -9,5 +9,6 @@ declare const self: DedicatedWorkerGlobalScope;
 
 self.onmessage = (event: MessageEvent<unknown>) => {
   const response = respondToGeneratorMessage(event.data);
+
   if (response) self.postMessage(response);
 };

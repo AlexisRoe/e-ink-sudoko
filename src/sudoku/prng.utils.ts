@@ -12,6 +12,7 @@ import type { Rng } from "@/sudoku/sudoku.types";
  */
 export function createRng(seed: number): Rng {
   let state = seed >>> 0;
+
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = state;
@@ -30,10 +31,12 @@ export function createRng(seed: number): Rng {
  */
 export function hashToSeed(text: string): number {
   let hash = 0x811c9dc5;
+
   for (let i = 0; i < text.length; i++) {
     hash ^= text.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193);
   }
+
   return hash >>> 0;
 }
 
@@ -43,12 +46,14 @@ export function hashToSeed(text: string): number {
  */
 export function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   const result = items.slice();
+
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     const tmp = result[i] as T;
     result[i] = result[j] as T;
     result[j] = tmp;
   }
+
   return result;
 }
 
@@ -56,5 +61,6 @@ export function shuffled<T>(items: readonly T[], rng: Rng): T[] {
 export function randomSeed(): number {
   const buffer = new Uint32Array(1);
   crypto.getRandomValues(buffer);
+
   return buffer[0] ?? 0;
 }

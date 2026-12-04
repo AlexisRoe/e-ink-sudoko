@@ -18,6 +18,7 @@ export interface HowToPlayViewProps {
 function boardOf(text: string) {
   const values = Array.from(text, Number);
   const givens = new Set(values.flatMap((value, cell) => (value ? [cell] : [])));
+
   return { values, givens };
 }
 
@@ -27,6 +28,7 @@ const hiddenSingle = boardOf(HIDDEN_SINGLE_EXAMPLE);
 /** Static guide: the rules, how to use the app, and solving tips with small example boards. */
 export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
   const navigate = useNavigation((state) => state.navigate);
+
   return (
     <main className="eink-how-to-play">
       <header className="eink-how-to-play__header">

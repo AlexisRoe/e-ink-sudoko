@@ -33,15 +33,19 @@ const EMPTY_STOCK: Stock = { beginner: [], medium: [], expert: [] };
 
 function parseStock(value: unknown): Stock | null {
   if (!isPlainObject(value)) return null;
+
   const stock: Record<Level, GeneratedPuzzle[]> = { beginner: [], medium: [], expert: [] };
+
   for (const level of LEVELS) {
     const entries = value[level];
     if (!Array.isArray(entries)) continue;
+
     for (const entry of entries.slice(0, STOCK_SIZE)) {
       const puzzle = parseGeneratedPuzzle(entry);
       if (puzzle?.level === level) stock[level].push(puzzle);
     }
   }
+
   return stock;
 }
 

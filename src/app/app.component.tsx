@@ -39,7 +39,9 @@ function Screen({ route }: { route: Route }) {
 function SaveFailureBanner() {
   const saveFailed = useStorageStatus((state) => state.saveFailed);
   const dismiss = useStorageStatus((state) => state.dismiss);
+
   if (!saveFailed) return null;
+
   return (
     <div className="eink-app__banner" role="alert">
       <Text>Progress could not be saved on this device. Free some storage space.</Text>
@@ -52,9 +54,11 @@ function SaveFailureBanner() {
 
 function StockRefill() {
   const refill = useStockRefill();
+
   useEffect(() => {
     void refill();
   }, [refill]);
+
   return null;
 }
 
@@ -69,6 +73,7 @@ function StockRefill() {
  */
 export function App({ services }: AppProps) {
   const route = useNavigation((state) => state.route);
+
   return (
     <EinkProvider>
       <SettingsStoreContext value={services.settings}>

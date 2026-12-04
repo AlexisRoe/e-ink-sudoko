@@ -12,6 +12,7 @@ import { createPuzzleStockStore } from "@/sudoku/puzzle-stock.store";
  */
 export function createAppServices(): AppServices {
   const onError = () => useStorageStatus.getState().reportSaveFailure();
+
   return {
     games: createGameStore({ onError }),
     settings: createSettingsStore({ onError }),
@@ -33,6 +34,7 @@ export function createAppServices(): AppServices {
  */
 export async function loadAppServices(services: AppServices): Promise<void> {
   void requestPersistentStorage();
+
   await Promise.allSettled([
     services.games.persist.rehydrate(),
     services.settings.persist.rehydrate(),

@@ -38,11 +38,13 @@ function describeCell(
 ): string {
   const parts = [`Row ${Math.floor(cell / SIZE) + 1}, column ${(cell % SIZE) + 1}`];
   parts.push(value ? String(value) : "empty");
+
   if (flags.given) parts.push("given");
   if (flags.hinted) parts.push("hint");
   if (flags.error) parts.push("wrong");
   if (flags.selected) parts.push("selected");
   if (!value && noteDigits.length > 0) parts.push(`notes ${noteDigits.join(" ")}`);
+
   return parts.join(", ");
 }
 

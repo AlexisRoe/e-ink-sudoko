@@ -37,10 +37,12 @@ export type GameStore = ReturnType<typeof createGameStore>;
  */
 export function validGames(candidates: readonly unknown[]): Record<string, GameRecord> {
   const games: Record<string, GameRecord> = {};
+
   for (const candidate of candidates) {
     const game = parseGameRecord(candidate);
     if (game) games[game.id] = game;
   }
+
   return games;
 }
 

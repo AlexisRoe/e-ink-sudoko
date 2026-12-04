@@ -13,6 +13,7 @@ import { hasExactKeys, isPlainObject } from "@/shared/utils/validation.utils";
 export function parseSettings(value: unknown): Settings | null {
   if (!isPlainObject(value) || !hasExactKeys(value, SETTING_KEYS)) return null;
   if (!SETTING_KEYS.every((key) => typeof value[key] === "boolean")) return null;
+
   return {
     hints: value.hints as boolean,
     showErrors: value.showErrors as boolean,

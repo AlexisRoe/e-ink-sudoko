@@ -10,11 +10,13 @@ type Games = Readonly<Record<string, GameRecord>>;
  */
 export function latestUnfinishedGame(games: Games): GameRecord | null {
   let latest: GameRecord | null = null;
+
   for (const game of Object.values(games)) {
     if (game.status === "in_progress" && (!latest || game.updatedAt > latest.updatedAt)) {
       latest = game;
     }
   }
+
   return latest;
 }
 

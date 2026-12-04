@@ -41,11 +41,13 @@ export function GameMenu({
     setPage("main");
     onClose();
   };
+
   const titles: Record<MenuPage, string> = {
     main: "Menu",
     "new-game": "New game",
     abandon: "Abandon game?",
   };
+
   return (
     <Modal
       open={open}

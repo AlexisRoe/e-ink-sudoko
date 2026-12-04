@@ -12,10 +12,12 @@ const root = document.getElementById("root");
 if (root) {
   const services = createAppServices();
   await loadAppServices(services);
+
   createRoot(root).render(
     <StrictMode>
       <App services={services} />
     </StrictMode>,
   );
+
   void registerServiceWorker();
 }
