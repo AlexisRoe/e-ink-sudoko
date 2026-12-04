@@ -63,6 +63,9 @@ Out of scope:
   `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, and
   `require-trusted-types-for 'script'` with a default Trusted Types policy that only admits the app's own
   service worker and built worker scripts.
+- **Security headers** on the deployment (https://sudoko.mnrv.cc, `public/_headers`): the same CSP as a header
+  plus `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+  `Cross-Origin-Opener-Policy` and a restrictive `Permissions-Policy`.
 - **No HTML or code injection sinks**: React renders all text escaped; `dangerouslySetInnerHTML` and `eval`
   are lint errors, and in production Trusted Types makes the browser refuse any HTML or script string passed to
   a DOM sink such as `innerHTML`.

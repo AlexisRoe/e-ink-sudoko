@@ -45,6 +45,11 @@ view / component  ->  hook (use-*.hook.ts)  ->  service (pure rules)  ->  store 
 - **Update**: a new service worker installs in the background and waits; it serves the next launch
   ([ADR 0002](decisions/0002-pwa-update-strategy.md)).
 
+## Deployment
+
+Static files only: Cloudflare Workers serves `dist` on https://sudoko.mnrv.cc with the security headers from
+`public/_headers`; Workers Builds deploys every push to `main` ([ADR 0004](decisions/0004-deploy-via-cloudflare-workers.md)).
+
 ## Threat model (summary)
 
 | Asset / input                    | Risk                                   | Mitigation                                                                     |
