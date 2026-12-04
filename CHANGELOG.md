@@ -6,6 +6,27 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-04
+
+### Changed
+
+- Offline install is about 1 MB smaller: the unused italic fonts are no longer downloaded up front (precache
+  2651 KiB instead of 3719 KiB).
+- Build files with content-hashed names are cached by the browser for a year, so returning visits download
+  only what changed.
+- Development: Playwright runs in CI against the build job's output with a cached browser and keeps traces of
+  failed runs; `typecheck` is incremental (`tsc -b`); CI checks commits with commitlint like the local hook;
+  the pre-commit hook lints staged files; every CI job has a timeout; new scripts `lint:fix`, `test:watch`,
+  `test:changed` and `e2e:install`.
+
+### Removed
+
+- The unused dev dependency `workbox-window`.
+
+### Security
+
+- Every response sends `Cross-Origin-Resource-Policy: same-origin`.
+
 ## [1.2.1] - 2026-12-04
 
 ### Security
@@ -184,7 +205,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.2...v1.1.3
