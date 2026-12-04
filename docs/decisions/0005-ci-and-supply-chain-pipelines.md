@@ -37,9 +37,9 @@ Each concern gets its own workflow, so every check is a separate status that can
 - `.npmrc` sets `save-exact`, `engine-strict`, `audit`, `package-lock`. Unlike e-ink-backgammon, it does **not**
   set `ignore-scripts=true`, because that would also skip this project's own `prepare` script, which installs the
   husky commit hooks. Installs use `npm ci` from the lockfile in CI and in Cloudflare Workers Builds.
-- `.npmrc` also sets **`min-release-age=7`** (supported by npm 11.13, bundled with the Node version in `.nvmrc`). When npm
-  resolves versions (`npm install`, `npm update`), it only picks releases published at least 7 days ago, the same
-  cooldown Dependabot uses. Most malicious releases are detected and unpublished within days, so a fresh
+- `.npmrc` also sets **`min-release-age=7`** (supported by npm 11.13, bundled with the Node version in
+  `.nvmrc`). When npm resolves versions (`npm install`, `npm update`), it only picks releases published at least
+  7 days ago, the same cooldown Dependabot uses. Most malicious releases are detected and unpublished within days, so a fresh
   compromise doesn't land through a manual install either. `npm ci` installs the exact versions in the lockfile
   regardless of their age, so a reviewed Dependabot PR still installs. A newer version that is urgently needed
   (e.g. a security fix) can be installed on purpose with `npm install <pkg>@<version> --min-release-age=0`; say
