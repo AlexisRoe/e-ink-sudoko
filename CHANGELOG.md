@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-04
+
+### Fixed
+
+- On small screens (narrower than about 430 px) the number keys wrap into two rows of 5 and 4, so each key is
+  at least 44 px wide instead of about 33 px. The "3 left" captions are 12 px instead of 10 px.
+
+### Changed
+
+- Saving writes less to the device: the data version is written only when it changes, and a save with nothing
+  new skips the database entirely.
+- The game screen no longer redraws when other games change.
+
 ## [1.3.0] - 2026-12-04
 
 ### Added
@@ -224,7 +237,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...v1.2.1
