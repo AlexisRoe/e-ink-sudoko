@@ -98,6 +98,16 @@ describe("History screen", () => {
     expect(within(heatmap).getAllByRole("button")).toHaveLength(30);
     expect(within(heatmap).getByText("Mon")).toBeInTheDocument();
     expect(heatmap).toHaveTextContent("3 games in the last 30 days, most on one day: 3.");
+    const summary = within(heatmap).getByText("3 games in the last 30 days, most on one day: 3.");
+    const firstCell = within(heatmap).getAllByRole("button")[0];
+    // The description sits right under the heading, above the heatmap.
+    expect(
+      within(heatmap).getByRole("heading").compareDocumentPosition(summary) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      firstCell && summary.compareDocumentPosition(firstCell) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("shows only games of the selected level in the heatmap", async () => {

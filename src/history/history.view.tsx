@@ -4,7 +4,7 @@ import { useHistory } from "@/history/hooks/use-history.hook";
 import { formatDuration } from "@/shared/utils/date.utils";
 import { HISTOGRAM_DAYS } from "@/stats/constants/stats.constants";
 import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
-import { Button, Heatmap, Segmented, Text, Title } from "@/ui/index";
+import { Button, Heatmap, Segmented, Space, Text, Title } from "@/ui/index";
 import "@/history/history.view.css";
 
 /**
@@ -66,14 +66,15 @@ export function HistoryView() {
         <Title size="3" id="eink-history-per-day">
           {`Games started per day, last ${HISTOGRAM_DAYS} days`}
         </Title>
+        <Text>
+          {`${playedInPeriod} ${playedInPeriod === 1 ? "game" : "games"} in the last ${HISTOGRAM_DAYS} days, most on one day: ${history.mostOnOneDay}.`}
+        </Text>
+        <Space size="16" />
         <Heatmap
           columns={history.heatmapColumns}
           rowLabels={WEEKDAY_LABELS}
           legend={HEATMAP_LEGEND}
         />
-        <Text>
-          {`${playedInPeriod} ${playedInPeriod === 1 ? "game" : "games"} in the last ${HISTOGRAM_DAYS} days, most on one day: ${history.mostOnOneDay}.`}
-        </Text>
       </section>
 
       {history.games.length === 0 ? (

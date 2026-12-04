@@ -16,6 +16,7 @@ export {
   Modal,
   Segmented,
   Select,
+  Space,
   Text,
   Title,
   Toggle,
