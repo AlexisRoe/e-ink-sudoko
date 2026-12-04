@@ -33,6 +33,20 @@ describe("Settings screen", () => {
     expect(screen.getByRole("switch", { name: "Highlight same number" })).toBeChecked();
   });
 
+  it("offers the daily level as a dropdown, Medium by default, and saves the choice", async () => {
+    const services = createTestServices();
+    await openSettings({}, services);
+    const trigger = screen.getByRole("button", { name: "Daily level" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "listbox");
+    expect(trigger).toHaveTextContent("Medium");
+    await userEvent.click(trigger);
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["Beginner", "Medium", "Expert"]);
+    await userEvent.click(screen.getByRole("option", { name: "Expert" }));
+    expect(services.settings.getState().settings.dailyLevel).toBe("expert");
+    expect(screen.getByRole("button", { name: "Daily level" })).toHaveTextContent("Expert");
+  });
+
   it("applies a change immediately and keeps it after an app restart", async () => {
     const services = createTestServices();
     const { unmount } = await openSettings({}, services);

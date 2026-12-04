@@ -1,6 +1,7 @@
 import type { DailyStatus } from "@/daily/daily.types";
 import type { GameRecord } from "@/game/game.types";
 import { hashToSeed } from "@/sudoku/prng.utils";
+import type { Level } from "@/sudoku/sudoku.types";
 
 /**
  * The generator seed of the daily puzzle for a local date. The same date gives the same seed (and
@@ -32,4 +33,17 @@ export function dailyStatus(games: readonly GameRecord[], dateKey: string): Dail
 /** The open attempt at a date's Daily, to continue it; `null` if there is none. */
 export function openDailyGame(games: readonly GameRecord[], dateKey: string): GameRecord | null {
   return dailyGamesFor(games, dateKey).find((game) => game.status === "in_progress") ?? null;
+}
+
+/**
+ * The level of a date's Daily as the home screen shows it: the level of the completed attempt, else
+ * of the open attempt, else `preferred` (the "Daily level" setting) for a Daily not started yet.
+ * Changing the setting therefore never changes a Daily that is already under way or done.
+ */
+export function dailyLevel(games: readonly GameRecord[], dateKey: string, preferred: Level): Level {
+  const attempts = dailyGamesFor(games, dateKey);
+  const attempt =
+    attempts.find((game) => game.status === "completed") ??
+    attempts.find((game) => game.status === "in_progress");
+  return attempt?.level ?? preferred;
 }

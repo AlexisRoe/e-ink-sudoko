@@ -23,6 +23,23 @@ function exportText(overrides: Record<string, unknown> = {}): string {
 }
 
 describe("export and import", () => {
+  it("imports a backup of schema version 1 and upgrades its settings and games", () => {
+    const games = sampleGames();
+    const strip = ({ dailyLevel: _added, ...rest }: typeof settings) => rest;
+    const text = JSON.stringify({
+      ...createExport(settings, games, TEST_NOW),
+      schemaVersion: 1,
+      settings: strip(settings),
+      games: games.map((game) => ({ ...game, settingsSnapshot: strip(game.settingsSnapshot) })),
+    });
+    const result = parseImport(text);
+    expect(result).toEqual({ ok: true, settings, games: expect.any(Array) });
+    if (!result.ok) return;
+    expect(result.games.map((game) => game.settingsSnapshot.dailyLevel)).toEqual(
+      games.map(() => DEFAULT_SETTINGS.dailyLevel),
+    );
+  });
+
   it("results in identical data after exporting and importing again", () => {
     const games = sampleGames();
     const result = parseImport(serializeExport(createExport(settings, games, TEST_NOW)));
@@ -56,6 +73,9 @@ describe("parseImport rejects", () => {
     ["JSON null", "null", "wrong-format"],
     ["another app's file", exportText({ app: "other" }), "wrong-format"],
     ["a newer schema version", exportText({ schemaVersion: 999 }), "unsupported-version"],
+    ["schema version 0", exportText({ schemaVersion: 0 }), "unsupported-version"],
+    ["a fractional schema version", exportText({ schemaVersion: 1.5 }), "unsupported-version"],
+    ["a schema version as text", exportText({ schemaVersion: "2" }), "unsupported-version"],
     ["an extra top-level key", exportText({ admin: true }), "wrong-format"],
     ["a bad export date", exportText({ exportedAt: "today" }), "invalid-data"],
     ["invalid settings", exportText({ settings: { hints: "on" } }), "invalid-data"],

@@ -15,6 +15,7 @@ export {
   Inverted,
   Modal,
   Segmented,
+  Select,
   Text,
   Title,
   Toggle,

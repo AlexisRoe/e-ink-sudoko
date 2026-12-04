@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { dailySeed } from "@/daily/daily.service";
 import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
 import { placeNumber, toggleNote } from "@/game/game.service";
+import { DEFAULT_SETTINGS } from "@/settings/settings.constants";
 import { localDateKey } from "@/shared/utils/date.utils";
 import { generatePuzzle } from "@/sudoku/generator.service";
-import { DAILY_LEVEL } from "@/sudoku/sudoku.constants";
 import { renderApp } from "@/test/app-test.utils";
 
 const today = () => localDateKey(new Date());
@@ -162,8 +162,33 @@ describe("Home screen", () => {
         expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument(),
       );
       const [daily] = Object.values(services.games.getState().games);
-      expect(daily).toMatchObject({ isDaily: true, dailyDate: today(), level: DAILY_LEVEL });
-      expect(services.generator.calls).toEqual([DAILY_LEVEL]);
+      expect(daily).toMatchObject({
+        isDaily: true,
+        dailyDate: today(),
+        level: DEFAULT_SETTINGS.dailyLevel,
+      });
+      expect(services.generator.calls).toEqual([DEFAULT_SETTINGS.dailyLevel]);
+    });
+
+    it("generates today's daily at the level chosen in the settings", async () => {
+      const { services } = await renderApp({ settings: { dailyLevel: "beginner" } });
+      const region = screen.getByRole("region", { name: "The Daily" });
+      expect(region).toHaveTextContent("Beginner · Not started");
+      await userEvent.click(within(region).getByRole("button", { name: "Play" }));
+      await waitFor(() =>
+        expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument(),
+      );
+      const [daily] = Object.values(services.games.getState().games);
+      expect(daily).toMatchObject({ isDaily: true, level: "beginner" });
+      expect(services.generator.calls).toEqual(["beginner"]);
+    });
+
+    it("keeps the level of a daily already started when the setting changes", async () => {
+      const daily = makeGame({ isDaily: true, dailyDate: today(), level: "expert" });
+      await renderApp({ games: [daily], settings: { dailyLevel: "beginner" } });
+      expect(screen.getByRole("region", { name: "The Daily" })).toHaveTextContent(
+        "Expert · In progress",
+      );
     });
 
     it("shows an open daily as in progress and continues it", async () => {
@@ -195,7 +220,7 @@ describe("Home screen", () => {
       );
       const [daily] = Object.values(services.games.getState().games);
       // The test generator maps seeds to a few cached ones; the real worker uses the seed as is.
-      const expected = generatePuzzle(DAILY_LEVEL, dailySeed(today()) % 4);
+      const expected = generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(today()) % 4);
       expect(daily?.puzzle).toBe(expected.puzzle);
     });
   });

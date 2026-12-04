@@ -306,6 +306,7 @@ export function syncSettingsSnapshot(game: GameRecord, settings: Settings): Game
     showErrors: game.settingsSnapshot.showErrors || settings.showErrors,
     autoRemoveNotes: settings.autoRemoveNotes,
     highlightSameNumber: settings.highlightSameNumber,
+    dailyLevel: settings.dailyLevel,
   };
   const unchanged = (Object.keys(snapshot) as (keyof Settings)[]).every(
     (key) => snapshot[key] === game.settingsSnapshot[key],

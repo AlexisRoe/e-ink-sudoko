@@ -1,6 +1,6 @@
 import { hasExactKeys, isIntegerInRange, isPlainObject } from "@/shared/utils/validation.utils";
 import { isSolutionOf } from "@/sudoku/grid.utils";
-import { LEVELS } from "@/sudoku/sudoku.constants";
+import { isLevel } from "@/sudoku/sudoku.schema";
 import type { GeneratedPuzzle, Level } from "@/sudoku/sudoku.types";
 
 /** Asks the generator worker for one puzzle. `requestId` pairs the answer with the request. */
@@ -18,10 +18,6 @@ export type GenerateResponse =
   | { type: "failed"; requestId: number };
 
 const MAX_REQUEST_ID = Number.MAX_SAFE_INTEGER;
-
-function isLevel(value: unknown): value is Level {
-  return LEVELS.includes(value as Level);
-}
 
 /**
  * Validates a message received by the worker. Returns `null` for anything that is not exactly a

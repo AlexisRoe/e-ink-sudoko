@@ -1,7 +1,7 @@
 import { createStore, type StoreApi } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEFAULT_SETTINGS, SETTINGS_STORAGE_NAME } from "@/settings/settings.constants";
-import { parseSettings } from "@/settings/settings.schema";
+import { migrateSettings, parseSettings } from "@/settings/settings.schema";
 import type { SettingKey, Settings } from "@/settings/settings.types";
 import {
   createKeyValueStorage,
@@ -12,8 +12,8 @@ import { SCHEMA_VERSION } from "@/shared/storage/storage.constants";
 /** Settings state and the actions that change it. Every change is persisted to IndexedDB. */
 export interface SettingsState {
   settings: Settings;
-  /** Turns one setting on or off. */
-  setSetting: (key: SettingKey, value: boolean) => void;
+  /** Changes one setting, e.g. turns a toggle on or off or picks the daily level. */
+  setSetting: <K extends SettingKey>(key: K, value: Settings[K]) => void;
   /** Replaces all settings at once (used by data import). */
   replaceSettings: (settings: Settings) => void;
 }
@@ -49,7 +49,13 @@ export function createSettingsStore(options: IndexedDbStorageOptions = {}) {
         version: SCHEMA_VERSION,
         skipHydration: true,
         partialize: (state): PersistedSettings => ({ settings: state.settings }),
-        migrate: (persisted) => persisted as PersistedSettings,
+        migrate: (persisted, version) =>
+          ({
+            settings: migrateSettings(
+              (persisted as { settings?: unknown } | null)?.settings,
+              version,
+            ),
+          }) as PersistedSettings,
         merge: (persisted, current) => {
           const settings = parseSettings((persisted as { settings?: unknown } | null)?.settings);
           return settings ? { ...current, settings } : current;

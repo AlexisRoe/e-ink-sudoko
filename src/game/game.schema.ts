@@ -1,6 +1,6 @@
 import { GAME_STATUSES, MAX_ELAPSED_MS, MAX_MOVES, MOVE_TYPES } from "@/game/game.constants";
 import type { CellSnapshot, GameRecord, GameStatus, Move, MoveType } from "@/game/game.types";
-import { parseSettings } from "@/settings/settings.schema";
+import { migrateSettings, parseSettings } from "@/settings/settings.schema";
 import {
   hasExactKeys,
   isDateKey,
@@ -172,4 +172,16 @@ export function parseGameRecord(value: unknown): GameRecord | null {
     updatedAt: v.updatedAt,
     finishedAt: v.finishedAt as number | null,
   };
+}
+
+/**
+ * Brings a game record saved or exported by an older schema version up to the current shape (its
+ * settings snapshot gains the settings added since). The result is still untrusted and must go
+ * through {@link parseGameRecord}; anything that is not a plain object is returned unchanged.
+ *
+ * @param fromVersion - The `SCHEMA_VERSION` the record was saved or exported with.
+ */
+export function migrateGameRecord(value: unknown, fromVersion: number): unknown {
+  if (!isPlainObject(value)) return value;
+  return { ...value, settingsSnapshot: migrateSettings(value.settingsSnapshot, fromVersion) };
 }

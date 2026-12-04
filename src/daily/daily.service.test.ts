@@ -1,21 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { dailySeed, dailyStatus, openDailyGame } from "@/daily/daily.service";
+import { dailyLevel, dailySeed, dailyStatus, openDailyGame } from "@/daily/daily.service";
 import { makeCompletedGame, makeGame } from "@/game/game.fixtures";
+import { DEFAULT_SETTINGS } from "@/settings/settings.constants";
 import { generatePuzzle } from "@/sudoku/generator.service";
-import { DAILY_LEVEL } from "@/sudoku/sudoku.constants";
 
 const DAY = "2026-12-04";
 
 describe("dailySeed", () => {
   it("gives the same puzzle for the same date", () => {
-    expect(generatePuzzle(DAILY_LEVEL, dailySeed(DAY))).toEqual(
-      generatePuzzle(DAILY_LEVEL, dailySeed(DAY)),
+    expect(generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(DAY))).toEqual(
+      generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(DAY)),
     );
   });
 
   it("gives different puzzles for different dates", () => {
     const days = ["2026-12-04", "2026-12-05", "2027-12-04", "2026-01-01"];
-    const puzzles = days.map((day) => generatePuzzle(DAILY_LEVEL, dailySeed(day)).puzzle);
+    const puzzles = days.map(
+      (day) => generatePuzzle(DEFAULT_SETTINGS.dailyLevel, dailySeed(day)).puzzle,
+    );
     expect(new Set(puzzles).size).toBe(days.length);
   });
 
@@ -46,5 +48,35 @@ describe("dailyStatus", () => {
 
   it("can be restarted after an abandoned attempt", () => {
     expect(dailyStatus([daily({ status: "abandoned", finishedAt: 1 })], DAY)).toBe("not_started");
+  });
+});
+
+describe("dailyLevel", () => {
+  it("is the preferred level while today's Daily is not started", () => {
+    expect(dailyLevel([], DAY, "expert")).toBe("expert");
+  });
+
+  it("is the level of the open attempt", () => {
+    const open = makeGame({ isDaily: true, dailyDate: DAY, level: "beginner" });
+    expect(dailyLevel([open], DAY, "expert")).toBe("beginner");
+  });
+
+  it("is the level of the completed attempt, even after a later abandoned one", () => {
+    const done = makeCompletedGame({ isDaily: true, dailyDate: DAY, level: "medium" });
+    expect(dailyLevel([done], DAY, "expert")).toBe("medium");
+  });
+
+  it("ignores abandoned attempts and other days", () => {
+    const games = [
+      makeGame({
+        isDaily: true,
+        dailyDate: DAY,
+        level: "beginner",
+        status: "abandoned",
+        finishedAt: 1,
+      }),
+      makeGame({ isDaily: true, dailyDate: "2026-12-03", level: "beginner" }),
+    ];
+    expect(dailyLevel(games, DAY, "expert")).toBe("expert");
   });
 });

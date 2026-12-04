@@ -68,9 +68,6 @@ export const MIN_GIVENS: Readonly<Record<Level, number>> = {
  */
 export const MAX_GENERATION_ATTEMPTS = 500;
 
-/** Level of the daily puzzle. */
-export const DAILY_LEVEL: Level = "medium";
-
 /** Hints available per game when hints are enabled. */
 export const HINTS_PER_GAME = 3;
 

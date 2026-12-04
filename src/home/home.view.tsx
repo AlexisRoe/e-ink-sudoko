@@ -7,7 +7,7 @@ import { useGameStore } from "@/game/game-store.context";
 import { useStartGame } from "@/game/use-start-game.hook";
 import { useNavigation } from "@/shared/navigation/navigation.store";
 import { computeStreaks } from "@/stats/stats.service";
-import { CELL_COUNT, DAILY_LEVEL, LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
+import { CELL_COUNT, LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
 import type { Level } from "@/sudoku/sudoku.types";
 import { Button, Modal, Text, Title } from "@/ui/index";
 import "@/home/home.view.css";
@@ -86,7 +86,7 @@ export function HomeView() {
           <Text as="span" className="eink-home__label">
             The Daily
           </Text>
-          <Text>{`${LEVEL_LABELS[DAILY_LEVEL]} · ${DAILY_TEXT[daily.status]}`}</Text>
+          <Text>{`${LEVEL_LABELS[daily.level]} · ${DAILY_TEXT[daily.status]}`}</Text>
           {daily.failed && <Text>Today's puzzle could not be prepared. Please try again.</Text>}
         </div>
         <Button.Outlined

@@ -4,7 +4,7 @@ import { EXPORT_FILE_PREFIX } from "@/settings/data-transfer.constants";
 import { createExport, readImportFile, serializeExport } from "@/settings/data-transfer.service";
 import type { ImportResult } from "@/settings/data-transfer.types";
 import { RefreshScreen } from "@/settings/refresh-screen.component";
-import { SETTING_KEYS, SETTING_TEXTS } from "@/settings/settings.constants";
+import { SETTING_TEXTS, TOGGLE_SETTING_KEYS } from "@/settings/settings.constants";
 import { useSettingsStore, useSettingsStoreApi } from "@/settings/settings-store.context";
 import {
   APP_BUILD_TIME,
@@ -15,7 +15,9 @@ import {
 import { useNavigation } from "@/shared/navigation/navigation.store";
 import type { Route } from "@/shared/navigation/navigation.types";
 import { formatDateTime, localDateKey } from "@/shared/utils/date.utils";
-import { Button, downloadFile, Modal, Text, Title, Toggle } from "@/ui/index";
+import { LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
+import { isLevel } from "@/sudoku/sudoku.schema";
+import { Button, downloadFile, Modal, Select, Text, Title, Toggle } from "@/ui/index";
 import "@/settings/settings.view.css";
 
 /** Props accepted by {@link SettingsView}. */
@@ -89,7 +91,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
       </header>
 
       <section className="eink-settings__section" aria-label="Preferences">
-        {SETTING_KEYS.map((key) => (
+        {TOGGLE_SETTING_KEYS.map((key) => (
           <div key={key} className="eink-settings__setting">
             <Toggle checked={settings[key]} onChange={(value) => setSetting(key, value)}>
               {SETTING_TEXTS[key].label}
@@ -97,6 +99,23 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
             <Text className="eink-settings__description">{SETTING_TEXTS[key].description}</Text>
           </div>
         ))}
+        <div className="eink-settings__setting">
+          <Select
+            label={SETTING_TEXTS.dailyLevel.label}
+            placeholder={LEVEL_LABELS[settings.dailyLevel]}
+            value={settings.dailyLevel}
+            onChange={(value) => {
+              if (isLevel(value)) setSetting("dailyLevel", value);
+            }}
+          >
+            {LEVELS.map((level) => (
+              <Select.Option key={level} value={level}>
+                {LEVEL_LABELS[level]}
+              </Select.Option>
+            ))}
+          </Select>
+          <Text className="eink-settings__description">{SETTING_TEXTS.dailyLevel.description}</Text>
+        </div>
       </section>
 
       <section className="eink-settings__section" aria-label="Screen and data">

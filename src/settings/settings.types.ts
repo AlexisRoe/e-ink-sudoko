@@ -1,3 +1,5 @@
+import type { Level } from "@/sudoku/sudoku.types";
+
 /**
  * The player's preferences. They apply immediately, also mid-game, and each game keeps a snapshot
  * of them for its history.
@@ -11,7 +13,14 @@ export interface Settings {
   autoRemoveNotes: boolean;
   /** Emphasises all cells and notes with the selected or tapped number. */
   highlightSameNumber: boolean;
+  /** Level a new Daily puzzle is generated with; an already started Daily keeps its level. */
+  dailyLevel: Level;
 }
 
 /** Name of one setting. */
 export type SettingKey = keyof Settings;
+
+/** Name of a setting that is switched on or off (shown as a toggle). */
+export type ToggleSettingKey = {
+  [K in SettingKey]: Settings[K] extends boolean ? K : never;
+}[SettingKey];
