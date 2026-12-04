@@ -4,13 +4,17 @@ import {
   addElapsed,
   autoSolveGame,
   canTakeHint,
+  conflictCells,
   createGame,
   eraseCell,
+  fillAllNotes,
   hintsRemaining,
   isLockedCell,
   placedCount,
   placeNumber,
+  redoMove,
   remainingOf,
+  restartGame,
   syncSettingsSnapshot,
   takeHint,
   toggleNote,
@@ -220,7 +224,7 @@ describe("takeHint", () => {
     const game = newGame();
     const settings = { ...DEFAULT_SETTINGS, hints: false };
     expect(canTakeHint(game, settings)).toBe(false);
-    expect(takeHint(game, settings, NOW)).toEqual({ game, cell: null });
+    expect(takeHint(game, settings, NOW)).toEqual({ game, cell: null, technique: null });
   });
 
   it("ignores wrong entries and may correct them", () => {
@@ -418,5 +422,138 @@ describe("syncSettingsSnapshot", () => {
   it("returns the same game when nothing changes", () => {
     const game = newGame();
     expect(syncSettingsSnapshot(game, DEFAULT_SETTINGS)).toBe(game);
+  });
+});
+
+describe("restartGame", () => {
+  it("resets the board to the starting numbers and keeps time, mistakes and hints used", () => {
+    let game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    game = toggleNote(game, 3, 2, NOW);
+    game = takeHint(game, DEFAULT_SETTINGS, NOW).game;
+    game = { ...game, elapsedMs: 90_000 };
+    const restarted = restartGame(game, NOW + 5);
+    expect(restarted).toMatchObject({
+      board: CLASSIC_PUZZLE,
+      hintedCells: [],
+      moves: [],
+      status: "in_progress",
+      elapsedMs: 90_000,
+      mistakes: 1,
+      hintsUsed: 1,
+      updatedAt: NOW + 5,
+    });
+    expect(restarted.notes.every((mask) => mask === 0)).toBe(true);
+  });
+
+  it("does not restart a finished game", () => {
+    const finished = abandonGame(newGame(), NOW);
+    expect(restartGame(finished, NOW + 5)).toBe(finished);
+  });
+
+  it("changes nothing on an untouched game", () => {
+    const game = newGame();
+    expect(restartGame(game, NOW + 5)).toBe(game);
+  });
+});
+
+describe("fillAllNotes", () => {
+  it("notes every candidate in every empty cell as one undoable move", () => {
+    const game = fillAllNotes(newGame(), NOW);
+    // Row 1, column 3 sees 5, 3, 7 (row), 8 (column) and 6, 9 (box): 1, 2 and 4 remain.
+    expect(game.notes[EMPTY_CELL]).toBe(digitBit(1) | digitBit(2) | digitBit(4));
+    expect(game.notes[GIVEN_CELL]).toBe(0);
+    expect(game.moves).toHaveLength(1);
+    expect(game.moves[0]?.type).toBe("note");
+    expect(undoMove(game, NOW).notes.every((mask) => mask === 0)).toBe(true);
+  });
+
+  it("always includes the solution digit and never a digit already in a peer", () => {
+    const game = fillAllNotes(newGame(), NOW);
+    for (let cell = 0; cell < 81; cell++) {
+      if (CLASSIC_PUZZLE.charAt(cell) !== "0") continue;
+      expect(game.notes[cell]! & digitBit(solutionAt(cell))).not.toBe(0);
+    }
+  });
+
+  it("replaces notes the player wrote and leaves filled cells alone", () => {
+    let game = toggleNote(newGame(), EMPTY_CELL, 9, NOW);
+    game = placeNumber(game, 3, solutionAt(3), AUTO, NOW);
+    game = fillAllNotes(game, NOW);
+    expect(game.notes[EMPTY_CELL]! & digitBit(9)).toBe(0);
+    expect(game.notes[3]).toBe(0);
+  });
+
+  it("changes nothing when every note is already filled in", () => {
+    const filled = fillAllNotes(newGame(), NOW);
+    expect(fillAllNotes(filled, NOW)).toBe(filled);
+  });
+
+  it("does nothing in a finished game", () => {
+    const finished = abandonGame(newGame(), NOW);
+    expect(fillAllNotes(finished, NOW)).toBe(finished);
+  });
+});
+
+describe("conflictCells", () => {
+  it("finds every number that repeats in its row, column or box", () => {
+    // 5 is given at row 1, column 1; placing 5 at row 1, column 3 repeats it in row and box.
+    const game = placeNumber(newGame(), EMPTY_CELL, 5, AUTO, NOW);
+    expect(conflictCells(game)).toEqual([GIVEN_CELL, EMPTY_CELL]);
+  });
+
+  it("does not flag a wrong number that repeats nothing", () => {
+    // 1 and 2 are candidates of row 1, column 3 but wrong (the solution is 4).
+    const game = placeNumber(newGame(), EMPTY_CELL, 1, AUTO, NOW);
+    expect(wrongCells(game)).toEqual([EMPTY_CELL]);
+    expect(conflictCells(game)).toEqual([]);
+  });
+
+  it("finds nothing on a fresh puzzle", () => {
+    expect(conflictCells(newGame())).toEqual([]);
+  });
+});
+
+describe("redoMove", () => {
+  it("restores the undone game but keeps the time and settings of now", () => {
+    const placed = placeNumber(newGame(), EMPTY_CELL, solutionAt(EMPTY_CELL), AUTO, NOW);
+    const undone = { ...undoMove(placed, NOW + 1), elapsedMs: 5_000 };
+    const redone = redoMove(undone, placed, NOW + 2);
+    expect(redone.board).toBe(placed.board);
+    expect(redone.moves).toEqual(placed.moves);
+    expect(redone.elapsedMs).toBe(5_000);
+    expect(redone.updatedAt).toBe(NOW + 2);
+  });
+
+  it("restores a hint together with its lock", () => {
+    const hinted = takeHint(newGame(), DEFAULT_SETTINGS, NOW).game;
+    const redone = redoMove(undoMove(hinted, NOW), hinted, NOW);
+    expect(redone.hintedCells).toEqual(hinted.hintedCells);
+  });
+
+  it.each([
+    ["the game is finished", () => abandonGame(newGame(), NOW)],
+    ["the redo belongs to another game", () => ({ ...newGame(), id: "other" })],
+  ])("does nothing when %s", (_, current) => {
+    const placed = placeNumber(newGame(), EMPTY_CELL, 4, AUTO, NOW);
+    const game = current();
+    expect(redoMove(game, placed, NOW)).toBe(game);
+  });
+
+  it("does nothing when the game moved on since the undo", () => {
+    const placed = placeNumber(newGame(), EMPTY_CELL, 4, AUTO, NOW);
+    const movedOn = toggleNote(undoMove(placed, NOW), 3, 2, NOW);
+    expect(redoMove(movedOn, placed, NOW)).toBe(movedOn);
+  });
+});
+
+describe("takeHint technique", () => {
+  it("names the technique that deduced the revealed cell", () => {
+    const { technique } = takeHint(newGame(), DEFAULT_SETTINGS, NOW);
+    expect(["naked-single", "hidden-single"]).toContain(technique);
+  });
+
+  it("names no technique when no hint was given", () => {
+    const finished = abandonGame(newGame(), NOW);
+    expect(takeHint(finished, DEFAULT_SETTINGS, NOW).technique).toBeNull();
   });
 });
