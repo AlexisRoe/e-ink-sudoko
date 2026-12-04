@@ -4,6 +4,7 @@ import {
   dailyLevel,
   dailySeed,
   dailyStatus,
+  isDailyDateClosed,
   isStaleDaily,
   openDailyGame,
 } from "@/daily/services/daily.service";
@@ -144,5 +145,16 @@ describe("isStaleDaily", () => {
     expect(isStaleDaily(daily("2026-11-29"), "2026-12-01")).toBe(true);
     expect(isStaleDaily(daily("2026-12-31"), "2027-01-01")).toBe(false);
     expect(isStaleDaily(daily("2026-12-30"), "2027-01-01")).toBe(true);
+  });
+});
+
+describe("isDailyDateClosed", () => {
+  it.each([
+    ["2026-12-02", true],
+    ["2026-12-03", false],
+    ["2026-12-04", false],
+    ["2026-12-05", false],
+  ])("decides for %s on 2026-12-04", (date, closed) => {
+    expect(isDailyDateClosed(date, DAY)).toBe(closed);
   });
 });

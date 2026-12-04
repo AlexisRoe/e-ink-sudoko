@@ -67,6 +67,26 @@ export function dailyLevel(games: readonly GameRecord[], dateKey: string, prefer
 }
 
 /**
+ * Whether a Daily dated `dailyDate` may no longer stay open on `todayKey`: its date lies more than
+ * `DAILY_GRACE_DAYS` before today. Yesterday's and today's dates (and later ones) are still open.
+ * Use it to close Dailies at startup and when importing a backup.
+ *
+ * @param dailyDate - The Daily's local date as `YYYY-MM-DD`.
+ * @param todayKey - Today's local date as `YYYY-MM-DD`.
+ * @example
+ * isDailyDateClosed("2026-12-02", "2026-12-04"); // true
+ * isDailyDateClosed("2026-12-03", "2026-12-04"); // false
+ */
+export function isDailyDateClosed(dailyDate: string, todayKey: string): boolean {
+  const [year, month, day] = todayKey.split("-").map(Number);
+  const lastOpenDay = localDateKey(
+    addDays(new Date(year ?? 0, (month ?? 1) - 1, day ?? 1), -DAILY_GRACE_DAYS),
+  );
+  // `YYYY-MM-DD` keys sort like the dates they stand for.
+  return dailyDate < lastOpenDay;
+}
+
+/**
  * Whether a game is a Daily left unfinished for longer than `DAILY_GRACE_DAYS` after its date, so
  * it should be closed as abandoned: it can no longer count for its day, it would otherwise take
  * over "Continue", and every startup re-validates open games. Yesterday's Daily is not stale yet.
@@ -78,10 +98,5 @@ export function dailyLevel(games: readonly GameRecord[], dateKey: string, prefer
  */
 export function isStaleDaily(game: GameRecord, todayKey: string): boolean {
   if (!game.isDaily || game.status !== "in_progress" || game.dailyDate === null) return false;
-  const [year, month, day] = todayKey.split("-").map(Number);
-  const lastOpenDay = localDateKey(
-    addDays(new Date(year ?? 0, (month ?? 1) - 1, day ?? 1), -DAILY_GRACE_DAYS),
-  );
-  // `YYYY-MM-DD` keys sort like the dates they stand for.
-  return game.dailyDate < lastOpenDay;
+  return isDailyDateClosed(game.dailyDate, todayKey);
 }

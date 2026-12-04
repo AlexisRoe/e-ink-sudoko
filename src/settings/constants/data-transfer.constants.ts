@@ -6,6 +6,15 @@ export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 /** Most games accepted in one import. */
 export const MAX_IMPORT_GAMES = 50_000;
 
+/**
+ * How many days after the import date an unfinished Daily may be dated: 1 accepts a backup made on
+ * a device whose time zone is already a day ahead. Later dates cannot come from the app.
+ */
+export const MAX_IMPORT_DAILY_DAYS_AHEAD = 1;
+
+/** Most unfinished regular games in one import; the app never keeps more than one. */
+export const MAX_IMPORT_UNFINISHED_REGULAR_GAMES = 1;
+
 /** File name of an export, completed with the local date. */
 export const EXPORT_FILE_PREFIX = "sudoblo-backup";
 
