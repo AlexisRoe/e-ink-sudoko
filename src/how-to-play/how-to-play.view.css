@@ -43,3 +43,8 @@
 .eink-how-to-play__list dd {
   margin: 0;
 }
+
+/* A tap target of at least 48px; the lib's naked button has no vertical padding. */
+.eink-how-to-play__back {
+  min-block-size: var(--eink-size-48);
+}

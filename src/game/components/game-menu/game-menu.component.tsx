@@ -106,7 +106,11 @@ export function GameMenu({
                 {LEVEL_LABELS[level]}
               </Button.Outlined>
             ))}
-            <Button.Naked size="xl" onClick={() => setPage("main")}>
+            <Button.Naked
+              className="eink-game-menu__back"
+              size="xl"
+              onClick={() => setPage("main")}
+            >
               Back
             </Button.Naked>
           </>

@@ -46,7 +46,12 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
   return (
     <main className="eink-settings">
       <header className="eink-settings__header">
-        <Button.Naked size="xl" iconLeft="arrow-left" onClick={() => navigate(returnTo)}>
+        <Button.Naked
+          className="eink-settings__back"
+          size="xl"
+          iconLeft="arrow-left"
+          onClick={() => navigate(returnTo)}
+        >
           Back
         </Button.Naked>
         <Title size="1">Settings</Title>

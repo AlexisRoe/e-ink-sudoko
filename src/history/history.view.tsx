@@ -19,7 +19,12 @@ export function HistoryView() {
   return (
     <main className="eink-history">
       <header className="eink-history__header">
-        <Button.Naked size="xl" iconLeft="arrow-left" onClick={history.goHome}>
+        <Button.Naked
+          className="eink-history__back"
+          size="xl"
+          iconLeft="arrow-left"
+          onClick={history.goHome}
+        >
           Home
         </Button.Naked>
         <Title size="1">History</Title>

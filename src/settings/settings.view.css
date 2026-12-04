@@ -72,3 +72,8 @@
   font-family: var(--eink-font-family-secondary);
   overflow-wrap: anywhere;
 }
+
+/* A tap target of at least 48px; the lib's naked button has no vertical padding. */
+.eink-settings__back {
+  min-block-size: var(--eink-size-48);
+}

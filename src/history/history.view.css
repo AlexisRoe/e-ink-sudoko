@@ -62,3 +62,8 @@
   margin-block-start: var(--eink-size-16);
   margin-left: 0;
 }
+
+/* A tap target of at least 48px; the lib's naked button has no vertical padding. */
+.eink-history__back {
+  min-block-size: var(--eink-size-48);
+}

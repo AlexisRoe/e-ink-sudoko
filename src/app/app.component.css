@@ -1,7 +1,23 @@
+/*
+ * Touch behaviour for e-ink: no grey tap flash (each one costs a screen refresh), no pull-to-refresh
+ * or bounce that could reload the app or redraw the page, no long-press callout, no double-tap zoom.
+ * Set on the root because the browser reads overscroll from the scrolling element.
+ */
+:root {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* Keeps content clear of notches and rounded corners (`viewport-fit=cover` in index.html). */
 .eink-app {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   min-block-size: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }
 
 .eink-app__banner {
