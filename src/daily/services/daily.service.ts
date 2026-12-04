@@ -1,6 +1,7 @@
-import { DAILY_SEED_ATTEMPTS } from "@/daily/constants/daily.constants";
+import { DAILY_GRACE_DAYS, DAILY_SEED_ATTEMPTS } from "@/daily/constants/daily.constants";
 import type { DailyStatus } from "@/daily/types/daily.types";
 import type { GameRecord } from "@/game/types/game.types";
+import { addDays, localDateKey } from "@/shared/utils/date.utils";
 import type { Level } from "@/sudoku/types/sudoku.types";
 import { hashToSeed } from "@/sudoku/utils/prng.utils";
 
@@ -63,4 +64,24 @@ export function dailyLevel(games: readonly GameRecord[], dateKey: string, prefer
     attempts.find((game) => game.status === "auto_solved") ??
     attempts.find((game) => game.status === "in_progress");
   return attempt?.level ?? preferred;
+}
+
+/**
+ * Whether a game is a Daily left unfinished for longer than `DAILY_GRACE_DAYS` after its date, so
+ * it should be closed as abandoned: it can no longer count for its day, it would otherwise take
+ * over "Continue", and every startup re-validates open games. Yesterday's Daily is not stale yet.
+ * Finished games, regular games and Dailies dated today or later are never stale.
+ *
+ * @param todayKey - Today's local date as `YYYY-MM-DD`.
+ * @example
+ * isStaleDaily(game, "2026-12-04"); // true for an open Daily of 2026-12-02 or earlier
+ */
+export function isStaleDaily(game: GameRecord, todayKey: string): boolean {
+  if (!game.isDaily || game.status !== "in_progress" || game.dailyDate === null) return false;
+  const [year, month, day] = todayKey.split("-").map(Number);
+  const lastOpenDay = localDateKey(
+    addDays(new Date(year ?? 0, (month ?? 1) - 1, day ?? 1), -DAILY_GRACE_DAYS),
+  );
+  // `YYYY-MM-DD` keys sort like the dates they stand for.
+  return game.dailyDate < lastOpenDay;
 }
