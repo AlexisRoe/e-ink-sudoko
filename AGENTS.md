@@ -16,9 +16,13 @@ npm run dev        # vite dev server
 npm run build      # tsc -b && vite build
 npm run typecheck  # tsc -b (incremental, both projects)
 npm run lint       # biome check
+npm run lint:fix   # biome check --write (apply safe fixes and formatting)
 npm run format     # biome format --write .
 npm test           # vitest run
+npm run test:watch # vitest in watch mode
+npm run test:changed  # vitest run --changed (only tests affected by uncommitted changes)
 npm run coverage   # vitest run --coverage (fails below the thresholds)
+npm run e2e:install  # download the Playwright browser (once)
 npm run e2e        # playwright end-to-end tests
 npm run security   # npm audit + npm audit signatures
 npm run check      # lint + typecheck + coverage + build

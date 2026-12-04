@@ -8,7 +8,7 @@ blocks = ["code-conventions-ts", "testing-vitest", "css-bem", "e-ink-ui", "local
 [values]
 bem_prefix = "eink"
 check = "npm run check"
-commands = "npm ci             # install from the lockfile\nnpm run dev        # vite dev server\nnpm run build      # tsc -b && vite build\nnpm run typecheck  # tsc --noEmit\nnpm run lint       # biome check\nnpm run format     # biome format --write .\nnpm test           # vitest run\nnpm run security   # npm audit\nnpm run check      # lint + typecheck + test + build"
+commands = "npm ci             # install from the lockfile\nnpm run dev        # vite dev server\nnpm run build      # tsc -b && vite build\nnpm run typecheck  # tsc -b (incremental, both projects)\nnpm run lint       # biome check\nnpm run lint:fix   # biome check --write (apply safe fixes and formatting)\nnpm run format     # biome format --write .\nnpm test           # vitest run\nnpm run test:watch # vitest in watch mode\nnpm run test:changed  # vitest run --changed (only tests affected by uncommitted changes)\nnpm run coverage   # vitest run --coverage (fails below the thresholds)\nnpm run e2e:install  # download the Playwright browser (once)\nnpm run e2e        # playwright end-to-end tests\nnpm run security   # npm audit + npm audit signatures\nnpm run check      # lint + typecheck + coverage + build"
 project_name = "e-ink-sudoko"
 purpose = "An offline first pwa sudoko game, intented to be played on low-latency e-ink display in portrait mode"
 single_test = "npx vitest run path/to/file.test.ts"
