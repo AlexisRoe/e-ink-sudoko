@@ -1,6 +1,14 @@
 import type { GameRecord } from "@/game/types/game.types";
 import { addDays, localDateKey } from "@/shared/utils/date.utils";
-import type { DayCount, LevelStats, Streaks } from "@/stats/types/stats.types";
+import { isDateKey } from "@/shared/utils/validation.utils";
+import { DAYS_PER_WEEK, HEAT_LEVEL_MAX } from "@/stats/constants/stats.constants";
+import type {
+  DayCount,
+  HeatLevel,
+  LevelStats,
+  Streaks,
+  WeekOfDays,
+} from "@/stats/types/stats.types";
 import type { Level } from "@/sudoku/types/sudoku.types";
 
 /**
@@ -75,7 +83,7 @@ export function isNewBestTime(games: readonly GameRecord[], game: GameRecord): b
 
 /**
  * How many games were started on each of the last `days` local calendar days, today included, for
- * the history histogram. Counts every game by its `createdAt`, whatever its status; days without a
+ * the history heatmap. Counts every game by its `createdAt`, whatever its status; days without a
  * game are included with a count of 0. Returns an empty list when `days` is not a positive integer.
  *
  * @param today - The current moment; its local date is the last day.
@@ -95,4 +103,51 @@ export function gamesPerDay(games: readonly GameRecord[], today: Date, days: num
     if (count !== undefined) counts.set(key, count + 1);
   }
   return [...counts].map(([dateKey, count]) => ({ dateKey, count }));
+}
+
+/**
+ * The heatmap shade for a day with `count` started games: the count itself, capped at
+ * `HEAT_LEVEL_MAX`. Anything that is not a non-negative integer is shaded as an empty day.
+ *
+ * @example
+ * heatLevel(2); // 2
+ * heatLevel(9); // 5
+ */
+export function heatLevel(count: number): HeatLevel {
+  if (!Number.isInteger(count) || count < 0) return 0;
+  return Math.min(count, HEAT_LEVEL_MAX) as HeatLevel;
+}
+
+/**
+ * Lays out consecutive days, oldest first (as returned by {@link gamesPerDay}), as Monday-first
+ * weeks for the history heatmap. Days before the first and after the last day of their week are
+ * `null`. Returns no weeks when there are no days or any date key is not a real `YYYY-MM-DD` date.
+ *
+ * @example
+ * const weeks = daysByWeek(gamesPerDay(games, new Date(), HISTOGRAM_DAYS));
+ */
+export function daysByWeek(days: readonly DayCount[]): WeekOfDays[] {
+  const [first] = days;
+  if (first === undefined || !days.every((day) => isDateKey(day.dateKey))) return [];
+
+  const weeks: WeekOfDays[] = [];
+  let week: WeekOfDays = Array.from({ length: weekdayIndex(first.dateKey) }, () => null);
+  for (const day of days) {
+    if (week.length === DAYS_PER_WEEK) {
+      weeks.push(week);
+      week = [];
+    }
+    week.push(day);
+  }
+  while (week.length < DAYS_PER_WEEK) week.push(null);
+  weeks.push(week);
+
+  return weeks;
+}
+
+/** Position of a valid `YYYY-MM-DD` date in its week, Monday 0 to Sunday 6. */
+function weekdayIndex(dateKey: string): number {
+  const [year = 0, month = 1, day = 1] = dateKey.split("-").map(Number);
+  // Sunday is 0 in `getDay`; shift so the week starts on Monday.
+  return (new Date(year, month - 1, day).getDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
 }

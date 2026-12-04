@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
 import { useHistory } from "@/history/hooks/use-history.hook";
 import { useNavigation } from "@/shared/store/navigation.store";
+import { localDateKey } from "@/shared/utils/date.utils";
 import { HISTOGRAM_DAYS } from "@/stats/constants/stats.constants";
 import { renderAppHook } from "@/test/app-test.utils";
 
 const now = () => TEST_NOW;
 
 describe("useHistory", () => {
-  it("shows no games, empty statistics and an empty histogram without games", async () => {
+  it("shows no games, empty statistics and an empty heatmap without games", async () => {
     const { result } = await renderAppHook(() => useHistory(now));
     expect(result.current.games).toEqual([]);
     expect(result.current.levelRows.map((row) => row.stats.completed)).toEqual([0, 0, 0]);
@@ -34,7 +35,7 @@ describe("useHistory", () => {
     expect(result.current.mostOnOneDay).toBe(2);
   });
 
-  it("filters games, statistics and histogram by level", async () => {
+  it("filters games, statistics and heatmap by level", async () => {
     const beginner = makeCompletedGame({ level: "beginner" });
     const expert = makeGame({ level: "expert" });
     const { result } = await renderAppHook(() => useHistory(now), { games: [beginner, expert] });
@@ -56,6 +57,38 @@ describe("useHistory", () => {
       expect(result.current.filter).toBe("medium");
     },
   );
+
+  it("lays out the last 30 days as Monday-first heatmap weeks with hidden days outside", async () => {
+    const { result } = await renderAppHook(() => useHistory(now));
+    const columns = result.current.heatmapColumns;
+    expect(columns.every((week) => week.length === 7)).toBe(true);
+    const visible = columns.flat().filter((cell) => !cell.hidden);
+    expect(visible.map((cell) => cell.id)).toEqual(result.current.perDay.map((d) => d.dateKey));
+    expect(visible.every((cell) => cell.level === 0)).toBe(true);
+    const ids = columns.flat().map((cell) => cell.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("shades and labels today's cell by the games started today, capped at five", async () => {
+    const started = Array.from({ length: 6 }, (_, index) =>
+      makeGame({ createdAt: TEST_NOW - 1000 - index, updatedAt: TEST_NOW }),
+    );
+    const { result } = await renderAppHook(() => useHistory(now), { games: started });
+    const todayKey = localDateKey(new Date(TEST_NOW));
+    const cell = result.current.heatmapColumns.flat().find((c) => c.id === todayKey);
+    expect(cell).toEqual({ id: todayKey, level: 5, label: `${todayKey}: 6 games` });
+  });
+
+  it("labels a day with one game in the singular and filters the heatmap by level", async () => {
+    const beginner = makeGame({ level: "beginner", createdAt: TEST_NOW - 1000 });
+    const expert = makeGame({ level: "expert", createdAt: TEST_NOW - 1000 });
+    const { result } = await renderAppHook(() => useHistory(now), { games: [beginner, expert] });
+    const todayKey = localDateKey(new Date(TEST_NOW));
+    const today = () => result.current.heatmapColumns.flat().find((c) => c.id === todayKey);
+    expect(today()?.level).toBe(2);
+    act(() => result.current.setFilter("expert"));
+    expect(today()).toEqual({ id: todayKey, level: 1, label: `${todayKey}: 1 game` });
+  });
 
   it("opens a game and goes home", async () => {
     const game = makeGame();

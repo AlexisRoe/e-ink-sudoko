@@ -47,8 +47,18 @@
   border-block-end: var(--eink-border-thin);
 }
 
-.eink-history__histogram {
+.eink-history__heatmap {
   display: flex;
   flex-direction: column;
   gap: var(--eink-size-8);
+}
+
+/*
+ * Exception to styling only our own classes: the legend is rendered inside the lib Heatmap, so a
+ * Space component can't separate it. Extra room keeps it from reading as another row of days, and
+ * it starts at the left edge (under the weekday labels) instead of the lib's indent.
+ */
+.eink-history__heatmap .eink-heatmap__legend {
+  margin-block-start: var(--eink-size-16);
+  margin-left: 0;
 }

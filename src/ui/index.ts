@@ -5,17 +5,18 @@
  */
 import "e-ink-ui-lib/style.css";
 
-export type { ButtonProps } from "e-ink-ui-lib";
+export type { ButtonProps, HeatmapCell } from "e-ink-ui-lib";
 export {
   Button,
-  ColumnChart,
   Divider,
   downloadFile,
   EinkProvider,
+  Heatmap,
   Inverted,
   Modal,
   Segmented,
   Select,
+  Space,
   Text,
   Title,
   Toggle,

@@ -189,7 +189,7 @@ AC (selection):
   automatically), time, hints used, mistakes, Daily marker.
 - Filter by level.
 - Per level: games completed, best time and average time.
-- A histogram of the games started per day over the last 30 days (following the level filter).
+- A heatmap (one column per week) of the games started per day over the last 30 days (following the level filter).
 - Tapping an in-progress game continues it.
 
 AC:

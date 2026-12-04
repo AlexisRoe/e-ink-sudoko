@@ -34,7 +34,7 @@ without a connection.
   notes can be turned off completely.
 - **Help when stuck**: unlimited undo, erase, 3 hints per game, optional error display, highlight of equal numbers,
   and "Solve puzzle", which shows the solution with the starting numbers inverted (not counted in statistics).
-- **History**: every game, filterable by level, best and average times, and a histogram of the games played per
+- **History**: every game, filterable by level, best and average times, and a heatmap of the games played per
   day over the last 30 days.
 - **Made for e-ink**: pure black and white, no animations, large touch targets, a "Refresh screen" flash against
   ghosting.
@@ -49,7 +49,7 @@ without a connection.
 
 | Home | History | Settings |
 | --- | --- | --- |
-| ![Home screen with the Daily, streaks and last results](docs/screenshots/home.png) | ![History with statistics and the games-per-day histogram](docs/screenshots/history.png) | ![Settings with toggles, the Daily level and About](docs/screenshots/settings.png) |
+| ![Home screen with the Daily, streaks and last results](docs/screenshots/home.png) | ![History with statistics and the games-per-day heatmap](docs/screenshots/history.png) | ![Settings with toggles, the Daily level and About](docs/screenshots/settings.png) |
 
 ## Getting started
 
