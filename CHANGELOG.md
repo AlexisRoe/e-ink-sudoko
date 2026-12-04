@@ -6,6 +6,25 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+### Added
+
+- **Restart puzzle** in the game menu (after confirmation): back to the starting numbers; time, mistakes and
+  hints used stay.
+- **Redo** in the tool row: brings back undone moves while the game screen is open.
+- **Fill in all notes** in the game menu (with notes turned on): every possible pencil mark at once, undone in
+  one step.
+- **Show conflicts** setting (off by default): strikes through numbers that repeat in a row, column or box,
+  without comparing with the solution.
+- Hints name the technique that finds their cell in the header, e.g. "Hint: Hidden single".
+- History shows the completion rate per level; home shows a Daily streak.
+
+### Changed
+
+- Stored data moves to schema version 3: saved and imported settings get "Show conflicts" switched off.
+  Exports from this version cannot be imported by 1.2.x.
+
 ## [1.2.2] - 2026-12-04
 
 ### Changed
@@ -205,7 +224,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.3...v1.2.0
