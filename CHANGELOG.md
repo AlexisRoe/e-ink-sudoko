@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
+### Added
+
+- Keyboard play: the board is a single Tab stop. Arrow keys, Home and End move between cells and select them,
+  1–9 types into the selected cell (a pencil mark in notes mode), Backspace or Delete erase it, and Enter or
+  Space act like a tap. Starting numbers and hinted cells stay locked.
+- Screen readers get the board as a grid, with the selected cell announced as selected.
+
 ## [1.1.3] - 2026-12-04
 
 ### Fixed
@@ -161,7 +170,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.0...v1.1.1
