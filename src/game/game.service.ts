@@ -295,6 +295,26 @@ export function abandonGame(game: GameRecord, now: number): GameRecord {
 }
 
 /**
+ * Solves an in-progress game for the player ("Solve puzzle" in the menu): the board becomes the
+ * solution, notes are cleared and the game ends as `auto_solved`, which never counts as a completion.
+ * Mistakes, hints and play time stay as they were. Finished games are returned unchanged.
+ *
+ * @example
+ * store.getState().updateGame(id, (game) => autoSolveGame(game, Date.now()));
+ */
+export function autoSolveGame(game: GameRecord, now: number): GameRecord {
+  if (game.status !== "in_progress") return game;
+  return {
+    ...game,
+    board: game.solution,
+    notes: new Array<number>(CELL_COUNT).fill(0),
+    status: "auto_solved",
+    finishedAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
  * Records settings changed during a game in its snapshot, so history shows how it was played:
  * `hints` and `showErrors` stay on once they were on at any point; the others follow the latest
  * value. Finished games and unchanged snapshots are returned as they are.

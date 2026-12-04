@@ -149,7 +149,7 @@ export function parseGameRecord(value: unknown): GameRecord | null {
   }
 
   if (status === "in_progress" ? v.finishedAt !== null : !isTimestamp(v.finishedAt)) return null;
-  if (status === "completed" && board !== solution) return null;
+  if ((status === "completed" || status === "auto_solved") && board !== solution) return null;
 
   return {
     id: v.id,

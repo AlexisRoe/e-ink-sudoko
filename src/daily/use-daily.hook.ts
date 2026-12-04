@@ -18,8 +18,9 @@ export interface UseDailyReturn {
   level: Level;
   /**
    * Opens today's Daily: continues the open attempt, or generates today's puzzle at the "Daily
-   * level" setting (the same puzzle on every device for the same date and level) and starts it. Does nothing once today's Daily is completed. Resolves `false` when the
-   * puzzle could not be generated.
+   * level" setting (the same puzzle on every device for the same date and level) and starts it.
+   * Does nothing once today's Daily is completed or solved automatically. Resolves `false` when
+   * the puzzle could not be generated.
    */
   playDaily: () => Promise<boolean>;
   /** Whether today's puzzle is being generated. */
@@ -50,7 +51,8 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
 
   const playDaily = useCallback(async () => {
     const all = Object.values(games.getState().games);
-    if (dailyStatus(all, dateKey) === "completed") return false;
+    const current = dailyStatus(all, dateKey);
+    if (current === "completed" || current === "solved") return false;
 
     const open = openDailyGame(all, dateKey);
 

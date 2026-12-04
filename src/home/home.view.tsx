@@ -16,6 +16,7 @@ const DAILY_TEXT = {
   not_started: "Not started",
   in_progress: "In progress",
   completed: "Completed",
+  solved: "Solved automatically",
 } as const;
 
 /**
@@ -33,6 +34,7 @@ export function HomeView() {
   const unfinished = latestUnfinishedGame(games);
   const streaks = computeStreaks(Object.values(games), now);
   const results = recentResults(games);
+  const dailyDone = daily.status === "completed" || daily.status === "solved";
 
   const chooseLevel = (level: Level) => {
     if (needsConfirmation) setConfirmLevel(level);
@@ -92,14 +94,10 @@ export function HomeView() {
         <Button.Outlined
           size="xl"
           onClick={() => void daily.playDaily()}
-          disabled={daily.status === "completed" || daily.preparing}
+          disabled={dailyDone || daily.preparing}
           mono
         >
-          {daily.status === "completed"
-            ? "Done"
-            : daily.status === "in_progress"
-              ? "Continue"
-              : "Play"}
+          {dailyDone ? "Done" : daily.status === "in_progress" ? "Continue" : "Play"}
         </Button.Outlined>
       </section>
 

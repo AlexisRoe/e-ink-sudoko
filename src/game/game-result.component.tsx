@@ -8,6 +8,7 @@ export const STATUS_LABELS: Readonly<Record<GameRecord["status"], string>> = {
   in_progress: "In progress",
   completed: "Completed",
   abandoned: "Abandoned",
+  auto_solved: "Solved automatically",
 };
 
 /** Props accepted by {@link GameResult}. */

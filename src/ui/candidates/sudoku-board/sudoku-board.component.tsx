@@ -22,6 +22,11 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
   hinted?: ReadonlySet<number>;
   /** Cells to show as wrong; shown inverted (white on black). */
   errors?: ReadonlySet<number>;
+  /**
+   * Cells to emphasise by inversion (white on black) without calling them wrong, e.g. the starting
+   * numbers of an automatically solved puzzle.
+   */
+  inverted?: ReadonlySet<number>;
   /** The selected cell, framed with a thick border; `null` for none. */
   selectedCell?: number | null;
   /** A digit (1–9) to emphasise in cells (bold, underline) and notes; `null` for none. */
@@ -73,6 +78,7 @@ export function SudokuBoard({
   notes,
   hinted = EMPTY_SET,
   errors = EMPTY_SET,
+  inverted = EMPTY_SET,
   selectedCell = null,
   highlightDigit = null,
   onCellPress,
@@ -111,6 +117,7 @@ export function SudokuBoard({
                 ["eink-sudoku-board__cell--given", flags.given],
                 ["eink-sudoku-board__cell--hinted", flags.hinted],
                 ["eink-sudoku-board__cell--error", flags.error],
+                ["eink-sudoku-board__cell--inverted", inverted.has(cell)],
                 ["eink-sudoku-board__cell--selected", flags.selected],
                 ["eink-sudoku-board__cell--highlighted", highlighted],
                 ["eink-sudoku-board__cell--box-right", col % BOX === BOX - 1 && col < SIZE - 1],

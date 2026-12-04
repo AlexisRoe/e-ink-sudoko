@@ -7,7 +7,7 @@ import "@/game/game-menu.component.css";
 /** Props accepted by {@link GameMenu}. */
 export interface GameMenuProps {
   open: boolean;
-  /** Whether the current game can still be abandoned (it is in progress). */
+  /** Whether the current game can still be abandoned or solved (it is in progress). */
   canAbandon: boolean;
   /** Whether starting a new game abandons an unfinished game, which needs saying. */
   newGameAbandons: boolean;
@@ -16,14 +16,17 @@ export interface GameMenuProps {
   onHowToPlay: () => void;
   onNewGame: (level: Level) => void;
   onAbandon: () => void;
+  /** Solves the game automatically ("Solve puzzle", after confirmation). */
+  onSolve: () => void;
   onHome: () => void;
 }
 
-type MenuPage = "main" | "new-game" | "abandon";
+type MenuPage = "main" | "new-game" | "abandon" | "solve";
 
 /**
- * The game menu: Settings, How to play, New game, Abandon game and Home. New game asks for the level
- * (and says when the current game would be abandoned); Abandon game asks for confirmation.
+ * The game menu: Settings, How to play, New game, Solve puzzle, Abandon game and Home. New game asks
+ * for the level (and says when the current game would be abandoned); Solve puzzle and Abandon game
+ * ask for confirmation.
  */
 export function GameMenu({
   open,
@@ -34,6 +37,7 @@ export function GameMenu({
   onHowToPlay,
   onNewGame,
   onAbandon,
+  onSolve,
   onHome,
 }: GameMenuProps) {
   const [page, setPage] = useState<MenuPage>("main");
@@ -46,6 +50,7 @@ export function GameMenu({
     main: "Menu",
     "new-game": "New game",
     abandon: "Abandon game?",
+    solve: "Solve puzzle?",
   };
 
   return (
@@ -71,9 +76,14 @@ export function GameMenu({
               New game
             </Button.Outlined>
             {canAbandon && (
-              <Button.Outlined size="xl" fullWidth onClick={() => setPage("abandon")}>
-                Abandon game
-              </Button.Outlined>
+              <>
+                <Button.Outlined size="xl" fullWidth onClick={() => setPage("solve")}>
+                  Solve puzzle
+                </Button.Outlined>
+                <Button.Outlined size="xl" fullWidth onClick={() => setPage("abandon")}>
+                  Abandon game
+                </Button.Outlined>
+              </>
             )}
             <Button.Outlined size="xl" fullWidth onClick={onHome}>
               Home
@@ -91,6 +101,20 @@ export function GameMenu({
             <Button.Naked size="xl" onClick={() => setPage("main")}>
               Back
             </Button.Naked>
+          </>
+        )}
+        {page === "solve" && (
+          <>
+            <Text>
+              The whole solution is filled in and the game ends as solved automatically. It does not
+              count for statistics or streaks.
+            </Text>
+            <Button size="xl" fullWidth onClick={onSolve}>
+              Solve puzzle
+            </Button>
+            <Button.Outlined size="xl" fullWidth onClick={() => setPage("main")}>
+              Keep playing
+            </Button.Outlined>
           </>
         )}
         {page === "abandon" && (

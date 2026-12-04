@@ -99,6 +99,24 @@ describe("parseGameRecord", () => {
     expect(parseGameRecord(makeGame({ isDaily: true, dailyDate: "2026-02-30" }))).toBeNull();
   });
 
+  it("accepts a game solved automatically", () => {
+    expect(
+      parseGameRecord(makeCompletedGame({ status: "auto_solved", finishedAt: TEST_NOW + 5 })),
+    ).not.toBeNull();
+  });
+
+  it("rejects a game solved automatically whose board is not the solution", () => {
+    expect(
+      parseGameRecord(makeGame({ status: "auto_solved", finishedAt: TEST_NOW + 1 })),
+    ).toBeNull();
+  });
+
+  it("rejects a game solved automatically without an end time", () => {
+    expect(
+      parseGameRecord(makeCompletedGame({ status: "auto_solved", finishedAt: null })),
+    ).toBeNull();
+  });
+
   it("rejects a completed game whose board is not solved", () => {
     expect(parseGameRecord(makeGame({ status: "completed", finishedAt: TEST_NOW + 1 }))).toBeNull();
   });

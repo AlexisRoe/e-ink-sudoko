@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { AutoSolvedPanel } from "@/game/auto-solved-panel.component";
 import { FinishPanel } from "@/game/finish-panel.component";
-import { abandonGame } from "@/game/game.service";
+import { abandonGame, autoSolveGame } from "@/game/game.service";
 import { GameMenu } from "@/game/game-menu.component";
 import { useGameStore, useGameStoreApi } from "@/game/game-store.context";
 import { NumberModal } from "@/game/number-modal.component";
@@ -21,7 +22,8 @@ export interface GameViewProps {
 /**
  * The game screen (portrait, top to bottom): header with level and menu, the board, the number row
  * and the tool row (Undo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible timer. Once solved, the controls
- * are replaced by the finish panel.
+ * are replaced by the finish panel; after "Solve puzzle" the board stays for inspection with the
+ * starting numbers inverted, and the controls are replaced by the auto-solved panel.
  */
 export function GameView({ gameId }: GameViewProps) {
   const view = useGame(gameId);
@@ -45,6 +47,7 @@ export function GameView({ gameId }: GameViewProps) {
 
   const here = { name: "game", gameId } as const;
   const completed = game.status === "completed";
+  const autoSolved = game.status === "auto_solved";
   const playable = game.status === "in_progress";
   const newGame = async (level: Level) => {
     setMenuOpen(false);
@@ -58,6 +61,7 @@ export function GameView({ gameId }: GameViewProps) {
           {game.isDaily ? "Daily · " : ""}
           {LEVEL_LABELS[game.level]}
           {game.status === "abandoned" ? " · Abandoned" : ""}
+          {autoSolved ? " · Solved automatically" : ""}
         </Text>
         <Button.Outlined size="xl" onClick={() => setMenuOpen(true)}>
           Menu
@@ -71,6 +75,7 @@ export function GameView({ gameId }: GameViewProps) {
         notes={view.visibleNotes}
         hinted={view.hinted}
         errors={view.errors}
+        inverted={autoSolved ? view.givens : undefined}
         selectedCell={view.selectedCell}
         highlightDigit={view.highlightDigit}
         onCellPress={view.pressCell}
@@ -78,7 +83,13 @@ export function GameView({ gameId }: GameViewProps) {
 
       {failed && <Text>A new puzzle could not be prepared. Please try again.</Text>}
 
-      {completed ? (
+      {autoSolved ? (
+        <AutoSolvedPanel
+          preparing={preparing}
+          onNewGame={() => void startGame(game.level)}
+          onHome={() => navigate({ name: "home" })}
+        />
+      ) : completed ? (
         <FinishPanel
           game={game}
           newBest={isNewBestTime(Object.values(allGames), game)}
@@ -160,6 +171,10 @@ export function GameView({ gameId }: GameViewProps) {
         onAbandon={() => {
           store.getState().updateGame(gameId, (g) => abandonGame(g, Date.now()));
           navigate({ name: "home" });
+        }}
+        onSolve={() => {
+          setMenuOpen(false);
+          store.getState().updateGame(gameId, (g) => autoSolveGame(g, Date.now()));
         }}
         onHome={() => navigate({ name: "home" })}
       />

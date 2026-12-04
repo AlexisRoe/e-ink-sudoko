@@ -46,6 +46,18 @@ describe("dailyStatus", () => {
     expect(dailyStatus([done, daily()], DAY)).toBe("completed");
   });
 
+  it("is solved once solved automatically, so it cannot be played again that day", () => {
+    const solved = makeCompletedGame({ isDaily: true, dailyDate: DAY, status: "auto_solved" });
+    expect(dailyStatus([solved], DAY)).toBe("solved");
+    expect(dailyLevel([solved], DAY, "expert")).toBe(solved.level);
+  });
+
+  it("is completed when one attempt was completed and another solved automatically", () => {
+    const done = makeCompletedGame({ isDaily: true, dailyDate: DAY });
+    const solved = makeCompletedGame({ isDaily: true, dailyDate: DAY, status: "auto_solved" });
+    expect(dailyStatus([solved, done], DAY)).toBe("completed");
+  });
+
   it("can be restarted after an abandoned attempt", () => {
     expect(dailyStatus([daily({ status: "abandoned", finishedAt: 1 })], DAY)).toBe("not_started");
   });

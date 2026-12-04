@@ -208,6 +208,18 @@ describe("Home screen", () => {
       expect(within(region).getByRole("button", { name: "Done" })).toBeDisabled();
     });
 
+    it("shows a daily solved automatically as done for today", async () => {
+      const solved = makeCompletedGame({
+        isDaily: true,
+        dailyDate: today(),
+        status: "auto_solved",
+      });
+      await renderApp({ games: [solved] });
+      const region = screen.getByRole("region", { name: "The Daily" });
+      expect(region).toHaveTextContent("Solved automatically");
+      expect(within(region).getByRole("button", { name: "Done" })).toBeDisabled();
+    });
+
     it("is the same puzzle as generated from today's seed", async () => {
       const { services } = await renderApp();
       await userEvent.click(

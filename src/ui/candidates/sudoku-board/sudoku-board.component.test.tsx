@@ -47,6 +47,24 @@ describe("SudokuBoard", () => {
     );
   });
 
+  it("inverts the cells given as inverted without calling them wrong", () => {
+    render(
+      <SudokuBoard
+        label="Puzzle"
+        values={values}
+        givens={givens}
+        inverted={givens}
+        onCellPress={() => {}}
+      />,
+    );
+    const given = screen.getByRole("button", { name: /Row 1, column 1, 5, given/ });
+    expect(given).toHaveClass("eink-sudoku-board__cell--inverted");
+    expect(given).not.toHaveAccessibleName(/wrong/);
+    expect(screen.getByRole("button", { name: /Row 1, column 3, empty/ })).not.toHaveClass(
+      "eink-sudoku-board__cell--inverted",
+    );
+  });
+
   it("emphasises every cell with the highlighted digit", () => {
     render(
       <SudokuBoard

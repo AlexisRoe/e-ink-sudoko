@@ -40,6 +40,15 @@ describe("computeStreaks", () => {
     expect(computeStreaks(games, today(6))).toEqual({ current: 2, best: 3 });
   });
 
+  it("ignores games solved automatically", () => {
+    const solvedAt = today(4, 12).getTime();
+    const games = [
+      completedOn(3),
+      makeCompletedGame({ status: "auto_solved", finishedAt: solvedAt, updatedAt: solvedAt }),
+    ];
+    expect(computeStreaks(games, new Date(2026, 11, 5, 9)).current).toBe(0);
+  });
+
   it("ignores abandoned games", () => {
     const abandoned = makeGame({ status: "abandoned", finishedAt: today(4).getTime() });
     expect(computeStreaks([abandoned], today(4)).current).toBe(0);
@@ -60,6 +69,7 @@ describe("levelStats", () => {
       makeCompletedGame({ level: "expert", elapsedMs: 1000 }),
       makeGame({ elapsedMs: 5 }),
       makeGame({ status: "abandoned", finishedAt: 1, elapsedMs: 7 }),
+      makeCompletedGame({ status: "auto_solved", elapsedMs: 3 }),
     ];
     expect(levelStats(games, "beginner")).toEqual({
       completed: 2,

@@ -105,13 +105,16 @@
   outline-offset: calc(var(--eink-sudoku-board-selected-frame) * -1);
 }
 
-.eink-sudoku-board__cell--error {
+.eink-sudoku-board__cell--error,
+.eink-sudoku-board__cell--inverted {
   background-color: var(--eink-color-primary);
   color: var(--eink-color-secondary);
 }
 
 .eink-sudoku-board__cell--error.eink-sudoku-board__cell--selected,
-.eink-sudoku-board__cell--error.eink-sudoku-board__cell--highlighted {
+.eink-sudoku-board__cell--error.eink-sudoku-board__cell--highlighted,
+.eink-sudoku-board__cell--inverted.eink-sudoku-board__cell--selected,
+.eink-sudoku-board__cell--inverted.eink-sudoku-board__cell--highlighted {
   outline-color: var(--eink-color-secondary);
 }
 

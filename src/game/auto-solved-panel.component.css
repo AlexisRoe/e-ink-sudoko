@@ -1,0 +1,13 @@
+.eink-auto-solved-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-16);
+  padding-block: var(--eink-size-16);
+  border-block-start: var(--eink-border-thick);
+}
+
+.eink-auto-solved-panel__actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--eink-size-8);
+}
