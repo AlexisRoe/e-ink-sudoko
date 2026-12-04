@@ -57,6 +57,7 @@ describe("Cloudflare deployment", () => {
     ["x-content-type-options", "nosniff"],
     ["referrer-policy", "no-referrer"],
     ["cross-origin-opener-policy", "same-origin"],
+    ["cross-origin-resource-policy", "same-origin"],
     [
       "permissions-policy",
       "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
@@ -71,4 +72,10 @@ describe("Cloudflare deployment", () => {
       expect(headers.get(path)?.get("cache-control")).toBe("no-cache");
     },
   );
+
+  it("lets browsers keep content-hashed build assets for a year without asking again", () => {
+    expect(headers.get("/assets/*")?.get("cache-control")).toBe(
+      "public, max-age=31536000, immutable",
+    );
+  });
 });
