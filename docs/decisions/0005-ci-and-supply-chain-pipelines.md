@@ -1,0 +1,64 @@
+# 0005: Separate CI and security pipelines, supply-chain hardening
+
+- Status: accepted
+- Date: 2026-12-04
+
+## Context
+
+Before this decision, one `CI` workflow ran lint, typecheck, tests, build and e2e as a single job. A failure only
+showed "CI" as red, so you couldn't tell which concern broke. Nothing checked `main` again when an advisory was
+published without a code change. The workflow files were never audited. Gitleaks only scanned the commits of each
+PR, and dependency updates were manual. The `main` ruleset lists no required status checks, so a red check didn't
+block a merge, even though every merge is deployed (ADR 0004). The sibling project e-ink-backgammon already solved
+this (its ADRs 0002 and 0012); this decision aligns both apps.
+
+## Decision
+
+Each concern gets its own workflow, so every check is a separate status that can be required on its own:
+
+| Workflow                   | Jobs                                                                                                                                                                         | Runs on                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `lint.yml` (Lint)          | Biome, TypeScript                                                                                                                                                            | PRs, pushes to `main`                         |
+| `test.yml` (Test)          | Vitest with coverage thresholds                                                                                                                                              | PRs, pushes to `main`                         |
+| `build.yml` (Build)        | Production build                                                                                                                                                             | PRs, pushes to `main`                         |
+| `e2e.yml` (E2E)            | Playwright (offline play, update on next launch)                                                                                                                             | PRs, pushes to `main`                         |
+| `security.yml` (Security)  | Dependency review (PRs only, fails on high), `npm audit` + `npm audit signatures`, gitleaks scan of the full history, zizmor audit of the workflows                           | PRs, pushes to `main`, weekly, manual         |
+| `codeql.yml` (CodeQL)      | Static analysis of JavaScript/TypeScript                                                                                                                                     | PRs, pushes to `main`, weekly                 |
+| `pr-checks.yml` (PR checks) | PR description sections, Conventional Commits, gitleaks over the PR's commits                                                                                               | PRs                                           |
+
+- Actions are pinned to commit SHAs. Workflows default to `permissions: contents: read` and checkouts use
+  `persist-credentials: false`. A job gets write scopes only when its action needs them (CodeQL
+  `security-events`, dependency review `pull-requests`). Superseded runs of the same ref are cancelled.
+- zizmor is pinned to an exact version and fails the job on any finding. An intended exception is suppressed
+  inline, with a reason.
+- Dependabot proposes npm and GitHub Actions updates weekly, grouped by minor and patch. It waits 7 days after a
+  release (`cooldown`), so a compromised version is usually withdrawn before it reaches a PR.
+- `.github/CODEOWNERS` assigns every file to the maintainer.
+- `.npmrc` sets `save-exact`, `engine-strict`, `audit`, `package-lock`. Unlike e-ink-backgammon, it does **not**
+  set `ignore-scripts=true`, because that would also skip this project's own `prepare` script, which installs the
+  husky commit hooks. Installs use `npm ci` from the lockfile in CI and in Cloudflare Workers Builds.
+- `.npmrc` also sets **`min-release-age=7`** (supported by npm 11.13, bundled with the Node version in
+  `.nvmrc`). When npm resolves versions (`npm install`, `npm update`), it only picks releases published at least
+  7 days ago, the same cooldown Dependabot uses. Most malicious releases are detected and unpublished within days, so a fresh
+  compromise doesn't land through a manual install either. `npm ci` installs the exact versions in the lockfile
+  regardless of their age, so a reviewed Dependabot PR still installs. A newer version that is urgently needed
+  (e.g. a security fix) can be installed on purpose with `npm install <pkg>@<version> --min-release-age=0`; say
+  why in the PR.
+- `npm audit signatures` re-fetches the manifests of the locked versions and would apply the cooldown to them,
+  failing for any locked package younger than 7 days. `npm run security` therefore runs it with
+  `--min-release-age=0`: it verifies versions that are already locked and reviewed, it doesn't pick new ones.
+- New dev dependency **`@vitest/coverage-v8`**, pinned exactly to Vitest's version. It is Vitest's official
+  coverage provider from the same maintainers and repository, and it is MIT-licensed. It is only used to measure
+  test coverage and never ships to users. `npm run check` and the Test workflow fail when coverage drops below
+  80% lines, statements and functions or 70% branches.
+- The individual jobs are required status checks in the `main` ruleset. Dependency review runs only on pull
+  requests, so it stays informational.
+
+## Consequences
+
+- Six workflows install dependencies separately, which costs a few CI minutes; the npm cache keeps that short.
+  A failing check names its concern directly.
+- The weekly Security and CodeQL runs report new advisories and leaked secrets on `main` without waiting for a
+  pull request.
+- A renamed job must also be renamed in the ruleset's required checks, otherwise PRs wait forever for it.
+- GitHub secret scanning with push protection stays on as an extra layer behind gitleaks.

@@ -73,8 +73,28 @@ Out of scope:
   formats, ranges) on load and on import; invalid records are rejected, never repaired. An invalid backup is
   rejected as a whole and leaves existing data untouched.
 - **Worker messages** are validated in both directions.
-- **Supply chain**: exact-pinned dependencies installed from the lockfile, `npm audit` in the checks, GitHub
-  Actions pinned to commit SHAs, and a secret scan (gitleaks) before every commit.
+- **Supply chain**: exact-pinned dependencies installed from the lockfile, `npm audit` and registry signature
+  verification in the checks, a 7-day release-age cooldown for npm installs (`min-release-age` in `.npmrc`)
+  and for Dependabot updates, GitHub Actions pinned to commit SHAs,
+  and a secret scan (gitleaks) before every commit.
+
+## Automated checks
+
+GitHub Actions run with read-only permissions by default and never keep the checkout credentials. Each concern
+has its own workflow and status check ([ADR 0005](docs/decisions/0005-ci-and-supply-chain-pipelines.md)):
+
+| Workflow  | What it checks                                                                                                                                          | When                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Security  | Dependency review of new dependencies (fails on high severity), `npm audit` and npm signature verification, gitleaks over the full history, zizmor audit of the workflows | Pull requests, pushes to `main`, weekly, manually |
+| CodeQL    | Static analysis of the JavaScript/TypeScript code                                                                                                       | Pull requests, pushes to `main`, weekly    |
+| PR checks | Required PR description sections, Conventional Commits, gitleaks over the PR's commits                                                                  | Pull requests                              |
+| Lint      | Biome and the TypeScript type check                                                                                                                     | Pull requests, pushes to `main`            |
+| Test      | Vitest with coverage thresholds                                                                                                                         | Pull requests, pushes to `main`            |
+| Build     | Production build                                                                                                                                        | Pull requests, pushes to `main`            |
+| E2E       | Playwright: offline play and the update on next launch                                                                                                  | Pull requests, pushes to `main`            |
+
+GitHub secret scanning with push protection is enabled as well. `.github/CODEOWNERS` assigns every file to the
+maintainer.
 
 The threat model is summarised in [docs/architecture.md](docs/architecture.md#threat-model-summary); how
 security is handled in day-to-day work is described in
