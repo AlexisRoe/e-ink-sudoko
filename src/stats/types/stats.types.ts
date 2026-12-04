@@ -16,10 +16,19 @@ export interface LevelStats {
   averageMs: number | null;
 }
 
-/** How many games were started on one local calendar day; one bar of the history histogram. */
+/** How many games were started on one local calendar day; one cell of the history heatmap. */
 export interface DayCount {
   /** Local date, `YYYY-MM-DD`. */
   dateKey: string;
   /** Games started on that day. */
   count: number;
 }
+
+/** Shade of a heatmap day: 0 is no game, `HEAT_LEVEL_MAX` (5) is the strongest. */
+export type HeatLevel = 0 | 1 | 2 | 3 | 4 | 5;
+
+/**
+ * One Monday-to-Sunday column of the history heatmap: always seven entries, `null` for a day outside
+ * the covered period.
+ */
+export type WeekOfDays = (DayCount | null)[];

@@ -1,20 +1,20 @@
 import { GameResult } from "@/game/components/game-result/game-result.component";
-import { ALL_LEVELS, HISTOGRAM_WIDTH } from "@/history/constants/history.constants";
+import { ALL_LEVELS, HEATMAP_LEGEND, WEEKDAY_LABELS } from "@/history/constants/history.constants";
 import { useHistory } from "@/history/hooks/use-history.hook";
 import { formatDuration } from "@/shared/utils/date.utils";
 import { HISTOGRAM_DAYS } from "@/stats/constants/stats.constants";
 import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
-import { Button, ColumnChart, Segmented, Text, Title } from "@/ui/index";
+import { Button, Heatmap, Segmented, Text, Title } from "@/ui/index";
 import "@/history/history.view.css";
 
 /**
  * The history screen: every game ever started, newest first, filterable by level, with completed
- * count, best and average time per level (completed games only), and a histogram of the games
+ * count, best and average time per level (completed games only), and a heatmap of the games
  * started per day over the last `HISTOGRAM_DAYS` days. In-progress games can be continued.
  */
 export function HistoryView() {
   const history = useHistory();
-  const { perDay, playedInPeriod } = history;
+  const { playedInPeriod } = history;
 
   return (
     <main className="eink-history">
@@ -62,12 +62,14 @@ export function HistoryView() {
         </tbody>
       </table>
 
-      <section className="eink-history__histogram" aria-label="Games per day">
-        <ColumnChart
-          title={`Games started per day, last ${HISTOGRAM_DAYS} days`}
-          datasets={[{ label: "Games", data: perDay.map((day) => day.count) }]}
-          categories={perDay.map((day) => day.dateKey)}
-          width={HISTOGRAM_WIDTH}
+      <section className="eink-history__heatmap" aria-labelledby="eink-history-per-day">
+        <Title size="3" id="eink-history-per-day">
+          {`Games started per day, last ${HISTOGRAM_DAYS} days`}
+        </Title>
+        <Heatmap
+          columns={history.heatmapColumns}
+          rowLabels={WEEKDAY_LABELS}
+          legend={HEATMAP_LEGEND}
         />
         <Text>
           {`${playedInPeriod} ${playedInPeriod === 1 ? "game" : "games"} in the last ${HISTOGRAM_DAYS} days, most on one day: ${history.mostOnOneDay}.`}

@@ -47,7 +47,7 @@
   border-block-end: var(--eink-border-thin);
 }
 
-.eink-history__histogram {
+.eink-history__heatmap {
   display: flex;
   flex-direction: column;
   gap: var(--eink-size-8);

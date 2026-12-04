@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
 import {
   computeStreaks,
+  daysByWeek,
   gamesPerDay,
+  heatLevel,
   isNewBestTime,
   levelStats,
 } from "@/stats/services/stats.service";
@@ -156,4 +158,67 @@ describe("gamesPerDay", () => {
     expect(gamesPerDay([], today(4), 30)).toHaveLength(30);
     expect(gamesPerDay([], today(4), 30).every((day) => day.count === 0)).toBe(true);
   });
+});
+
+describe("heatLevel", () => {
+  it.each([
+    [0, 0],
+    [1, 1],
+    [4, 4],
+    [5, 5],
+    [6, 5],
+    [1000, 5],
+  ])("shades a day with %i games at level %i", (count, level) => {
+    expect(heatLevel(count)).toBe(level);
+  });
+
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "shades an invalid count (%s) as empty",
+    (count) => {
+      expect(heatLevel(count)).toBe(0);
+    },
+  );
+});
+
+describe("daysByWeek", () => {
+  const day = (date: number) => ({
+    dateKey: `2026-12-${String(date).padStart(2, "0")}`,
+    count: date,
+  });
+
+  it("groups days into Monday-first weeks, padding before the first and after the last day", () => {
+    // 1 Dec 2026 is a Tuesday, 8 Dec 2026 a Tuesday.
+    const days = [1, 2, 3, 4, 5, 6, 7, 8].map(day);
+    expect(daysByWeek(days)).toEqual([
+      [null, day(1), day(2), day(3), day(4), day(5), day(6)],
+      [day(7), day(8), null, null, null, null, null],
+    ]);
+  });
+
+  it("needs no padding for a full week from Monday to Sunday", () => {
+    const days = [7, 8, 9, 10, 11, 12, 13].map(day);
+    expect(daysByWeek(days)).toEqual([days]);
+  });
+
+  it("puts a single Sunday at the end of its week", () => {
+    expect(daysByWeek([day(6)])).toEqual([[null, null, null, null, null, null, day(6)]]);
+  });
+
+  it("spans five or six weeks for the 30-day period", () => {
+    const weeks = daysByWeek(gamesPerDay([], today(4), 30));
+    expect(weeks).toHaveLength(5);
+    expect(weeks.flat().filter((cell) => cell !== null)).toHaveLength(30);
+    expect(weeks.every((week) => week.length === 7)).toBe(true);
+  });
+
+  it("returns no weeks for no days", () => {
+    expect(daysByWeek([])).toEqual([]);
+  });
+
+  it.each(["", "2026-13-01", "not-a-date", "<script>"])(
+    "returns no weeks when a date key is malformed (%j)",
+    (dateKey) => {
+      expect(daysByWeek([day(1), { dateKey, count: 1 }])).toEqual([]);
+    },
+  );
 });
