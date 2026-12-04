@@ -1,6 +1,6 @@
 import { act, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
+import { describe, expect, it, vi } from "vitest";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
 import { useGameScreen } from "@/game/hooks/use-game-screen.hook";
 import { useNavigation } from "@/shared/store/navigation.store";
 import { renderAppHook } from "@/test/app-test.utils";
@@ -57,6 +57,27 @@ describe("useGameScreen", () => {
     expect(result.current.autoSolved).toBe(true);
     expect(result.current.playable).toBe(false);
     expect(services.games.getState().games[game.id]?.board).toBe(game.solution);
+  });
+
+  it.each([
+    ["abandoning", "abandon", "abandoned"],
+    ["solving automatically", "solve", "auto_solved"],
+  ] as const)("keeps the play time before %s the game", async (_, action, status) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(TEST_NOW);
+      const game = makeGame({ elapsedMs: 60_000 });
+      const { result, services } = await renderAppHook(() => useGameScreen(game.id), {
+        games: [game],
+      });
+      vi.setSystemTime(TEST_NOW + 5_000);
+      act(() => result.current[action]());
+      const saved = services.games.getState().games[game.id];
+      expect(saved?.status).toBe(status);
+      expect(saved?.elapsedMs).toBe(65_000);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("reports a first completion of a level as a new best time", async () => {

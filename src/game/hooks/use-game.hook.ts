@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useElapsedTime } from "@/game/hooks/use-elapsed-time.hook";
 import {
+  abandonGame,
   addElapsed,
+  autoSolveGame,
   canTakeHint,
   cellValue,
   eraseCell,
@@ -73,6 +75,13 @@ export interface UseGameReturn {
   toggleNotesMode: () => void;
   /** Reveals the next logical cell, if a hint can be taken. */
   hint: () => void;
+  /** Ends the game as abandoned, keeping the play time counted until now; no-op once finished. */
+  abandon: () => void;
+  /**
+   * Fills in the solution and ends the game as solved automatically, keeping the play time counted
+   * until now; no-op once finished.
+   */
+  solve: () => void;
 }
 
 /**
@@ -110,12 +119,10 @@ export function useGame(gameId: string): UseGameReturn {
     (move: (game: GameRecord, now: number) => GameRecord) => {
       const now = Date.now();
       const elapsed = takeElapsed();
-      store.getState().updateGame(gameId, (current) => {
-        const next = move(current, now);
-        return next === current
-          ? addElapsed(current, elapsed, now)
-          : addElapsed(next, elapsed, now);
-      });
+      // Time is added before the move: a move that ends the game stops it from accumulating time.
+      store
+        .getState()
+        .updateGame(gameId, (current) => move(addElapsed(current, elapsed, now), now));
     },
     [store, gameId, takeElapsed],
   );
@@ -190,6 +197,8 @@ export function useGame(gameId: string): UseGameReturn {
     });
     if (outcome.cell !== null) setSelectedCell(outcome.cell);
   }, [apply, settings]);
+  const abandon = useCallback(() => apply(abandonGame), [apply]);
+  const solve = useCallback(() => apply(autoSolveGame), [apply]);
 
   const derived = useMemo(() => {
     if (!game) {
@@ -238,5 +247,7 @@ export function useGame(gameId: string): UseGameReturn {
     erase,
     toggleNotesMode,
     hint,
+    abandon,
+    solve,
   };
 }
