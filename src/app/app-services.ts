@@ -1,3 +1,4 @@
+import { GENERATOR_STALL_TIMEOUT_MS } from "@/app/config/generator.config";
 import type { AppServices } from "@/app/types/app.types";
 import { createGameStore } from "@/game/store/game.store";
 import { createSettingsStore } from "@/settings/store/settings.store";
@@ -23,6 +24,7 @@ export function createAppServices(): AppServices {
           new Worker(new URL("../sudoku/workers/generator.worker.ts", import.meta.url), {
             type: "module",
           }),
+        { stallTimeoutMs: GENERATOR_STALL_TIMEOUT_MS },
       ),
     },
   };
