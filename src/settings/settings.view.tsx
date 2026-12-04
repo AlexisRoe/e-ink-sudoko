@@ -1,23 +1,19 @@
 import { type ChangeEvent, useCallback, useRef, useState } from "react";
-import { useGameStoreApi } from "@/game/game-store.context";
-import { EXPORT_FILE_PREFIX } from "@/settings/data-transfer.constants";
-import { createExport, readImportFile, serializeExport } from "@/settings/data-transfer.service";
-import type { ImportResult } from "@/settings/data-transfer.types";
-import { RefreshScreen } from "@/settings/refresh-screen.component";
-import { SETTING_TEXTS, TOGGLE_SETTING_KEYS } from "@/settings/settings.constants";
-import { useSettingsStore, useSettingsStoreApi } from "@/settings/settings-store.context";
+import { RefreshScreen } from "@/settings/components/refresh-screen/refresh-screen.component";
+import { SETTING_TEXTS, TOGGLE_SETTING_KEYS } from "@/settings/constants/settings.constants";
+import { useDataTransfer } from "@/settings/hooks/use-data-transfer.hook";
+import { usePreferences } from "@/settings/hooks/use-preferences.hook";
 import {
   APP_BUILD_TIME,
   APP_COMMIT,
   APP_NAME,
   APP_VERSION,
 } from "@/shared/constants/app.constants";
-import { useNavigation } from "@/shared/navigation/navigation.store";
-import type { Route } from "@/shared/navigation/navigation.types";
-import { formatDateTime, localDateKey } from "@/shared/utils/date.utils";
-import { LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
-import { isLevel } from "@/sudoku/sudoku.schema";
-import { Button, downloadFile, Modal, Select, Text, Title, Toggle } from "@/ui/index";
+import { useNavigate } from "@/shared/hooks/use-navigate.hook";
+import type { Route } from "@/shared/types/navigation.types";
+import { formatDateTime } from "@/shared/utils/date.utils";
+import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
+import { Button, Modal, Select, Text, Title, Toggle } from "@/ui/index";
 import "@/settings/settings.view.css";
 
 /** Props accepted by {@link SettingsView}. */
@@ -26,8 +22,6 @@ export interface SettingsViewProps {
   returnTo: Route;
 }
 
-type PendingImport = Extract<ImportResult, { ok: true }>;
-
 /**
  * The settings screen: the preferences (applied and saved immediately, also mid-game), Refresh
  * screen, Export and Import of all data, and the app's name, version, commit and build time. An
@@ -35,50 +29,18 @@ type PendingImport = Extract<ImportResult, { ok: true }>;
  * changes nothing.
  */
 export function SettingsView({ returnTo }: SettingsViewProps) {
-  const settings = useSettingsStore((state) => state.settings);
-  const setSetting = useSettingsStore((state) => state.setSetting);
-  const settingsStore = useSettingsStoreApi();
-  const gameStore = useGameStoreApi();
-  const navigate = useNavigation((state) => state.navigate);
+  const { settings, setToggle, setDailyLevel } = usePreferences();
+  const transfer = useDataTransfer();
+  const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState<PendingImport | null>(null);
   const stopRefreshing = useCallback(() => setRefreshing(false), []);
 
-  const exportData = () => {
-    const file = createExport(
-      settingsStore.getState().settings,
-      Object.values(gameStore.getState().games),
-      Date.now(),
-    );
-    downloadFile(
-      serializeExport(file),
-      `${EXPORT_FILE_PREFIX}-${localDateKey(new Date())}.json`,
-      "application/json",
-    );
-    setMessage(`Exported ${file.games.length} games and your settings.`);
-  };
-
-  const chooseImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+  const chooseImportFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Clearing the input lets the player pick the same file again after fixing it.
     event.target.value = "";
-    if (!file) return;
-    const result = await readImportFile(file);
-    if (result.ok) {
-      setMessage(null);
-      setPending(result);
-    } else {
-      setMessage(result.message);
-    }
-  };
-
-  const confirmImport = () => {
-    if (!pending) return;
-    gameStore.getState().replaceGames(pending.games);
-    settingsStore.getState().replaceSettings(pending.settings);
-    setMessage(`Imported ${pending.games.length} games and the settings.`);
-    setPending(null);
+    void transfer.chooseImportFile(file);
   };
 
   return (
@@ -93,7 +55,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
       <section className="eink-settings__section" aria-label="Preferences">
         {TOGGLE_SETTING_KEYS.map((key) => (
           <div key={key} className="eink-settings__setting">
-            <Toggle checked={settings[key]} onChange={(value) => setSetting(key, value)}>
+            <Toggle checked={settings[key]} onChange={(value) => setToggle(key, value)}>
               {SETTING_TEXTS[key].label}
             </Toggle>
             <Text className="eink-settings__description">{SETTING_TEXTS[key].description}</Text>
@@ -104,9 +66,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
             label={SETTING_TEXTS.dailyLevel.label}
             placeholder={LEVEL_LABELS[settings.dailyLevel]}
             value={settings.dailyLevel}
-            onChange={(value) => {
-              if (isLevel(value)) setSetting("dailyLevel", value);
-            }}
+            onChange={setDailyLevel}
           >
             {LEVELS.map((level) => (
               <Select.Option key={level} value={level}>
@@ -122,7 +82,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
         <Button.Outlined size="xl" fullWidth onClick={() => setRefreshing(true)}>
           Refresh screen
         </Button.Outlined>
-        <Button.Outlined size="xl" fullWidth onClick={exportData}>
+        <Button.Outlined size="xl" fullWidth onClick={transfer.exportData}>
           Export data
         </Button.Outlined>
         <Button.Outlined size="xl" fullWidth onClick={() => fileInput.current?.click()}>
@@ -134,11 +94,11 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
           accept="application/json,.json"
           className="eink-settings__file-input"
           aria-label="Backup file to import"
-          onChange={(event) => void chooseImportFile(event)}
+          onChange={chooseImportFile}
         />
-        {message && (
+        {transfer.message && (
           <Text role="status" className="eink-settings__message">
-            {message}
+            {transfer.message}
           </Text>
         )}
       </section>
@@ -168,16 +128,16 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
       </section>
 
       <Modal
-        open={pending !== null}
+        open={transfer.pendingGames !== null}
         size="sm"
         overlay="transparent"
         title="Replace all data?"
         aria-label="Replace all data?"
-        onClosed={() => setPending(null)}
-        onAccept={confirmImport}
+        onClosed={transfer.cancelImport}
+        onAccept={transfer.confirmImport}
       >
         <Text>
-          {`All games and settings on this device are replaced by the backup (${pending?.games.length ?? 0} games).`}
+          {`All games and settings on this device are replaced by the backup (${transfer.pendingGames ?? 0} games).`}
         </Text>
         <Modal.CloseButton className="eink-settings__dialog-button">Cancel</Modal.CloseButton>
         <Modal.ActionButton className="eink-settings__dialog-button">Replace</Modal.ActionButton>

@@ -1,8 +1,8 @@
 import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { useStorageStatus } from "@/shared/storage/storage-status.store";
-import { LEVELS, STOCK_SIZE } from "@/sudoku/sudoku.constants";
+import { useStorageStatus } from "@/shared/store/storage-status.store";
+import { LEVELS, STOCK_SIZE } from "@/sudoku/constants/sudoku.constants";
 import { renderApp } from "@/test/app-test.utils";
 
 describe("App", () => {

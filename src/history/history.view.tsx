@@ -1,20 +1,11 @@
-import { useState } from "react";
-import { gamesNewestFirst } from "@/game/game-list.utils";
-import { GameResult } from "@/game/game-result.component";
-import { useGameStore } from "@/game/game-store.context";
-import { useNavigation } from "@/shared/navigation/navigation.store";
+import { GameResult } from "@/game/components/game-result/game-result.component";
+import { ALL_LEVELS, HISTOGRAM_WIDTH } from "@/history/constants/history.constants";
+import { useHistory } from "@/history/hooks/use-history.hook";
 import { formatDuration } from "@/shared/utils/date.utils";
-import { HISTOGRAM_DAYS } from "@/stats/stats.constants";
-import { gamesPerDay, levelStats } from "@/stats/stats.service";
-import { LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
-import type { Level } from "@/sudoku/sudoku.types";
+import { HISTOGRAM_DAYS } from "@/stats/constants/stats.constants";
+import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
 import { Button, ColumnChart, Segmented, Text, Title } from "@/ui/index";
 import "@/history/history.view.css";
-
-const ALL = "all";
-
-/** Drawing width of the histogram; wide enough for 30 readable columns, scaled to fit the screen. */
-const HISTOGRAM_WIDTH = 720;
 
 /**
  * The history screen: every game ever started, newest first, filterable by level, with completed
@@ -22,23 +13,13 @@ const HISTOGRAM_WIDTH = 720;
  * started per day over the last `HISTOGRAM_DAYS` days. In-progress games can be continued.
  */
 export function HistoryView() {
-  const games = useGameStore((state) => state.games);
-  const navigate = useNavigation((state) => state.navigate);
-  const [filter, setFilter] = useState<Level | typeof ALL>(ALL);
-  const list = gamesNewestFirst(games, filter === ALL ? null : filter);
-  const all = Object.values(games);
-  const shownLevels = filter === ALL ? LEVELS : [filter];
-  const perDay = gamesPerDay(
-    all.filter((game) => filter === ALL || game.level === filter),
-    new Date(),
-    HISTOGRAM_DAYS,
-  );
-  const playedInPeriod = perDay.reduce((sum, day) => sum + day.count, 0);
+  const history = useHistory();
+  const { perDay, playedInPeriod } = history;
 
   return (
     <main className="eink-history">
       <header className="eink-history__header">
-        <Button.Naked size="xl" iconLeft="arrow-left" onClick={() => navigate({ name: "home" })}>
+        <Button.Naked size="xl" iconLeft="arrow-left" onClick={history.goHome}>
           Home
         </Button.Naked>
         <Title size="1">History</Title>
@@ -46,11 +27,11 @@ export function HistoryView() {
 
       <Segmented
         fullWidth
-        value={filter}
-        onChange={(id) => setFilter(id as Level | typeof ALL)}
+        value={history.filter}
+        onChange={history.setFilter}
         aria-label="Filter by level"
       >
-        <Segmented.Item id={ALL}>All</Segmented.Item>
+        <Segmented.Item id={ALL_LEVELS}>All</Segmented.Item>
         {LEVELS.map((level) => (
           <Segmented.Item key={level} id={level}>
             {LEVEL_LABELS[level]}
@@ -68,8 +49,7 @@ export function HistoryView() {
           </tr>
         </thead>
         <tbody>
-          {shownLevels.map((level) => {
-            const stats = levelStats(all, level);
+          {history.levelRows.map(({ level, stats }) => {
             return (
               <tr key={level}>
                 <th scope="row">{LEVEL_LABELS[level]}</th>
@@ -90,21 +70,21 @@ export function HistoryView() {
           width={HISTOGRAM_WIDTH}
         />
         <Text>
-          {`${playedInPeriod} ${playedInPeriod === 1 ? "game" : "games"} in the last ${HISTOGRAM_DAYS} days, most on one day: ${Math.max(0, ...perDay.map((day) => day.count))}.`}
+          {`${playedInPeriod} ${playedInPeriod === 1 ? "game" : "games"} in the last ${HISTOGRAM_DAYS} days, most on one day: ${history.mostOnOneDay}.`}
         </Text>
       </section>
 
-      {list.length === 0 ? (
+      {history.games.length === 0 ? (
         <Text>No games yet.</Text>
       ) : (
         <ol className="eink-history__list" aria-label="Games">
-          {list.map((game) => (
+          {history.games.map((game) => (
             <li key={game.id} className="eink-history__item">
               <GameResult game={game} dateOf="createdAt" showMistakes />
               {game.status === "in_progress" && (
                 <Button.Outlined
                   size="xl"
-                  onClick={() => navigate({ name: "game", gameId: game.id })}
+                  onClick={() => history.openGame(game.id)}
                   aria-label={`Continue ${LEVEL_LABELS[game.level]}${game.isDaily ? " Daily" : ""} game`}
                 >
                   Continue

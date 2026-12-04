@@ -1,10 +1,10 @@
-import type { AppServices } from "@/app/app.types";
-import { createGameStore } from "@/game/game.store";
-import { createSettingsStore } from "@/settings/settings.store";
-import { requestPersistentStorage } from "@/shared/storage/indexed-db.utils";
-import { useStorageStatus } from "@/shared/storage/storage-status.store";
-import { createWorkerGenerator } from "@/sudoku/puzzle-generator.client";
-import { createPuzzleStockStore } from "@/sudoku/puzzle-stock.store";
+import type { AppServices } from "@/app/types/app.types";
+import { createGameStore } from "@/game/store/game.store";
+import { createSettingsStore } from "@/settings/store/settings.store";
+import { useStorageStatus } from "@/shared/store/storage-status.store";
+import { requestPersistentStorage } from "@/shared/utils/indexed-db.utils";
+import { createWorkerGenerator } from "@/sudoku/clients/puzzle-generator.client";
+import { createPuzzleStockStore } from "@/sudoku/store/puzzle-stock.store";
 
 /**
  * Creates the app's real services: stores persisted to IndexedDB (save failures are reported to the
@@ -20,7 +20,7 @@ export function createAppServices(): AppServices {
       stock: createPuzzleStockStore({ onError }),
       generator: createWorkerGenerator(
         () =>
-          new Worker(new URL("../sudoku/generator.worker.ts", import.meta.url), {
+          new Worker(new URL("../sudoku/workers/generator.worker.ts", import.meta.url), {
             type: "module",
           }),
       ),

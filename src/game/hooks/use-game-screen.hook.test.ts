@@ -1,0 +1,94 @@
+import { act, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { makeCompletedGame, makeGame } from "@/game/fixtures/game.fixtures";
+import { useGameScreen } from "@/game/hooks/use-game-screen.hook";
+import { useNavigation } from "@/shared/store/navigation.store";
+import { renderAppHook } from "@/test/app-test.utils";
+
+describe("useGameScreen", () => {
+  it.each([
+    ["a regular game", makeGame({ level: "medium" }), "Medium"],
+    ["a daily game", makeGame({ level: "expert", isDaily: true }), "Daily · Expert"],
+    ["an abandoned game", makeGame({ status: "abandoned" }), "Beginner · Abandoned"],
+    [
+      "an automatically solved game",
+      makeGame({ status: "auto_solved" }),
+      "Beginner · Solved automatically",
+    ],
+  ])("titles %s with its level and markers", async (_, game, title) => {
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    expect(result.current.title).toBe(title);
+  });
+
+  it("titles the screen Notes mode while notes mode is on", async () => {
+    const game = makeGame();
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    act(() => result.current.play.toggleNotesMode());
+    expect(result.current.title).toBe("Notes mode");
+  });
+
+  it("has an empty title and nothing to play for an unknown game", async () => {
+    const { result } = await renderAppHook(() => useGameScreen("missing"));
+    expect(result.current.title).toBe("");
+    expect(result.current.playable).toBe(false);
+    expect(result.current.newBest).toBe(false);
+  });
+
+  it("abandons the game, saves it and returns home", async () => {
+    const game = makeGame();
+    const { result, services } = await renderAppHook(() => useGameScreen(game.id), {
+      games: [game],
+    });
+    useNavigation.setState({ route: { name: "game", gameId: game.id } });
+    act(() => result.current.abandon());
+    expect(services.games.getState().games[game.id]?.status).toBe("abandoned");
+    expect(useNavigation.getState().route).toEqual({ name: "home" });
+  });
+
+  it("solves the game automatically and closes the menu", async () => {
+    const game = makeGame();
+    const { result, services } = await renderAppHook(() => useGameScreen(game.id), {
+      games: [game],
+    });
+    act(() => result.current.openMenu());
+    expect(result.current.menuOpen).toBe(true);
+    act(() => result.current.solve());
+    expect(result.current.menuOpen).toBe(false);
+    expect(result.current.autoSolved).toBe(true);
+    expect(result.current.playable).toBe(false);
+    expect(services.games.getState().games[game.id]?.board).toBe(game.solution);
+  });
+
+  it("reports a first completion of a level as a new best time", async () => {
+    const game = makeCompletedGame();
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    expect(result.current.completed).toBe(true);
+    expect(result.current.newBest).toBe(true);
+  });
+
+  it("opens settings and How to play with a way back to the game", async () => {
+    const game = makeGame();
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    const here = { name: "game", gameId: game.id };
+    act(() => result.current.openSettings());
+    expect(useNavigation.getState().route).toEqual({ name: "settings", returnTo: here });
+    act(() => result.current.openHowToPlay());
+    expect(useNavigation.getState().route).toEqual({ name: "how-to-play", returnTo: here });
+  });
+
+  it("starts a new game from the menu, closing it and abandoning the current game", async () => {
+    const game = makeGame();
+    const { result, services } = await renderAppHook(() => useGameScreen(game.id), {
+      games: [game],
+    });
+    expect(result.current.newGameAbandons).toBe(true);
+    act(() => result.current.openMenu());
+    await act(async () => result.current.newGame("expert"));
+    expect(result.current.menuOpen).toBe(false);
+    await waitFor(() => expect(useNavigation.getState().route.name).toBe("game"));
+    expect(services.games.getState().games[game.id]?.status).toBe("abandoned");
+    const route = useNavigation.getState().route;
+    const started = route.name === "game" ? services.games.getState().games[route.gameId] : null;
+    expect(started?.level).toBe("expert");
+  });
+});

@@ -1,21 +1,14 @@
-import { useState } from "react";
-import { AutoSolvedPanel } from "@/game/auto-solved-panel.component";
-import { FinishPanel } from "@/game/finish-panel.component";
-import { abandonGame, autoSolveGame } from "@/game/game.service";
-import { GameMenu } from "@/game/game-menu.component";
-import { useGameStore, useGameStoreApi } from "@/game/game-store.context";
-import { NumberModal } from "@/game/number-modal.component";
-import { useGame } from "@/game/use-game.hook";
-import { useStartGame } from "@/game/use-start-game.hook";
-import { useNavigation } from "@/shared/navigation/navigation.store";
-import { isNewBestTime } from "@/stats/stats.service";
-import { LEVEL_LABELS } from "@/sudoku/sudoku.constants";
-import type { Level } from "@/sudoku/sudoku.types";
+import { AutoSolvedPanel } from "@/game/components/auto-solved-panel/auto-solved-panel.component";
+import { FinishPanel } from "@/game/components/finish-panel/finish-panel.component";
+import { GameMenu } from "@/game/components/game-menu/game-menu.component";
+import { NumberModal } from "@/game/components/number-modal/number-modal.component";
+import { useGameScreen } from "@/game/hooks/use-game-screen.hook";
 import { Button, NumberPad, SudokuBoard, Text } from "@/ui/index";
 import "@/game/game.view.css";
 
 /** Props accepted by {@link GameView}. */
 export interface GameViewProps {
+  /** Id of the game to show; an unknown id shows a message with a way home. */
   gameId: string;
 }
 
@@ -28,50 +21,30 @@ export interface GameViewProps {
  * auto-solved panel.
  */
 export function GameView({ gameId }: GameViewProps) {
-  const view = useGame(gameId);
-  const store = useGameStoreApi();
-  const allGames = useGameStore((state) => state.games);
-  const navigate = useNavigation((state) => state.navigate);
-  const { startGame, needsConfirmation, preparing, failed } = useStartGame();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const screen = useGameScreen(gameId);
+  const { play: view } = screen;
   const { game } = view;
 
   if (!game) {
     return (
       <main className="eink-game">
         <Text>This game no longer exists.</Text>
-        <Button size="xl" onClick={() => navigate({ name: "home" })}>
+        <Button size="xl" onClick={screen.goHome}>
           Home
         </Button>
       </main>
     );
   }
 
-  const here = { name: "game", gameId } as const;
-  const completed = game.status === "completed";
-  const autoSolved = game.status === "auto_solved";
-  const playable = game.status === "in_progress";
-  const newGame = async (level: Level) => {
-    setMenuOpen(false);
-    await startGame(level);
-  };
+  const { autoSolved, completed, playable, preparing } = screen;
 
   return (
     <main className="eink-game">
       <header className="eink-game__header">
         <Text as="span" className="eink-game__level">
-          {view.notesMode ? (
-            "Notes mode"
-          ) : (
-            <>
-              {game.isDaily ? "Daily · " : ""}
-              {LEVEL_LABELS[game.level]}
-              {game.status === "abandoned" ? " · Abandoned" : ""}
-              {autoSolved ? " · Solved automatically" : ""}
-            </>
-          )}
+          {screen.title}
         </Text>
-        <Button.Outlined size="xl" onClick={() => setMenuOpen(true)}>
+        <Button.Outlined size="xl" onClick={screen.openMenu}>
           Menu
         </Button.Outlined>
       </header>
@@ -90,21 +63,21 @@ export function GameView({ gameId }: GameViewProps) {
         onCellPress={view.pressCell}
       />
 
-      {failed && <Text>A new puzzle could not be prepared. Please try again.</Text>}
+      {screen.failed && <Text>A new puzzle could not be prepared. Please try again.</Text>}
 
       {autoSolved ? (
         <AutoSolvedPanel
           preparing={preparing}
-          onNewGame={() => void startGame(game.level)}
-          onHome={() => navigate({ name: "home" })}
+          onNewGame={screen.playAgain}
+          onHome={screen.goHome}
         />
       ) : completed ? (
         <FinishPanel
           game={game}
-          newBest={isNewBestTime(Object.values(allGames), game)}
+          newBest={screen.newBest}
           preparing={preparing}
-          onNewGame={() => void startGame(game.level)}
-          onHome={() => navigate({ name: "home" })}
+          onNewGame={screen.playAgain}
+          onHome={screen.goHome}
         />
       ) : (
         <>
@@ -170,22 +143,16 @@ export function GameView({ gameId }: GameViewProps) {
         onClose={view.closeModal}
       />
       <GameMenu
-        open={menuOpen}
+        open={screen.menuOpen}
         canAbandon={playable}
-        newGameAbandons={needsConfirmation}
-        onClose={() => setMenuOpen(false)}
-        onSettings={() => navigate({ name: "settings", returnTo: here })}
-        onHowToPlay={() => navigate({ name: "how-to-play", returnTo: here })}
-        onNewGame={(level) => void newGame(level)}
-        onAbandon={() => {
-          store.getState().updateGame(gameId, (g) => abandonGame(g, Date.now()));
-          navigate({ name: "home" });
-        }}
-        onSolve={() => {
-          setMenuOpen(false);
-          store.getState().updateGame(gameId, (g) => autoSolveGame(g, Date.now()));
-        }}
-        onHome={() => navigate({ name: "home" })}
+        newGameAbandons={screen.newGameAbandons}
+        onClose={screen.closeMenu}
+        onSettings={screen.openSettings}
+        onHowToPlay={screen.openHowToPlay}
+        onNewGame={screen.newGame}
+        onAbandon={screen.abandon}
+        onSolve={screen.solve}
+        onHome={screen.goHome}
       />
     </main>
   );

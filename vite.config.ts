@@ -4,10 +4,10 @@ import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { resolveBuildInfo } from "./src/app/build-info.config.ts";
-import { CONTENT_SECURITY_POLICY_DIRECTIVES } from "./src/app/deployment.config.ts";
+import { resolveBuildInfo } from "./src/app/config/build-info.config.ts";
+import { CONTENT_SECURITY_POLICY_DIRECTIVES } from "./src/app/config/deployment.config.ts";
 
-/** Content Security Policy of the production build; see `src/app/deployment.config.ts`. */
+/** Content Security Policy of the production build; see `src/app/config/deployment.config.ts`. */
 const CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY_DIRECTIVES.join("; ");
 
 /** Adds the CSP meta tag to `index.html` in production builds only. */

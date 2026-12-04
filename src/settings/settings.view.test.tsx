@@ -1,11 +1,11 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
-import { createExport, serializeExport } from "@/settings/data-transfer.service";
-import { DEFAULT_SETTINGS, REFRESH_FLASH_PHASE_MS } from "@/settings/settings.constants";
+import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
+import { DEFAULT_SETTINGS, REFRESH_FLASH_PHASE_MS } from "@/settings/constants/settings.constants";
+import { createExport, serializeExport } from "@/settings/services/data-transfer.service";
 import { APP_BUILD_TIME, APP_COMMIT, APP_VERSION } from "@/shared/constants/app.constants";
-import { useNavigation } from "@/shared/navigation/navigation.store";
+import { useNavigation } from "@/shared/store/navigation.store";
 import { formatDateTime } from "@/shared/utils/date.utils";
 import { createTestServices, flushWrites, renderApp } from "@/test/app-test.utils";
 
