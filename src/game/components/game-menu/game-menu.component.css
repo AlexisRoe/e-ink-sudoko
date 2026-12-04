@@ -3,3 +3,8 @@
   flex-direction: column;
   gap: var(--eink-size-8);
 }
+
+/* A tap target of at least 48px; the lib's naked button has no vertical padding. */
+.eink-game-menu__back {
+  min-block-size: var(--eink-size-48);
+}

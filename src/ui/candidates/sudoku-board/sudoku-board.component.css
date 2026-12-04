@@ -1,6 +1,8 @@
 /*
  * Sudoku board candidate. Sizes scale with the board's width (container query units), so the board
- * fills the portrait screen on any device. The scale factors are this component's tokens.
+ * fills the portrait screen on any device. The scale factors are this component's tokens. The board
+ * is as wide as it may be but never taller than its size container (or the small viewport without
+ * one), so it always stays square and fully visible.
  */
 .eink-sudoku-board {
   --eink-sudoku-board-value-size: calc(100cqi / 15);
@@ -13,7 +15,7 @@
   container-type: inline-size;
   display: grid;
   grid-template-rows: repeat(9, 1fr);
-  inline-size: 100%;
+  inline-size: min(100%, 100cqb);
   aspect-ratio: 1;
   box-sizing: border-box;
   border: var(--eink-border-thick);

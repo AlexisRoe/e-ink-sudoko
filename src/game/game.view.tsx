@@ -49,19 +49,21 @@ export function GameView({ gameId }: GameViewProps) {
         </Button.Outlined>
       </header>
 
-      <SudokuBoard
-        label="Puzzle"
-        values={view.values}
-        givens={view.givens}
-        notes={view.visibleNotes}
-        hinted={view.hinted}
-        errors={view.errors}
-        inverted={autoSolved ? view.givens : undefined}
-        selectedCell={view.selectedCell}
-        highlightDigit={view.highlightDigit}
-        notesMode={view.notesMode}
-        onCellPress={view.pressCell}
-      />
+      <div className="eink-game__board-area">
+        <SudokuBoard
+          label="Puzzle"
+          values={view.values}
+          givens={view.givens}
+          notes={view.visibleNotes}
+          hinted={view.hinted}
+          errors={view.errors}
+          inverted={autoSolved ? view.givens : undefined}
+          selectedCell={view.selectedCell}
+          highlightDigit={view.highlightDigit}
+          notesMode={view.notesMode}
+          onCellPress={view.pressCell}
+        />
+      </div>
 
       {screen.failed && <Text>A new puzzle could not be prepared. Please try again.</Text>}
 
@@ -89,15 +91,30 @@ export function GameView({ gameId }: GameViewProps) {
             disabled={!playable}
           />
           <div className="eink-game__tools">
-            <Button.Outlined size="xl" fullWidth onClick={view.undo} disabled={!playable} mono>
+            <Button.Outlined
+              className="eink-game__tool"
+              size="xl"
+              fullWidth
+              onClick={view.undo}
+              disabled={!playable}
+              mono
+            >
               Undo
             </Button.Outlined>
-            <Button.Outlined size="xl" fullWidth onClick={view.erase} disabled={!playable} mono>
+            <Button.Outlined
+              className="eink-game__tool"
+              size="xl"
+              fullWidth
+              onClick={view.erase}
+              disabled={!playable}
+              mono
+            >
               Erase
             </Button.Outlined>
             {view.settings.notes &&
               (view.notesMode ? (
                 <Button
+                  className="eink-game__tool"
                   size="xl"
                   fullWidth
                   aria-pressed
@@ -109,6 +126,7 @@ export function GameView({ gameId }: GameViewProps) {
                 </Button>
               ) : (
                 <Button.Outlined
+                  className="eink-game__tool"
                   size="xl"
                   fullWidth
                   aria-pressed={false}
@@ -121,6 +139,7 @@ export function GameView({ gameId }: GameViewProps) {
               ))}
             {view.settings.hints && (
               <Button.Outlined
+                className="eink-game__tool"
                 size="xl"
                 fullWidth
                 onClick={view.hint}

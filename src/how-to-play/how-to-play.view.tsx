@@ -26,7 +26,12 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
   return (
     <main className="eink-how-to-play">
       <header className="eink-how-to-play__header">
-        <Button.Naked size="xl" iconLeft="arrow-left" onClick={() => navigate(returnTo)}>
+        <Button.Naked
+          className="eink-how-to-play__back"
+          size="xl"
+          iconLeft="arrow-left"
+          onClick={() => navigate(returnTo)}
+        >
           Back
         </Button.Naked>
         <Title size="1">How to play</Title>

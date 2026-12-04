@@ -1,12 +1,30 @@
+/*
+ * The game fills exactly one screen in portrait: header and controls take what they need and the
+ * board gets the rest, so nothing is pushed below the fold on small readers.
+ */
 .eink-game {
   display: flex;
   flex-direction: column;
-  gap: var(--eink-size-16);
+  /* Tighter on short screens, so a 6" reader keeps the whole board and every control in view. */
+  gap: clamp(var(--eink-size-8), 2dvh, var(--eink-size-16));
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: var(--eink-size-720);
+  block-size: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin-inline: auto;
   padding: var(--eink-size-16);
+  overflow-y: auto;
+}
+
+/* The space left for the board; the board sizes itself to fit it (see the board's CSS). */
+.eink-game__board-area {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  /* Past this share the screen scrolls instead, e.g. under a tall finish panel. */
+  min-block-size: 40%;
+  container-type: size;
 }
 
 .eink-game__header {
@@ -26,7 +44,16 @@
 
 .eink-game__tools {
   display: grid;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: var(--eink-size-8);
+}
+
+/*
+ * Up to four tools share one row; the lib's xl padding would push the last one off a 6" screen.
+ * Nested under the row so it outranks the lib's size modifier regardless of stylesheet order.
+ */
+.eink-game__tools .eink-game__tool {
+  min-inline-size: 0;
+  padding-inline: var(--eink-size-4);
 }
