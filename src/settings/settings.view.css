@@ -54,3 +54,21 @@
 .eink-settings__dialog-button {
   min-block-size: var(--eink-size-48);
 }
+
+.eink-settings__about {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--eink-size-16);
+  margin: 0;
+}
+
+.eink-settings__about dt {
+  font-size: var(--eink-size-12);
+  text-transform: uppercase;
+}
+
+.eink-settings__about dd {
+  margin: 0;
+  font-family: var(--eink-font-family-secondary);
+  overflow-wrap: anywhere;
+}

@@ -5,6 +5,7 @@ export const GAME_STATUSES = [
   "in_progress",
   "completed",
   "abandoned",
+  "auto_solved",
 ] as const satisfies readonly GameStatus[];
 
 /** Every move type, for validation. */

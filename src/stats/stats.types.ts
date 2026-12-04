@@ -14,3 +14,10 @@ export interface LevelStats {
   /** Mean completion time in ms, rounded; `null` without completed games. */
   averageMs: number | null;
 }
+
+/** How many games were started on one local calendar day; one bar of the history histogram. */
+export interface DayCount {
+  /** Local date, `YYYY-MM-DD`. */
+  dateKey: string;
+  count: number;
+}

@@ -38,11 +38,41 @@ describe("settings persistence", () => {
     });
   });
 
+  it("upgrades settings saved by schema version 1 and keeps the player's choices", async () => {
+    const dbName = uniqueDb();
+    const db = await openDatabase(dbName);
+    const transaction = db.transaction(KEY_VALUE_STORE, "readwrite");
+    const v1 = {
+      hints: false,
+      showErrors: true,
+      autoRemoveNotes: false,
+      highlightSameNumber: false,
+    };
+    transaction
+      .objectStore(KEY_VALUE_STORE)
+      .put({ state: { settings: v1 }, version: 1 }, SETTINGS_STORAGE_NAME);
+    await transactionDone(transaction);
+    const store = await reopen(dbName);
+    expect(store.getState().settings).toEqual({ ...v1, dailyLevel: "medium", notes: true });
+  });
+
+  it("keeps the chosen daily level after an app restart", async () => {
+    const dbName = uniqueDb();
+    const store = await reopen(dbName);
+    store.getState().setSetting("dailyLevel", "expert");
+    await flush(dbName);
+    expect((await reopen(dbName)).getState().settings.dailyLevel).toBe("expert");
+  });
+
   it.each([
     ["a string", "hacked"],
     ["wrong types", { state: { settings: { ...DEFAULT_SETTINGS, hints: "yes" } }, version: 1 }],
     ["an extra key", { state: { settings: { ...DEFAULT_SETTINGS, admin: true } }, version: 1 }],
     ["no settings", { state: {}, version: 1 }],
+    [
+      "an unknown daily level",
+      { state: { settings: { ...DEFAULT_SETTINGS, dailyLevel: "x" } }, version: 2 },
+    ],
   ])("falls back to the defaults when stored settings are %s", async (_, stored) => {
     const dbName = uniqueDb();
     const db = await openDatabase(dbName);

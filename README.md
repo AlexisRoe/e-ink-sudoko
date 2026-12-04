@@ -5,11 +5,51 @@ Everything stays on the device; the app makes no network requests.
 
 **Play it: https://sudoko.mnrv.cc**
 
-- Three levels (Beginner, Medium, Expert) defined by the solving techniques a puzzle needs; every puzzle has
-  exactly one solution.
-- A Daily puzzle, the same on every device; streaks, history and per-level best times.
-- Number-first and cell-first input, notes, unlimited undo, hints, optional error display.
-- Pure black and white, no animations, large touch targets, autosave after every move.
+## Table of contents
+
+- [Motivation](#motivation)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+- [Architecture](#architecture)
+- [Security](#security)
+- [Documentation](#documentation)
+- [License](#license)
+
+## Motivation
+
+I wanted an endless supply of Sudoku puzzles for travelling. I already read and work on my e-ink tablet, so it
+should run there: offline, without accounts or ads, in pure black and white and without animations that make an
+e-ink screen ghost and lag. Sudoblo generates every puzzle on the device, so the supply never runs out, even
+without a connection.
+
+## Features
+
+- **Endless puzzles** in three levels (Beginner, Medium, Expert), defined by the solving techniques a puzzle needs.
+  Every puzzle has exactly one solution: the generator verifies it, and puzzles from storage or imports are
+  checked again.
+- **The Daily**: one puzzle per day, the same on every device; its level is a setting. Day streak and best streak.
+- **Two input styles**: number first (pick a number, tap cells) or cell first (tap a cell, pick a number).
+- **Notes** (pencil marks) with auto-removal, a clear notes mode (dashed board border, "Notes mode" header);
+  notes can be turned off completely.
+- **Help when stuck**: unlimited undo, erase, 3 hints per game, optional error display, highlight of equal numbers,
+  and "Solve puzzle", which shows the solution with the starting numbers inverted (not counted in statistics).
+- **History**: every game, filterable by level, best and average times, and a histogram of the games played per
+  day over the last 30 days.
+- **Made for e-ink**: pure black and white, no animations, large touch targets, a "Refresh screen" flash against
+  ghosting.
+- **Private and offline**: autosave of every move to IndexedDB, export and import of all data as a file,
+  installable, works fully offline after the first visit.
+
+## Screenshots
+
+| Game | Notes mode | Solved automatically |
+| --- | --- | --- |
+| ![Game in progress with the 7s highlighted](docs/screenshots/game.png) | ![Notes mode with a dashed board border](docs/screenshots/notes-mode.png) | ![Solved board with the starting numbers inverted](docs/screenshots/auto-solved.png) |
+
+| Home | History | Settings |
+| --- | --- | --- |
+| ![Home screen with the Daily, streaks and last results](docs/screenshots/home.png) | ![History with statistics and the games-per-day histogram](docs/screenshots/history.png) | ![Settings with toggles, the Daily level and About](docs/screenshots/settings.png) |
 
 ## Getting started
 
@@ -25,20 +65,69 @@ npm run e2e       # end-to-end tests against the production build (first: npx pl
 npm run build && npm run preview   # try the installable, offline-capable build
 ```
 
-To install it on a device, open https://sudoko.mnrv.cc (or the local preview) in the browser and use "Add to home screen" /
-"Install app". After the first visit it works fully offline. Updates download in the background and apply the
-next time the app is opened.
+To install it on a device, open https://sudoko.mnrv.cc (or the local preview) in the browser and use "Add to home
+screen" / "Install app". After the first visit it works fully offline. Updates download in the background and
+apply the next time the app is opened, never during a game.
 
-## Deployment
+## Architecture
 
-Every push to `main` is built and deployed to https://sudoko.mnrv.cc by Cloudflare Workers Builds
-([ADR 0004](docs/decisions/0004-deploy-via-cloudflare-workers.md)). `wrangler.jsonc` serves `dist` as static
-assets on the custom domain; `public/_headers` sets the security headers. No credentials live in GitHub.
+A client-only React 19 + TypeScript app built with Vite. There is no backend: the static build is served from
+Cloudflare, and all state lives in the browser. Code is organised by domain (`game/`, `sudoku/`, `daily/`,
+`stats/`, `settings/`, …), and dependencies point inwards: view → hook → service → store.
+
+```mermaid
+flowchart TB
+  subgraph Browser["Browser (installed PWA)"]
+    direction TB
+    UI["Views and components<br/>e-ink-ui-lib via src/ui/index.ts"]
+    Hooks["Hooks<br/>input model, data access"]
+    Services["Services (pure)<br/>game rules, stats, daily, import/export"]
+    Stores["zustand stores<br/>games, settings, puzzle stock"]
+    IDB[("IndexedDB<br/>validated on load")]
+    Worker["Generator Web Worker<br/>seeded generator, solver, rater"]
+    SW["Service worker<br/>precache for offline use"]
+    UI --> Hooks --> Services
+    Hooks --> Stores
+    Stores <--> IDB
+    Hooks -- "generate(level, seed)" --> Worker
+    Worker -- "puzzle (validated)" --> Stores
+  end
+  CDN["Static hosting<br/>(Cloudflare Workers assets)"] -- "first visit and updates only" --> SW
+  SW --> UI
+```
+
+- **Puzzle engine** (`src/sudoku/`): a logical solver with singles, pairs, triples, pointing, box-line, X-Wing,
+  Swordfish and XY-Wing rates puzzles by their hardest technique. The seeded generator runs in a Web Worker and
+  keeps a stock of 3 puzzles per level, so a new game starts instantly.
+- **State and storage**: zustand stores persisted to IndexedDB, one row per game; every load is validated and
+  versioned with migrations.
+
+Details: [docs/architecture.md](docs/architecture.md) and the [decisions](docs/decisions/).
+
+## Security
+
+Security is part of the design, not an add-on; the full model is in [SECURITY.md](SECURITY.md).
+
+- **No server, no accounts, no network requests**: nothing leaves the device, so there is nothing to leak or
+  attack remotely.
+- **All input is untrusted**: stored data, import files and worker messages are validated against allowlists,
+  versioned and migrated; invalid data is rejected, never partially applied.
+- **Strict Content Security Policy** with Trusted Types in production, plus security headers (HSTS, `nosniff`,
+  `frame-ancestors 'none'`, a restrictive `Permissions-Policy`).
+- **Supply chain**: exact dependency versions, installs from the lockfile, a 7-day release-age cooldown,
+  `npm audit` with registry signature verification, dependency review, CodeQL, gitleaks and a workflow audit in
+  CI.
+- Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md#reporting-a-vulnerability).
 
 ## Documentation
 
 - [Concept](docs/concept.md): what the app does and its acceptance criteria
 - [Architecture](docs/architecture.md): layers, domains, flows, threat model
 - [Decisions](docs/decisions/): engine, PWA updates, state and storage, deployment, CI and supply chain
+- [Changelog](CHANGELOG.md) and [release notes](docs/releases/)
 - [Security policy](SECURITY.md): reporting vulnerabilities, automated checks
 - [AGENTS.md](AGENTS.md): how work is done in this repository
+
+## License
+
+[MIT](LICENSE) © Alexis Roehrling

@@ -4,7 +4,7 @@ import { parseGameRecord } from "@/game/game.schema";
 import { placeNumber, takeHint } from "@/game/game.service";
 import type { GameRecord } from "@/game/game.types";
 import { DEFAULT_SETTINGS } from "@/settings/settings.constants";
-import { CLASSIC_PUZZLE, CLASSIC_SOLUTION } from "@/sudoku/sudoku.fixtures";
+import { CLASSIC_PUZZLE, CLASSIC_SOLUTION, TWO_SOLUTION_PUZZLE } from "@/sudoku/sudoku.fixtures";
 
 function played(): GameRecord {
   let game = makeGame();
@@ -97,6 +97,34 @@ describe("parseGameRecord", () => {
 
   it("rejects a daily game with an impossible date", () => {
     expect(parseGameRecord(makeGame({ isDaily: true, dailyDate: "2026-02-30" }))).toBeNull();
+  });
+
+  it("accepts a game solved automatically", () => {
+    expect(
+      parseGameRecord(makeCompletedGame({ status: "auto_solved", finishedAt: TEST_NOW + 5 })),
+    ).not.toBeNull();
+  });
+
+  it("rejects a game solved automatically whose board is not the solution", () => {
+    expect(
+      parseGameRecord(makeGame({ status: "auto_solved", finishedAt: TEST_NOW + 1 })),
+    ).toBeNull();
+  });
+
+  it("rejects a game solved automatically without an end time", () => {
+    expect(
+      parseGameRecord(makeCompletedGame({ status: "auto_solved", finishedAt: null })),
+    ).toBeNull();
+  });
+
+  it("rejects a game in progress whose puzzle has more than one solution", () => {
+    const unfair = makeGame({ puzzle: TWO_SOLUTION_PUZZLE, board: TWO_SOLUTION_PUZZLE });
+    expect(parseGameRecord(unfair)).toBeNull();
+  });
+
+  it("keeps a finished game whose puzzle has more than one solution in the history", () => {
+    const finished = makeCompletedGame({ puzzle: TWO_SOLUTION_PUZZLE });
+    expect(parseGameRecord(finished)).not.toBeNull();
   });
 
   it("rejects a completed game whose board is not solved", () => {

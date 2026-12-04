@@ -12,6 +12,7 @@ const ALLOWED_SCRIPT_PATH = /^\/(?:sw\.js|assets\/[\w.-]+\.js)$/;
  */
 export function isAllowedScriptUrl(input: string, origin: string = location.origin): boolean {
   let url: URL;
+
   try {
     url = new URL(input, origin);
   } catch {
@@ -31,6 +32,7 @@ export function isAllowedScriptUrl(input: string, origin: string = location.orig
 export function installTrustedTypesPolicy(): void {
   const factory = (globalThis as { trustedTypes?: TrustedTypesFactory }).trustedTypes;
   if (!factory) return;
+
   factory.createPolicy("default", {
     createScriptURL: (input) => {
       if (isAllowedScriptUrl(input)) return input;

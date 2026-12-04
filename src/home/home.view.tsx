@@ -7,7 +7,7 @@ import { useGameStore } from "@/game/game-store.context";
 import { useStartGame } from "@/game/use-start-game.hook";
 import { useNavigation } from "@/shared/navigation/navigation.store";
 import { computeStreaks } from "@/stats/stats.service";
-import { CELL_COUNT, DAILY_LEVEL, LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
+import { CELL_COUNT, LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
 import type { Level } from "@/sudoku/sudoku.types";
 import { Button, Modal, Text, Title } from "@/ui/index";
 import "@/home/home.view.css";
@@ -16,6 +16,7 @@ const DAILY_TEXT = {
   not_started: "Not started",
   in_progress: "In progress",
   completed: "Completed",
+  solved: "Solved automatically",
 } as const;
 
 /**
@@ -33,6 +34,7 @@ export function HomeView() {
   const unfinished = latestUnfinishedGame(games);
   const streaks = computeStreaks(Object.values(games), now);
   const results = recentResults(games);
+  const dailyDone = daily.status === "completed" || daily.status === "solved";
 
   const chooseLevel = (level: Level) => {
     if (needsConfirmation) setConfirmLevel(level);
@@ -86,20 +88,16 @@ export function HomeView() {
           <Text as="span" className="eink-home__label">
             The Daily
           </Text>
-          <Text>{`${LEVEL_LABELS[DAILY_LEVEL]} · ${DAILY_TEXT[daily.status]}`}</Text>
+          <Text>{`${LEVEL_LABELS[daily.level]} · ${DAILY_TEXT[daily.status]}`}</Text>
           {daily.failed && <Text>Today's puzzle could not be prepared. Please try again.</Text>}
         </div>
         <Button.Outlined
           size="xl"
           onClick={() => void daily.playDaily()}
-          disabled={daily.status === "completed" || daily.preparing}
+          disabled={dailyDone || daily.preparing}
           mono
         >
-          {daily.status === "completed"
-            ? "Done"
-            : daily.status === "in_progress"
-              ? "Continue"
-              : "Play"}
+          {dailyDone ? "Done" : daily.status === "in_progress" ? "Continue" : "Play"}
         </Button.Outlined>
       </section>
 

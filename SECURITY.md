@@ -9,7 +9,7 @@ Only the latest release gets security fixes. Fixes are released as a new version
 
 | Version        | Supported |
 | -------------- | --------- |
-| latest `0.x`   | yes       |
+| latest `1.x`   | yes       |
 | older releases | no        |
 
 An installed app picks up a fixed version on its next launch after it was published (see

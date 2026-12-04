@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/game.fixtures";
 import { createExport, serializeExport } from "@/settings/data-transfer.service";
 import { DEFAULT_SETTINGS, REFRESH_FLASH_PHASE_MS } from "@/settings/settings.constants";
-import { APP_VERSION } from "@/shared/constants/app.constants";
+import { APP_BUILD_TIME, APP_COMMIT, APP_VERSION } from "@/shared/constants/app.constants";
 import { useNavigation } from "@/shared/navigation/navigation.store";
+import { formatDateTime } from "@/shared/utils/date.utils";
 import { createTestServices, flushWrites, renderApp } from "@/test/app-test.utils";
 
 async function openSettings(
@@ -24,12 +25,28 @@ describe("Settings screen", () => {
     vi.useRealTimers();
   });
 
-  it("shows the four settings with their defaults", async () => {
+  it("shows the five on/off settings with their defaults", async () => {
     await openSettings();
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(screen.getByRole("switch", { name: "Hints" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Notes" })).toBeChecked();
     expect(screen.getByRole("switch", { name: "Show errors" })).not.toBeChecked();
     expect(screen.getByRole("switch", { name: "Auto-remove notes" })).toBeChecked();
     expect(screen.getByRole("switch", { name: "Highlight same number" })).toBeChecked();
+  });
+
+  it("offers the daily level as a dropdown, Medium by default, and saves the choice", async () => {
+    const services = createTestServices();
+    await openSettings({}, services);
+    const trigger = screen.getByRole("button", { name: "Daily level" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "listbox");
+    expect(trigger).toHaveTextContent("Medium");
+    await userEvent.click(trigger);
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["Beginner", "Medium", "Expert"]);
+    await userEvent.click(screen.getByRole("option", { name: "Expert" }));
+    expect(services.settings.getState().settings.dailyLevel).toBe("expert");
+    expect(screen.getByRole("button", { name: "Daily level" })).toHaveTextContent("Expert");
   });
 
   it("applies a change immediately and keeps it after an app restart", async () => {
@@ -44,9 +61,13 @@ describe("Settings screen", () => {
     expect(screen.getByRole("switch", { name: "Show errors" })).toBeChecked();
   });
 
-  it("shows the app version", async () => {
+  it("shows the app name, version, commit and build time under About", async () => {
     await openSettings();
-    expect(screen.getByText(`Sudoblo ${APP_VERSION}`)).toBeInTheDocument();
+    const about = screen.getByRole("region", { name: "About" });
+    expect(about).toHaveTextContent("NameSudoblo");
+    expect(about).toHaveTextContent(`Version${APP_VERSION}`);
+    expect(about).toHaveTextContent(`Commit${APP_COMMIT}`);
+    expect(about).toHaveTextContent(`Built${formatDateTime(APP_BUILD_TIME)}`);
   });
 
   it("goes back to where it was opened from", async () => {

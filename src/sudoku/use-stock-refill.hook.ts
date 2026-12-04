@@ -14,11 +14,14 @@ const running = new WeakMap<PuzzleSource["stock"], Promise<void>>();
  */
 export function useStockRefill(): () => Promise<void> {
   const { stock, generator } = usePuzzleSource();
+
   return useCallback(() => {
     const current = running.get(stock);
     if (current) return current;
+
     const refill = refillStock(stock, generator).finally(() => running.delete(stock));
     running.set(stock, refill);
+
     return refill;
   }, [stock, generator]);
 }

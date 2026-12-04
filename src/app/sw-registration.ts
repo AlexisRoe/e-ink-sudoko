@@ -13,6 +13,7 @@ export async function registerServiceWorker(
   enabled: boolean = import.meta.env.PROD,
 ): Promise<ServiceWorkerRegistration | null> {
   if (!enabled || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
+
   try {
     return await navigator.serviceWorker.register(SERVICE_WORKER_URL, { scope: "/" });
   } catch {

@@ -145,6 +145,90 @@ describe("Notes mode", () => {
   });
 });
 
+describe("Notes mode cues", () => {
+  it("releases the selected number when notes mode is turned on", async () => {
+    await openGame();
+    await userEvent.click(key(4));
+    expect(key(4)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(tool("Notes"));
+    expect(key(4)).toHaveAttribute("aria-pressed", "false");
+    // Tapping an empty cell now opens the note picker instead of placing the 4.
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(screen.getByRole("dialog", { name: "Note for row 1, column 3" })).toBeInTheDocument();
+  });
+
+  it("keeps the selected number when notes mode is turned off", async () => {
+    await openGame();
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(key(4));
+    await userEvent.click(tool("Notes"));
+    expect(key(4)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("marks the board and the header while notes mode is on", async () => {
+    await openGame(makeGame({ level: "medium" }));
+    const board = screen.getByRole("table", { name: "Puzzle" });
+    expect(board).not.toHaveClass("eink-sudoku-board--notes");
+    expect(screen.queryByText("Notes mode")).not.toBeInTheDocument();
+    await userEvent.click(tool("Notes"));
+    expect(board).toHaveClass("eink-sudoku-board--notes");
+    expect(screen.getByText("Notes mode")).toBeInTheDocument();
+    expect(screen.queryByText("Medium")).not.toBeInTheDocument();
+    await userEvent.click(tool("Notes"));
+    expect(board).not.toHaveClass("eink-sudoku-board--notes");
+    expect(screen.getByText("Medium")).toBeInTheDocument();
+  });
+});
+
+describe("Notes setting", () => {
+  it("hides the Notes button when notes are turned off", async () => {
+    await openGame(makeGame(), { settings: { notes: false } });
+    expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument();
+    for (const name of ["Undo", "Erase", `Hint ${HINTS_PER_GAME}`]) {
+      expect(tool(name)).toBeInTheDocument();
+    }
+  });
+
+  it("hides existing pencil marks while off and shows them again when turned on", async () => {
+    const notes = new Array<number>(81).fill(0);
+    notes[EMPTY.index] = 0b101; // notes 1 and 3
+    const { services, stored } = await openGame(makeGame({ notes }), {
+      settings: { notes: false },
+    });
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName("Row 1, column 3, empty");
+    services.settings.getState().setSetting("notes", true);
+    await waitFor(() =>
+      expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName("Row 1, column 3, empty, notes 1 3"),
+    );
+    expect(stored().notes[EMPTY.index]).toBe(0b101);
+  });
+
+  it("ends notes mode when notes are turned off mid-game, so numbers are placed again", async () => {
+    const { services, stored } = await openGame();
+    await userEvent.click(tool("Notes"));
+    services.settings.getState().setSetting("notes", false);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument(),
+    );
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = screen.getByRole("dialog", { name: "Number for row 1, column 3" });
+    await userEvent.click(within(dialog).getByRole("button", { name: String(EMPTY.solution) }));
+    expect(stored().board.charAt(EMPTY.index)).toBe(String(EMPTY.solution));
+    expect(stored().notes[EMPTY.index]).toBe(0);
+  });
+
+  it("does not resume notes mode when notes are turned on again", async () => {
+    const { services } = await openGame();
+    await userEvent.click(tool("Notes"));
+    services.settings.getState().setSetting("notes", false);
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Notes" })).not.toBeInTheDocument(),
+    );
+    services.settings.getState().setSetting("notes", true);
+    await waitFor(() => expect(tool("Notes")).toHaveAttribute("aria-pressed", "false"));
+  });
+});
+
 describe("Locked cells", () => {
   it("never change a given cell, by any input", async () => {
     const { stored } = await openGame();
@@ -370,10 +454,11 @@ describe("Menu", () => {
   const openMenu = () => userEvent.click(tool("Menu"));
   const menu = () => screen.getByRole("dialog", { name: "Menu" });
 
-  it("lists Settings, How to play, New game, Abandon game and Home", async () => {
+  it("lists Settings, How to play, New game, Solve puzzle, Abandon game and Home", async () => {
     await openGame();
     await openMenu();
-    for (const name of ["Settings", "How to play", "New game", "Abandon game", "Home"]) {
+    const names = ["Settings", "How to play", "New game", "Solve puzzle", "Abandon game", "Home"];
+    for (const name of names) {
       expect(within(menu()).getByRole("button", { name })).toBeInTheDocument();
     }
   });
@@ -387,6 +472,56 @@ describe("Menu", () => {
     await userEvent.click(within(confirm).getByRole("button", { name: "Abandon game" }));
     expect(stored().status).toBe("abandoned");
     expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+  });
+
+  it("Solve puzzle asks for confirmation, then shows the solution with the starting numbers inverted", async () => {
+    const { stored } = await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Solve puzzle" }));
+    const confirm = screen.getByRole("dialog", { name: "Solve puzzle?" });
+    expect(stored().status).toBe("in_progress");
+    await userEvent.click(within(confirm).getByRole("button", { name: "Solve puzzle" }));
+
+    expect(stored()).toMatchObject({ status: "auto_solved", board: CLASSIC_SOLUTION });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("Beginner · Solved automatically")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Solved automatically" })).toBeInTheDocument();
+    const board = screen.getByRole("table", { name: "Puzzle" });
+    const inverted = board.querySelectorAll(".eink-sudoku-board__cell--inverted");
+    expect(inverted).toHaveLength([...CLASSIC_PUZZLE].filter((c) => c !== "0").length);
+    expect(cell(1, 1)).toHaveClass("eink-sudoku-board__cell--inverted");
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(
+      new RegExp(`^Row 1, column 3, ${EMPTY.solution}`),
+    );
+    expect(cell(EMPTY.row, EMPTY.col)).not.toHaveClass("eink-sudoku-board__cell--inverted");
+    expect(screen.queryByRole("group", { name: "Numbers" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+  });
+
+  it("Solve puzzle can be cancelled and keeps the game going", async () => {
+    const { stored } = await openGame();
+    await openMenu();
+    await userEvent.click(within(menu()).getByRole("button", { name: "Solve puzzle" }));
+    await userEvent.click(screen.getByRole("button", { name: "Keep playing" }));
+    expect(stored().status).toBe("in_progress");
+    expect(within(menu()).getByRole("button", { name: "Solve puzzle" })).toBeInTheDocument();
+  });
+
+  it("offers neither Solve puzzle nor Abandon game for a finished game", async () => {
+    await openGame(makeCompletedGame());
+    await openMenu();
+    expect(within(menu()).queryByRole("button", { name: "Solve puzzle" })).not.toBeInTheDocument();
+    expect(within(menu()).queryByRole("button", { name: "Abandon game" })).not.toBeInTheDocument();
+  });
+
+  it("a game solved automatically offers a new game and Home, and is listed as such", async () => {
+    await openGame(makeCompletedGame({ status: "auto_solved", level: "medium" }));
+    const panel = screen.getByRole("region", { name: "Solved automatically" });
+    expect(within(panel).getByRole("button", { name: "New game" })).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: "Home" }));
+    expect(screen.getByRole("region", { name: "Last results" })).toHaveTextContent(
+      "Solved automatically",
+    );
   });
 
   it("Home keeps the game in progress so it can be continued", async () => {

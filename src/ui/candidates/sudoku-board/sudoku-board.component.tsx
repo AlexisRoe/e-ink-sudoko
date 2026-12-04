@@ -22,10 +22,20 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
   hinted?: ReadonlySet<number>;
   /** Cells to show as wrong; shown inverted (white on black). */
   errors?: ReadonlySet<number>;
-  /** The selected cell, framed with a thick border; `null` for none. */
+  /**
+   * Cells to emphasise by inversion (white on black) without calling them wrong, e.g. the starting
+   * numbers of an automatically solved puzzle.
+   */
+  inverted?: ReadonlySet<number>;
+  /**
+   * The selected cell, framed with a double-thick border; `null` for none. Frames lie on the
+   * cell's four grid lines, so they look the same at box edges, the board edge and inside a box.
+   */
   selectedCell?: number | null;
-  /** A digit (1–9) to emphasise in cells (bold, underline) and notes; `null` for none. */
+  /** A digit (1–9) to emphasise in cells (bold, underline, thick frame) and notes; `null` for none. */
   highlightDigit?: number | null;
+  /** Marks the board as taking pencil marks: its outer border turns dashed. */
+  notesMode?: boolean;
   /** Called with the cell index when a cell is tapped. Without it, the board is read-only. */
   onCellPress?: (cell: number) => void;
 }
@@ -38,11 +48,13 @@ function describeCell(
 ): string {
   const parts = [`Row ${Math.floor(cell / SIZE) + 1}, column ${(cell % SIZE) + 1}`];
   parts.push(value ? String(value) : "empty");
+
   if (flags.given) parts.push("given");
   if (flags.hinted) parts.push("hint");
   if (flags.error) parts.push("wrong");
   if (flags.selected) parts.push("selected");
   if (!value && noteDigits.length > 0) parts.push(`notes ${noteDigits.join(" ")}`);
+
   return parts.join(", ");
 }
 
@@ -71,8 +83,10 @@ export function SudokuBoard({
   notes,
   hinted = EMPTY_SET,
   errors = EMPTY_SET,
+  inverted = EMPTY_SET,
   selectedCell = null,
   highlightDigit = null,
+  notesMode = false,
   onCellPress,
   className,
   ...rest
@@ -86,6 +100,7 @@ export function SudokuBoard({
       className={cx(
         "eink-sudoku-board",
         ["eink-sudoku-board--readonly", !interactive],
+        ["eink-sudoku-board--notes", notesMode],
         [className ?? "", Boolean(className)],
       )}
     >
@@ -109,10 +124,24 @@ export function SudokuBoard({
                 ["eink-sudoku-board__cell--given", flags.given],
                 ["eink-sudoku-board__cell--hinted", flags.hinted],
                 ["eink-sudoku-board__cell--error", flags.error],
+                ["eink-sudoku-board__cell--inverted", inverted.has(cell)],
                 ["eink-sudoku-board__cell--selected", flags.selected],
                 ["eink-sudoku-board__cell--highlighted", highlighted],
                 ["eink-sudoku-board__cell--box-right", col % BOX === BOX - 1 && col < SIZE - 1],
                 ["eink-sudoku-board__cell--box-bottom", row % BOX === BOX - 1 && row < SIZE - 1],
+              );
+              const frame = flags.selected ? "selected" : highlighted ? "highlighted" : null;
+              const frameElement = frame && (
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    `eink-sudoku-board__frame eink-sudoku-board__frame--${frame}`,
+                    ["eink-sudoku-board__frame--box-top", row % BOX === 0],
+                    ["eink-sudoku-board__frame--box-left", col % BOX === 0],
+                    ["eink-sudoku-board__frame--box-right", col % BOX === BOX - 1],
+                    ["eink-sudoku-board__frame--box-bottom", row % BOX === BOX - 1],
+                  )}
+                />
               );
               const content = value ? (
                 <span className="eink-sudoku-board__value">{value}</span>
@@ -142,10 +171,12 @@ export function SudokuBoard({
                       onClick={() => onCellPress(cell)}
                     >
                       {content}
+                      {frameElement}
                     </button>
                   ) : (
                     <span className={classes} role="img" aria-label={name}>
                       {content}
+                      {frameElement}
                     </span>
                   )}
                 </td>

@@ -12,6 +12,7 @@ export const GameStoreContext = createContext<GameStore | null>(null);
 export function useGameStoreApi(): GameStore {
   const store = useContext(GameStoreContext);
   if (!store) throw new Error("GameStoreContext is missing.");
+
   return store;
 }
 

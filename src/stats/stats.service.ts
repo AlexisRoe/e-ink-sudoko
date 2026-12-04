@@ -1,6 +1,6 @@
 import type { GameRecord } from "@/game/game.types";
 import { addDays, localDateKey } from "@/shared/utils/date.utils";
-import type { LevelStats, Streaks } from "@/stats/stats.types";
+import type { DayCount, LevelStats, Streaks } from "@/stats/stats.types";
 import type { Level } from "@/sudoku/sudoku.types";
 
 /**
@@ -71,4 +71,28 @@ export function isNewBestTime(games: readonly GameRecord[], game: GameRecord): b
       other.status !== "completed" ||
       other.elapsedMs > game.elapsedMs,
   );
+}
+
+/**
+ * How many games were started on each of the last `days` local calendar days, today included, for
+ * the history histogram. Counts every game by its `createdAt`, whatever its status; days without a
+ * game are included with a count of 0. Returns an empty list when `days` is not a positive integer.
+ *
+ * @param today - The current moment; its local date is the last day.
+ * @param days - Number of days to cover, e.g. `HISTOGRAM_DAYS`.
+ * @example
+ * const bars = gamesPerDay(Object.values(games), new Date(), HISTOGRAM_DAYS);
+ */
+export function gamesPerDay(games: readonly GameRecord[], today: Date, days: number): DayCount[] {
+  if (!Number.isInteger(days) || days < 1) return [];
+  const counts = new Map<string, number>();
+  for (let offset = days - 1; offset >= 0; offset--) {
+    counts.set(localDateKey(addDays(today, -offset)), 0);
+  }
+  for (const game of games) {
+    const key = localDateKey(new Date(game.createdAt));
+    const count = counts.get(key);
+    if (count !== undefined) counts.set(key, count + 1);
+  }
+  return [...counts].map(([dateKey, count]) => ({ dateKey, count }));
 }

@@ -46,3 +46,9 @@
   padding-block: var(--eink-size-12);
   border-block-end: var(--eink-border-thin);
 }
+
+.eink-history__histogram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-8);
+}

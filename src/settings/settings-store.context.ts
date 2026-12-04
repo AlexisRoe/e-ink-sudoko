@@ -13,6 +13,7 @@ export const SettingsStoreContext = createContext<SettingsStore | null>(null);
 export function useSettingsStoreApi(): SettingsStore {
   const store = useContext(SettingsStoreContext);
   if (!store) throw new Error("SettingsStoreContext is missing.");
+
   return store;
 }
 

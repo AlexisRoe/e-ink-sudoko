@@ -1,23 +1,26 @@
 import { useCallback, useState } from "react";
-import { dailySeed, dailyStatus, openDailyGame } from "@/daily/daily.service";
+import { dailyLevel, dailySeed, dailyStatus, openDailyGame } from "@/daily/daily.service";
 import type { DailyStatus } from "@/daily/daily.types";
 import { createGame } from "@/game/game.service";
 import { useGameStore, useGameStoreApi } from "@/game/game-store.context";
-import { useSettingsStoreApi } from "@/settings/settings-store.context";
+import { useSettingsStore, useSettingsStoreApi } from "@/settings/settings-store.context";
 import { useNavigation } from "@/shared/navigation/navigation.store";
 import { localDateKey } from "@/shared/utils/date.utils";
 import { usePuzzleSource } from "@/sudoku/puzzle-source.context";
-import { DAILY_LEVEL } from "@/sudoku/sudoku.constants";
+import type { Level } from "@/sudoku/sudoku.types";
 
 /** What {@link useDaily} returns. */
 export interface UseDailyReturn {
   /** Today's local date, `YYYY-MM-DD`. */
   dateKey: string;
   status: DailyStatus;
+  /** Level of today's Daily: the started attempt's level, else the "Daily level" setting. */
+  level: Level;
   /**
-   * Opens today's Daily: continues the open attempt, or generates today's puzzle (the same on every
-   * device) and starts it. Does nothing once today's Daily is completed. Resolves `false` when the
-   * puzzle could not be generated.
+   * Opens today's Daily: continues the open attempt, or generates today's puzzle at the "Daily
+   * level" setting (the same puzzle on every device for the same date and level) and starts it.
+   * Does nothing once today's Daily is completed or solved automatically. Resolves `false` when
+   * the puzzle could not be generated.
    */
   playDaily: () => Promise<boolean>;
   /** Whether today's puzzle is being generated. */
@@ -41,19 +44,31 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
   const [failed, setFailed] = useState(false);
   const dateKey = localDateKey(new Date(now()));
   const status = useGameStore((state) => dailyStatus(Object.values(state.games), dateKey));
+  const preferredLevel = useSettingsStore((state) => state.settings.dailyLevel);
+  const level = useGameStore((state) =>
+    dailyLevel(Object.values(state.games), dateKey, preferredLevel),
+  );
 
   const playDaily = useCallback(async () => {
     const all = Object.values(games.getState().games);
-    if (dailyStatus(all, dateKey) === "completed") return false;
+    const current = dailyStatus(all, dateKey);
+    if (current === "completed" || current === "solved") return false;
+
     const open = openDailyGame(all, dateKey);
+
     if (open) {
       navigate({ name: "game", gameId: open.id });
       return true;
     }
+
     setFailed(false);
     setPreparing(true);
+
     try {
-      const generated = await generator.generate(DAILY_LEVEL, dailySeed(dateKey));
+      const generated = await generator.generate(
+        settings.getState().settings.dailyLevel,
+        dailySeed(dateKey),
+      );
       const game = createGame({
         id: crypto.randomUUID(),
         generated,
@@ -72,5 +87,5 @@ export function useDaily(now: () => number = Date.now): UseDailyReturn {
     }
   }, [games, settings, generator, navigate, dateKey, now]);
 
-  return { dateKey, status, playDaily, preparing, failed };
+  return { dateKey, status, level, playDaily, preparing, failed };
 }

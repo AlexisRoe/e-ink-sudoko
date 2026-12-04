@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   abandonGame,
   addElapsed,
+  autoSolveGame,
   canTakeHint,
   createGame,
   eraseCell,
@@ -369,6 +370,41 @@ describe("abandonGame", () => {
   it("leaves a finished game alone", () => {
     const game = abandonGame(newGame(), NOW);
     expect(abandonGame(game, NOW + 1)).toBe(game);
+  });
+});
+
+describe("autoSolveGame", () => {
+  it("fills in the solution, clears notes and ends the game as solved automatically", () => {
+    let game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    game = toggleNote(game, 3, 1, NOW);
+    game = addElapsed(game, 42_000, NOW);
+    const solved = autoSolveGame(game, NOW + 9);
+    expect(solved).toMatchObject({
+      board: CLASSIC_SOLUTION,
+      status: "auto_solved",
+      finishedAt: NOW + 9,
+      updatedAt: NOW + 9,
+      mistakes: 1,
+      elapsedMs: 42_000,
+      puzzle: game.puzzle,
+    });
+    expect(solved.notes.every((mask) => mask === 0)).toBe(true);
+  });
+
+  it.each(["completed", "abandoned", "auto_solved"] as const)(
+    "leaves a %s game alone",
+    (status) => {
+      const finished = { ...newGame(), status, finishedAt: NOW };
+      expect(autoSolveGame(finished, NOW + 1)).toBe(finished);
+    },
+  );
+
+  it("cannot be changed afterwards by any input", () => {
+    const solved = autoSolveGame(newGame(), NOW);
+    expect(placeNumber(solved, EMPTY_CELL, 1, AUTO, NOW)).toBe(solved);
+    expect(eraseCell(solved, EMPTY_CELL, NOW)).toBe(solved);
+    expect(undoMove(solved, NOW)).toBe(solved);
+    expect(addElapsed(solved, 1000, NOW)).toBe(solved);
   });
 });
 

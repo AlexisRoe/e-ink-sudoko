@@ -18,3 +18,6 @@ export const IMPORT_ERROR_MESSAGES: Readonly<Record<ImportErrorCode, string>> = 
     "This backup comes from a different version of Sudoblo and cannot be imported. Nothing was changed.",
   "invalid-data": "This backup is damaged or was modified. Nothing was changed.",
 };
+
+/** Oldest backup schema version that can still be imported; older backups are migrated on import. */
+export const MIN_IMPORT_SCHEMA_VERSION = 1;

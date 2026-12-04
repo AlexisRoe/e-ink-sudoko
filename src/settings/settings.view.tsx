@@ -4,13 +4,20 @@ import { EXPORT_FILE_PREFIX } from "@/settings/data-transfer.constants";
 import { createExport, readImportFile, serializeExport } from "@/settings/data-transfer.service";
 import type { ImportResult } from "@/settings/data-transfer.types";
 import { RefreshScreen } from "@/settings/refresh-screen.component";
-import { SETTING_KEYS, SETTING_TEXTS } from "@/settings/settings.constants";
+import { SETTING_TEXTS, TOGGLE_SETTING_KEYS } from "@/settings/settings.constants";
 import { useSettingsStore, useSettingsStoreApi } from "@/settings/settings-store.context";
-import { APP_NAME, APP_VERSION } from "@/shared/constants/app.constants";
+import {
+  APP_BUILD_TIME,
+  APP_COMMIT,
+  APP_NAME,
+  APP_VERSION,
+} from "@/shared/constants/app.constants";
 import { useNavigation } from "@/shared/navigation/navigation.store";
 import type { Route } from "@/shared/navigation/navigation.types";
-import { localDateKey } from "@/shared/utils/date.utils";
-import { Button, downloadFile, Modal, Text, Title, Toggle } from "@/ui/index";
+import { formatDateTime, localDateKey } from "@/shared/utils/date.utils";
+import { LEVEL_LABELS, LEVELS } from "@/sudoku/sudoku.constants";
+import { isLevel } from "@/sudoku/sudoku.schema";
+import { Button, downloadFile, Modal, Select, Text, Title, Toggle } from "@/ui/index";
 import "@/settings/settings.view.css";
 
 /** Props accepted by {@link SettingsView}. */
@@ -22,9 +29,10 @@ export interface SettingsViewProps {
 type PendingImport = Extract<ImportResult, { ok: true }>;
 
 /**
- * The settings screen: the four toggles (applied and saved immediately, also mid-game), Refresh
- * screen, Export and Import of all data, and the app version. An import is validated completely and
- * confirmed before it replaces anything; a rejected file changes nothing.
+ * The settings screen: the preferences (applied and saved immediately, also mid-game), Refresh
+ * screen, Export and Import of all data, and the app's name, version, commit and build time. An
+ * import is validated completely and confirmed before it replaces anything; a rejected file
+ * changes nothing.
  */
 export function SettingsView({ returnTo }: SettingsViewProps) {
   const settings = useSettingsStore((state) => state.settings);
@@ -83,7 +91,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
       </header>
 
       <section className="eink-settings__section" aria-label="Preferences">
-        {SETTING_KEYS.map((key) => (
+        {TOGGLE_SETTING_KEYS.map((key) => (
           <div key={key} className="eink-settings__setting">
             <Toggle checked={settings[key]} onChange={(value) => setSetting(key, value)}>
               {SETTING_TEXTS[key].label}
@@ -91,6 +99,23 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
             <Text className="eink-settings__description">{SETTING_TEXTS[key].description}</Text>
           </div>
         ))}
+        <div className="eink-settings__setting">
+          <Select
+            label={SETTING_TEXTS.dailyLevel.label}
+            placeholder={LEVEL_LABELS[settings.dailyLevel]}
+            value={settings.dailyLevel}
+            onChange={(value) => {
+              if (isLevel(value)) setSetting("dailyLevel", value);
+            }}
+          >
+            {LEVELS.map((level) => (
+              <Select.Option key={level} value={level}>
+                {LEVEL_LABELS[level]}
+              </Select.Option>
+            ))}
+          </Select>
+          <Text className="eink-settings__description">{SETTING_TEXTS.dailyLevel.description}</Text>
+        </div>
       </section>
 
       <section className="eink-settings__section" aria-label="Screen and data">
@@ -122,7 +147,24 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
         <Title size="3" id="eink-settings-about">
           About
         </Title>
-        <Text>{`${APP_NAME} ${APP_VERSION}`}</Text>
+        <dl className="eink-settings__about">
+          <div>
+            <dt>Name</dt>
+            <dd>{APP_NAME}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>{APP_VERSION}</dd>
+          </div>
+          <div>
+            <dt>Commit</dt>
+            <dd>{APP_COMMIT}</dd>
+          </div>
+          <div>
+            <dt>Built</dt>
+            <dd>{formatDateTime(APP_BUILD_TIME)}</dd>
+          </div>
+        </dl>
       </section>
 
       <Modal

@@ -4,7 +4,9 @@ import {
   digitBit,
   digitsOf,
   isConsistent,
+  isSolutionOf,
   PEERS,
+  parseGrid,
 } from "@/sudoku/grid.utils";
 import { CELL_COUNT, TECHNIQUE_LEVEL, TECHNIQUES } from "@/sudoku/sudoku.constants";
 import type {
@@ -174,6 +176,19 @@ export function countSolutions(grid: Grid, limit = 2): number {
   };
   search();
   return count;
+}
+
+/**
+ * Whether `solution` is the one and only solution of `puzzle` (both 81-character board strings),
+ * which is what makes a puzzle fair: the player can deduce it, and completing the board always ends
+ * the game. Use it to check puzzles and games from untrusted sources (worker replies, storage,
+ * import files); malformed strings give `false`.
+ *
+ * @example
+ * if (!hasUniqueSolution(stored.puzzle, stored.solution)) return null;
+ */
+export function hasUniqueSolution(puzzle: string, solution: string): boolean {
+  return isSolutionOf(puzzle, solution) && countSolutions(parseGrid(puzzle), 2) === 1;
 }
 
 /**

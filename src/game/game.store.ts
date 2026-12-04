@@ -1,7 +1,7 @@
 import { createStore } from "zustand";
 import { persist } from "zustand/middleware";
 import { GAMES_STORAGE_NAME } from "@/game/game.constants";
-import { parseGameRecord } from "@/game/game.schema";
+import { migrateGameRecord, parseGameRecord } from "@/game/game.schema";
 import type { GameRecord } from "@/game/game.types";
 import {
   createRecordStorage,
@@ -37,10 +37,12 @@ export type GameStore = ReturnType<typeof createGameStore>;
  */
 export function validGames(candidates: readonly unknown[]): Record<string, GameRecord> {
   const games: Record<string, GameRecord> = {};
+
   for (const candidate of candidates) {
     const game = parseGameRecord(candidate);
     if (game) games[game.id] = game;
   }
+
   return games;
 }
 
@@ -82,7 +84,13 @@ export function createGameStore(options: IndexedDbStorageOptions = {}) {
         version: SCHEMA_VERSION,
         skipHydration: true,
         partialize: (state): PersistedGames => ({ games: state.games }),
-        migrate: (persisted) => persisted as PersistedGames,
+        migrate: (persisted, version) => {
+          const rows = (persisted as { games?: unknown } | null)?.games;
+          if (!Array.isArray(rows)) return persisted as PersistedGames;
+          return {
+            games: rows.map((row) => migrateGameRecord(row, version)),
+          } as unknown as PersistedGames;
+        },
         merge: (persisted, current) => {
           const rows = (persisted as { games?: unknown } | null)?.games;
           if (!Array.isArray(rows)) return current;

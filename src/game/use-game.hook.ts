@@ -32,7 +32,10 @@ export interface UseGameReturn {
   selectedDigit: number | null;
   /** The last tapped (or hint-revealed) cell; `null` for none. */
   selectedCell: number | null;
+  /** Whether input toggles pencil marks; always `false` while the Notes setting is off. */
   notesMode: boolean;
+  /** Pencil marks to draw; `undefined` while the Notes setting is off (stored notes are kept). */
+  visibleNotes: readonly number[] | undefined;
   /** Cell whose number modal is open (cell-first input); `null` when closed. */
   modalCell: number | null;
   /** Digit emphasised on the board (selected digit or tapped number), if highlighting is on. */
@@ -61,7 +64,8 @@ export interface UseGameReturn {
  * The game screen's state and input model (concept §3.2):
  * - number first: select a digit, then each tapped cell gets it (tapping it again clears it);
  * - cell first: with no digit selected, tapping an empty or player-filled cell opens the number modal;
- * - notes mode: both styles toggle pencil marks instead;
+ * - notes mode: both styles toggle pencil marks instead (only while the Notes setting is on);
+ *   entering it releases the selected number;
  * - locked cells (givens, hints) only get selected, for highlighting.
  * Every change is saved immediately (autosave) together with the play time counted so far.
  *
@@ -75,7 +79,9 @@ export function useGame(gameId: string): UseGameReturn {
   const settings = useSettings();
   const [selectedDigit, setSelectedDigit] = useState<number | null>(null);
   const [selectedCell, setSelectedCell] = useState<number | null>(null);
-  const [notesMode, setNotesMode] = useState(false);
+  const [notesModeChosen, setNotesMode] = useState(false);
+  // Turning the Notes setting off ends notes mode; turning it back on does not resume it.
+  const notesMode = settings.notes && notesModeChosen;
   const [modalCell, setModalCell] = useState<number | null>(null);
 
   const inProgress = game?.status === "in_progress";
@@ -150,7 +156,16 @@ export function useGame(gameId: string): UseGameReturn {
     const cell = selectedCell;
     apply((g, now) => eraseCell(g, cell, now));
   }, [selectedCell, apply]);
-  const toggleNotesMode = useCallback(() => setNotesMode((on) => !on), []);
+  const toggleNotesMode = useCallback(() => {
+    if (!settings.notes) return;
+    // Entering notes mode releases the selected number, so the next tap starts a fresh choice.
+    if (!notesMode) setSelectedDigit(null);
+    setNotesMode(!notesMode);
+  }, [settings.notes, notesMode]);
+
+  useEffect(() => {
+    if (!settings.notes) setNotesMode(false);
+  }, [settings.notes]);
   const hint = useCallback(() => {
     const outcome: { cell: number | null } = { cell: null };
     apply((g, now) => {
@@ -193,6 +208,7 @@ export function useGame(gameId: string): UseGameReturn {
     selectedDigit,
     selectedCell,
     notesMode,
+    visibleNotes: settings.notes ? game?.notes : undefined,
     modalCell,
     highlightDigit: settings.highlightSameNumber ? focusDigit : null,
     ...derived,

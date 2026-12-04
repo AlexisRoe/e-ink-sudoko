@@ -1,8 +1,12 @@
 import type { Settings } from "@/settings/settings.types";
 import type { Level } from "@/sudoku/sudoku.types";
 
-/** Lifecycle of a game. Only `in_progress` games can be played or continued. */
-export type GameStatus = "in_progress" | "completed" | "abandoned";
+/**
+ * Lifecycle of a game. Only `in_progress` games can be played or continued. `auto_solved` games were
+ * finished by the "Solve puzzle" menu action: the board shows the solution, but the game never
+ * counts as completed (no statistics, best times or streaks).
+ */
+export type GameStatus = "in_progress" | "completed" | "abandoned" | "auto_solved";
 
 /** What kind of player action a move was; decides what undo restores. */
 export type MoveType = "place" | "clear" | "erase" | "note" | "hint";

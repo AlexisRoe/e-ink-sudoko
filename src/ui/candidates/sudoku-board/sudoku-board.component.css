@@ -7,6 +7,8 @@
   --eink-sudoku-board-note-size: calc(100cqi / 44);
   --eink-sudoku-board-highlight-frame: var(--eink-border-width-thick);
   --eink-sudoku-board-selected-frame: calc(var(--eink-border-width-thick) * 2);
+  --eink-sudoku-board-line: var(--eink-border-width-thin);
+  --eink-sudoku-board-box-line: var(--eink-border-width-thick);
 
   container-type: inline-size;
   display: grid;
@@ -20,6 +22,10 @@
   user-select: none;
   border-collapse: collapse;
   border-spacing: 0;
+}
+
+.eink-sudoku-board--notes {
+  border-style: dashed;
 }
 
 .eink-sudoku-board__body {
@@ -40,6 +46,7 @@
 }
 
 .eink-sudoku-board__cell {
+  position: relative;
   display: flex;
   flex: 1;
   align-items: center;
@@ -89,30 +96,70 @@
   text-underline-offset: var(--eink-size-4);
 }
 
-.eink-sudoku-board__cell--highlighted {
-  outline: var(--eink-sudoku-board-highlight-frame) solid var(--eink-color-primary);
-  outline-offset: calc(var(--eink-sudoku-board-highlight-frame) * -1);
-}
-
 .eink-sudoku-board__cell--highlighted .eink-sudoku-board__value {
   font-weight: 700;
   text-decoration-line: underline;
   text-underline-offset: var(--eink-size-4);
 }
 
-.eink-sudoku-board__cell--selected {
-  outline: var(--eink-sudoku-board-selected-frame) solid var(--eink-color-primary);
-  outline-offset: calc(var(--eink-sudoku-board-selected-frame) * -1);
-}
-
-.eink-sudoku-board__cell--error {
+.eink-sudoku-board__cell--error,
+.eink-sudoku-board__cell--inverted {
   background-color: var(--eink-color-primary);
   color: var(--eink-color-secondary);
 }
 
-.eink-sudoku-board__cell--error.eink-sudoku-board__cell--selected,
-.eink-sudoku-board__cell--error.eink-sudoku-board__cell--highlighted {
-  outline-color: var(--eink-color-secondary);
+/*
+ * The frame of a selected or highlighted cell. Its outer edge lies on the outer edge of the four grid
+ * lines around the cell (thin inside a box, thick at box and board edges), so it covers them evenly
+ * on every side. The insets reach from the cell's inner area over each line: the lines above and to
+ * the left belong to the neighbouring cells, those to the right and below to the cell itself (or to
+ * the board's border in the last row and column).
+ */
+.eink-sudoku-board__frame {
+  --eink-sudoku-board-frame-top: var(--eink-sudoku-board-line);
+  --eink-sudoku-board-frame-left: var(--eink-sudoku-board-line);
+  --eink-sudoku-board-frame-right: var(--eink-sudoku-board-line);
+  --eink-sudoku-board-frame-bottom: var(--eink-sudoku-board-line);
+
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--eink-sudoku-board-frame-top) * -1)
+    calc(var(--eink-sudoku-board-frame-right) * -1) calc(var(--eink-sudoku-board-frame-bottom) * -1)
+    calc(var(--eink-sudoku-board-frame-left) * -1);
+  box-sizing: border-box;
+  border: var(--eink-sudoku-board-frame-width) solid var(--eink-color-primary);
+  pointer-events: none;
+}
+
+.eink-sudoku-board__frame--highlighted {
+  --eink-sudoku-board-frame-width: var(--eink-sudoku-board-highlight-frame);
+}
+
+.eink-sudoku-board__frame--selected {
+  --eink-sudoku-board-frame-width: var(--eink-sudoku-board-selected-frame);
+}
+
+.eink-sudoku-board__frame--box-top {
+  --eink-sudoku-board-frame-top: var(--eink-sudoku-board-box-line);
+}
+
+.eink-sudoku-board__frame--box-left {
+  --eink-sudoku-board-frame-left: var(--eink-sudoku-board-box-line);
+}
+
+.eink-sudoku-board__frame--box-right {
+  --eink-sudoku-board-frame-right: var(--eink-sudoku-board-box-line);
+}
+
+.eink-sudoku-board__frame--box-bottom {
+  --eink-sudoku-board-frame-bottom: var(--eink-sudoku-board-box-line);
+}
+
+/* On an inverted (black) cell the black frame would vanish; a white line just inside it shows it. */
+.eink-sudoku-board__cell--error .eink-sudoku-board__frame,
+.eink-sudoku-board__cell--inverted .eink-sudoku-board__frame {
+  outline: var(--eink-sudoku-board-line) solid var(--eink-color-secondary);
+  outline-offset: calc((var(--eink-sudoku-board-frame-width) + var(--eink-sudoku-board-line)) * -1);
 }
 
 .eink-sudoku-board__notes {

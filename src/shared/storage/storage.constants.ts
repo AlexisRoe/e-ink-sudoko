@@ -11,7 +11,7 @@ export const DB_STRUCTURE_VERSION = 1;
  * Version of the persisted data shape. Every persisted store writes it with its data; loading data
  * with another version runs the store's migration. Bump it with every schema change.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Object store with one row per record (e.g. games), keyed by the record's `id`. */
 export const RECORD_STORE = "records";

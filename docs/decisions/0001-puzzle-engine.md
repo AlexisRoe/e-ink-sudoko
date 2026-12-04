@@ -42,5 +42,10 @@ licence notice is needed. Should code be copied later, its licence goes next to 
   81-character strings, so engine changes never break saved games. A changed engine may change future Dailies,
   which is acceptable (all devices on the same version agree).
 - Logical solvability within a level implies a unique solution, so uniqueness is cheap to guarantee.
+  Since v1.0.0 it is also verified rather than only implied: the generator accepts a puzzle only when an
+  independent search finds exactly one solution and logical solving reaches that same board, and puzzles from
+  untrusted sources (worker replies, the stored stock, games in progress from storage or an import) are rejected
+  unless `hasUniqueSolution` holds. A sweep test checks 152 seeds per run across all levels (100 Beginner, 40 Medium, 12 Expert); a
+  one-off sweep of 460 puzzles (200 Beginner, 200 Medium, 60 Expert) found no puzzle without a unique solution.
 - Generation is fast (tens to a few hundred ms for Expert on a laptop); a stock of 3 per level hides it on slow
   e-ink devices.

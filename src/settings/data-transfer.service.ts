@@ -1,15 +1,21 @@
-import { parseGameRecord } from "@/game/game.schema";
+import { migrateGameRecord, parseGameRecord } from "@/game/game.schema";
 import type { GameRecord } from "@/game/game.types";
 import {
   IMPORT_ERROR_MESSAGES,
   MAX_IMPORT_BYTES,
   MAX_IMPORT_GAMES,
+  MIN_IMPORT_SCHEMA_VERSION,
 } from "@/settings/data-transfer.constants";
 import type { ExportFile, ImportErrorCode, ImportResult } from "@/settings/data-transfer.types";
-import { parseSettings } from "@/settings/settings.schema";
+import { migrateSettings, parseSettings } from "@/settings/settings.schema";
 import type { Settings } from "@/settings/settings.types";
 import { SCHEMA_VERSION } from "@/shared/storage/storage.constants";
-import { hasExactKeys, isPlainObject, isTimestamp } from "@/shared/utils/validation.utils";
+import {
+  hasExactKeys,
+  isIntegerInRange,
+  isPlainObject,
+  isTimestamp,
+} from "@/shared/utils/validation.utils";
 
 /**
  * Builds the export of all data. Games are sorted by start time so the same data always exports to
@@ -45,7 +51,8 @@ function reject(code: ImportErrorCode): ImportResult {
 /**
  * Validates the text of an import file strictly. Either everything is valid and returned for
  * restoring, or the result says why the file was rejected and nothing must change. Any invalid game
- * rejects the whole file; there is no partial import.
+ * rejects the whole file; there is no partial import. Backups of an older schema version (from
+ * `MIN_IMPORT_SCHEMA_VERSION` on) are migrated before they are validated.
  *
  * @example
  * const result = parseImport(await file.text());
@@ -60,12 +67,15 @@ export function parseImport(text: string): ImportResult {
     return reject("not-json");
   }
   if (!isPlainObject(data) || data.app !== "sudoblo") return reject("wrong-format");
-  if (data.schemaVersion !== SCHEMA_VERSION) return reject("unsupported-version");
+  const version = data.schemaVersion;
+  if (!isIntegerInRange(version, MIN_IMPORT_SCHEMA_VERSION, SCHEMA_VERSION)) {
+    return reject("unsupported-version");
+  }
   if (!hasExactKeys(data, ["app", "schemaVersion", "exportedAt", "settings", "games"])) {
     return reject("wrong-format");
   }
   if (!isTimestamp(data.exportedAt)) return reject("invalid-data");
-  const settings = parseSettings(data.settings);
+  const settings = parseSettings(migrateSettings(data.settings, version));
   if (!settings) return reject("invalid-data");
   if (!Array.isArray(data.games) || data.games.length > MAX_IMPORT_GAMES) {
     return reject("invalid-data");
@@ -73,7 +83,7 @@ export function parseImport(text: string): ImportResult {
   const games: GameRecord[] = [];
   const ids = new Set<string>();
   for (const candidate of data.games) {
-    const game = parseGameRecord(candidate);
+    const game = parseGameRecord(migrateGameRecord(candidate, version));
     if (!game || ids.has(game.id)) return reject("invalid-data");
     ids.add(game.id);
     games.push(game);

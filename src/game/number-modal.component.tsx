@@ -19,6 +19,7 @@ export interface NumberModalProps {
  */
 export function NumberModal({ cell, notesMode, onChoose, onErase, onClose }: NumberModalProps) {
   const position = cell === null ? "" : `row ${Math.floor(cell / 9) + 1}, column ${(cell % 9) + 1}`;
+
   return (
     <Modal
       open={cell !== null}

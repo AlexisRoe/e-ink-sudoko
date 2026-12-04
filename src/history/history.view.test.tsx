@@ -71,6 +71,50 @@ describe("History screen", () => {
     expect(screen.getByText("Expert")).toBeInTheDocument();
   });
 
+  it("shows a histogram of the games started per day over the last 30 days", async () => {
+    // One timestamp for all three, so they fall on the same day even right after midnight.
+    const startedAt = Date.now() - 1000;
+    const recent = [
+      makeGame({ level: "medium", createdAt: startedAt, updatedAt: startedAt }),
+      makeCompletedGame({
+        level: "medium",
+        createdAt: startedAt,
+        finishedAt: startedAt + 500,
+        updatedAt: startedAt + 500,
+      }),
+      makeGame({ level: "beginner", createdAt: startedAt, updatedAt: startedAt }),
+    ];
+    await renderApp({ games: [...games, ...recent] });
+    await userEvent.click(screen.getByRole("button", { name: "History" }));
+    const histogram = screen.getByRole("region", { name: "Games per day" });
+    expect(
+      within(histogram).getByRole("img", { name: "Games started per day, last 30 days" }),
+    ).toBeInTheDocument();
+    expect(histogram).toHaveTextContent("3 games in the last 30 days, most on one day: 3.");
+  });
+
+  it("shows only games of the selected level in the histogram", async () => {
+    const now = Date.now();
+    await renderApp({
+      games: [
+        makeGame({ level: "medium", createdAt: now - 1000, updatedAt: now - 1000 }),
+        makeGame({ level: "beginner", createdAt: now - 2000, updatedAt: now - 2000 }),
+      ],
+    });
+    await userEvent.click(screen.getByRole("button", { name: "History" }));
+    await userEvent.click(screen.getByRole("button", { name: "Medium" }));
+    expect(screen.getByRole("region", { name: "Games per day" })).toHaveTextContent(
+      "1 game in the last 30 days, most on one day: 1.",
+    );
+  });
+
+  it("shows an empty histogram for games older than 30 days", async () => {
+    await openHistory();
+    expect(screen.getByRole("region", { name: "Games per day" })).toHaveTextContent(
+      "0 games in the last 30 days, most on one day: 0.",
+    );
+  });
+
   it("shows an empty state without games", async () => {
     await renderApp();
     await userEvent.click(screen.getByRole("button", { name: "History" }));

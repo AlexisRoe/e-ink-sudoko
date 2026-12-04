@@ -19,11 +19,13 @@ const openDatabases = new Map<string, Promise<IDBDatabase>>();
 export function openDatabase(name: string = DB_NAME): Promise<IDBDatabase> {
   const existing = openDatabases.get(name);
   if (existing) return existing;
+
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
       reject(new Error("IndexedDB is not available."));
       return;
     }
+
     const request = indexedDB.open(name, DB_STRUCTURE_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -42,8 +44,10 @@ export function openDatabase(name: string = DB_NAME): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error ?? new Error("IndexedDB could not be opened."));
     request.onblocked = () => reject(new Error("IndexedDB is blocked by another tab."));
   });
+
   openDatabases.set(name, opening);
   opening.catch(() => openDatabases.delete(name));
+
   return opening;
 }
 
@@ -76,6 +80,7 @@ export async function requestPersistentStorage(): Promise<boolean> {
   try {
     if (typeof navigator === "undefined" || !navigator.storage?.persist) return false;
     if (await navigator.storage.persisted?.()) return true;
+
     return await navigator.storage.persist();
   } catch {
     return false;

@@ -6,6 +6,7 @@ export function localDateKey(date: Date): string {
   const year = String(date.getFullYear()).padStart(4, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
+
   return `${year}-${month}-${day}`;
 }
 
@@ -16,6 +17,7 @@ export function localDateKey(date: Date): string {
 export function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
+
   return next;
 }
 
@@ -25,6 +27,7 @@ export function formatDuration(ms: number): string {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = String(totalSeconds % 60).padStart(2, "0");
+
   return hours > 0
     ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}`
     : `${minutes}:${seconds}`;
@@ -37,4 +40,15 @@ export function formatDate(timestamp: number): string {
     month: "short",
     year: "numeric",
   });
+}
+
+/** Formats a timestamp as a short local date and 24-hour time, e.g. `4 Dec 2026, 13:05`. */
+export function formatDateTime(timestamp: number): string {
+  const time = new Date(timestamp).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
+  return `${formatDate(timestamp)}, ${time}`;
 }

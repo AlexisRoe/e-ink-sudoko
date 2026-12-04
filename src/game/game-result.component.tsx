@@ -8,6 +8,7 @@ export const STATUS_LABELS: Readonly<Record<GameRecord["status"], string>> = {
   in_progress: "In progress",
   completed: "Completed",
   abandoned: "Abandoned",
+  auto_solved: "Solved automatically",
 };
 
 /** Props accepted by {@link GameResult}. */
@@ -25,6 +26,7 @@ export interface GameResultProps {
  */
 export function GameResult({ game, dateOf, showMistakes = false }: GameResultProps) {
   const date = game[dateOf] ?? game.createdAt;
+
   return (
     <span className="eink-game-result">
       <span className="eink-game-result__title">
