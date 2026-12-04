@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { type HTMLAttributes, type KeyboardEvent, useRef } from "react";
 import { cx } from "@/shared/utils/cx.utils";
 import "@/ui/candidates/sudoku-board/sudoku-board.component.css";
 
@@ -7,6 +7,22 @@ const BOX = 3;
 const LINES = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const;
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const EMPTY_SET: ReadonlySet<number> = new Set();
+
+/** How each navigation key moves within the board: rows and columns to step, or to the row's end. */
+const MOVES: Readonly<Record<string, (row: number, col: number) => readonly [number, number]>> = {
+  ArrowUp: (row, col) => [row - 1, col],
+  ArrowDown: (row, col) => [row + 1, col],
+  ArrowLeft: (row, col) => [row, col - 1],
+  ArrowRight: (row, col) => [row, col + 1],
+  Home: (row) => [row, 0],
+  End: (row) => [row, SIZE - 1],
+};
+
+/** The digit a key types (`"1"`–`"9"` without Ctrl, Alt or Meta), or `null`. */
+function typedDigit(event: KeyboardEvent): number | null {
+  if (event.ctrlKey || event.altKey || event.metaKey) return null;
+  return /^[1-9]$/.test(event.key) ? Number(event.key) : null;
+}
 
 /** Props accepted by {@link SudokuBoard}. */
 export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>, "role"> {
@@ -36,8 +52,20 @@ export interface SudokuBoardProps extends Omit<HTMLAttributes<HTMLTableElement>,
   highlightDigit?: number | null;
   /** Marks the board as taking pencil marks: its outer border turns dashed. */
   notesMode?: boolean;
-  /** Called with the cell index when a cell is tapped. Without it, the board is read-only. */
+  /**
+   * Called with the cell index when a cell is tapped (or pressed with Enter or Space). Without it,
+   * the board is a read-only table; with it, the board is a keyboard-navigable grid.
+   */
   onCellPress?: (cell: number) => void;
+  /**
+   * Called with the cell index when a cell other than `selectedCell` gets keyboard focus: by the
+   * arrow keys, Home and End (within the row), Tab, or a tap. Selecting never changes a value.
+   */
+  onCellSelect?: (cell: number) => void;
+  /** Called with 1–9 when a digit key is typed on a focused cell (not with Ctrl, Alt or Meta). */
+  onDigitKey?: (digit: number) => void;
+  /** Called when Backspace or Delete is pressed on a focused cell. */
+  onEraseKey?: () => void;
 }
 
 function describeCell(
@@ -61,7 +89,9 @@ function describeCell(
 /**
  * A 9×9 Sudoku board for e-ink: thick 3×3 box borders, and state shown only by weight, underline,
  * border thickness and inversion, never by colour or animation. Interactive when `onCellPress` is
- * given (each cell is a button with a descriptive label), otherwise a read-only illustration.
+ * given: a grid whose cells are buttons with descriptive labels and a single tab stop (the selected
+ * cell, else the first); arrow keys, Home and End move focus, and focus selects. Otherwise a
+ * read-only illustration.
  *
  * @example
  * ```tsx
@@ -88,14 +118,39 @@ export function SudokuBoard({
   highlightDigit = null,
   notesMode = false,
   onCellPress,
+  onCellSelect,
+  onDigitKey,
+  onEraseKey,
   className,
   ...rest
 }: SudokuBoardProps) {
   const interactive = onCellPress !== undefined;
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabStop = selectedCell ?? 0;
+
+  const handleKey = (cell: number, event: KeyboardEvent<HTMLButtonElement>) => {
+    const move = MOVES[event.key];
+    if (move) {
+      event.preventDefault();
+      const [row, col] = move(Math.floor(cell / SIZE), cell % SIZE);
+      if (row >= 0 && row < SIZE && col >= 0 && col < SIZE)
+        buttons.current[row * SIZE + col]?.focus();
+      return;
+    }
+    const digit = typedDigit(event);
+    if (digit !== null) {
+      event.preventDefault();
+      onDigitKey?.(digit);
+    } else if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      onEraseKey?.();
+    }
+  };
 
   return (
     <table
       {...rest}
+      role={interactive ? "grid" : undefined}
       aria-label={label}
       className={cx(
         "eink-sudoku-board",
@@ -162,13 +217,25 @@ export function SudokuBoard({
               );
               const name = describeCell(cell, value, noteDigits, flags);
               return (
-                <td key={cell} className="eink-sudoku-board__gridcell">
+                <td
+                  key={cell}
+                  className="eink-sudoku-board__gridcell"
+                  {...(interactive && { role: "gridcell", "aria-selected": flags.selected })}
+                >
                   {interactive ? (
                     <button
                       type="button"
+                      ref={(element) => {
+                        buttons.current[cell] = element;
+                      }}
+                      tabIndex={cell === tabStop ? 0 : -1}
                       className={classes}
                       aria-label={name}
                       onClick={() => onCellPress(cell)}
+                      onFocus={() => {
+                        if (cell !== selectedCell) onCellSelect?.(cell);
+                      }}
+                      onKeyDown={(event) => handleKey(cell, event)}
                     >
                       {content}
                       {frameElement}

@@ -29,7 +29,7 @@ const EMPTY = { row: 1, col: 3, index: 2, solution: 4, wrong: 9 };
 async function openGame(game: GameRecord = makeGame(), options: RenderAppOptions = {}) {
   const result = await renderApp({ ...options, games: [game, ...(options.games ?? [])] });
   useNavigation.getState().navigate({ name: "game", gameId: game.id });
-  await screen.findByRole("table", { name: "Puzzle" });
+  await screen.findByRole("grid", { name: "Puzzle" });
   const stored = () => result.services.games.getState().games[game.id] as GameRecord;
   return { ...result, stored };
 }
@@ -118,6 +118,40 @@ describe("Cell-first input", () => {
   });
 });
 
+describe("Keyboard input", () => {
+  it("moves to a cell with the arrow keys and types a number into it", async () => {
+    const { stored } = await openGame();
+    await userEvent.tab();
+    expect(tool("Menu")).toHaveFocus();
+    await userEvent.tab();
+    expect(cell(1, 1)).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(cell(EMPTY.row, EMPTY.col)).toHaveFocus();
+    await userEvent.keyboard(String(EMPTY.solution));
+    expect(stored().board[EMPTY.index]).toBe(String(EMPTY.solution));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("erases the focused cell with Backspace", async () => {
+    const { stored } = await openGame();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard(`{ArrowRight}{ArrowRight}${EMPTY.wrong}`);
+    expect(stored().board[EMPTY.index]).toBe(String(EMPTY.wrong));
+    await userEvent.keyboard("{Backspace}");
+    expect(stored().board[EMPTY.index]).toBe("0");
+  });
+
+  it("does not type over a given number", async () => {
+    const { stored } = await openGame();
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(cell(1, 1)).toHaveFocus();
+    await userEvent.keyboard("9");
+    expect(stored().board).toBe(CLASSIC_PUZZLE);
+  });
+});
+
 describe("Notes mode", () => {
   it("toggles pencil marks with number-first input", async () => {
     await openGame();
@@ -167,7 +201,7 @@ describe("Notes mode cues", () => {
 
   it("marks the board and the header while notes mode is on", async () => {
     await openGame(makeGame({ level: "medium" }));
-    const board = screen.getByRole("table", { name: "Puzzle" });
+    const board = screen.getByRole("grid", { name: "Puzzle" });
     expect(board).not.toHaveClass("eink-sudoku-board--notes");
     expect(screen.queryByText("Notes mode")).not.toBeInTheDocument();
     await userEvent.click(tool("Notes"));
@@ -285,7 +319,7 @@ describe("Tools", () => {
     // A fresh app on the same device storage: everything comes back from IndexedDB.
     await renderApp({}, createTestServices(services.dbName));
     useNavigation.getState().navigate({ name: "game", gameId });
-    await screen.findByRole("table", { name: "Puzzle" });
+    await screen.findByRole("grid", { name: "Puzzle" });
     await userEvent.click(tool("Undo"));
     expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/^Row 1, column 3, empty/);
     expect(cell(1, 4)).toHaveAccessibleName("Row 1, column 4, empty, notes 4");
@@ -486,7 +520,7 @@ describe("Menu", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("Beginner · Solved automatically")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Solved automatically" })).toBeInTheDocument();
-    const board = screen.getByRole("table", { name: "Puzzle" });
+    const board = screen.getByRole("grid", { name: "Puzzle" });
     const inverted = board.querySelectorAll(".eink-sudoku-board__cell--inverted");
     expect(inverted).toHaveLength([...CLASSIC_PUZZLE].filter((c) => c !== "0").length);
     expect(cell(1, 1)).toHaveClass("eink-sudoku-board__cell--inverted");
@@ -541,7 +575,7 @@ describe("Menu", () => {
     await userEvent.click(within(menu()).getByRole("button", { name: "How to play" }));
     expect(screen.getByRole("heading", { name: "How to play" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument();
     expect(stored().board).toBe(before.board);
     expect(stored().moves).toEqual(before.moves);
     expect(cell(EMPTY.row, EMPTY.col)).toHaveAccessibleName(/^Row 1, column 3, 4/);
@@ -567,6 +601,6 @@ describe("Menu", () => {
     await userEvent.click(within(menu()).getByRole("button", { name: "Settings" }));
     expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument();
   });
 });

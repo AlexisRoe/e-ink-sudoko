@@ -80,4 +80,71 @@ describe("useGame", () => {
     expect(saved?.status).toBe("abandoned");
     expect(saved?.elapsedMs).toBe(PLAYED_MS);
   });
+
+  describe("keyboard input", () => {
+    /** An empty cell of the classic puzzle, and a given one. */
+    const EMPTY_CELL = 2;
+    const GIVEN_CELL = 0;
+
+    it("selects a cell without changing it or opening the number modal", async () => {
+      const game = makeGame();
+      const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      expect(result.current.selectedCell).toBe(EMPTY_CELL);
+      expect(result.current.modalCell).toBeNull();
+      expect(services.games.getState().games[game.id]?.board).toBe(game.board);
+    });
+
+    it("types a digit into the selected cell", async () => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(7));
+      expect(result.current.values[EMPTY_CELL]).toBe(7);
+    });
+
+    it("types a note instead in notes mode", async () => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.toggleNotesMode());
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(7));
+      expect(result.current.values[EMPTY_CELL]).toBe(0);
+      expect(result.current.visibleNotes?.[EMPTY_CELL]).toBe(1 << 6);
+    });
+
+    it.each([
+      ["no cell is selected", null],
+      ["the selected cell is a given", GIVEN_CELL],
+    ])("types nothing when %s", async (_, cell) => {
+      const game = makeGame();
+      const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      if (cell !== null) act(() => result.current.selectCell(cell));
+      act(() => result.current.typeDigit(7));
+      expect(services.games.getState().games[game.id]?.board).toBe(game.board);
+    });
+
+    it("types nothing into a finished game", async () => {
+      const game = makeGame({ status: "abandoned", finishedAt: TEST_NOW });
+      const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(7));
+      expect(services.games.getState().games[game.id]?.board).toBe(game.board);
+    });
+
+    it.each([0, 10, 1.5, Number.NaN])("ignores the invalid digit %s", async (digit) => {
+      const game = makeGame();
+      const { result, services } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(EMPTY_CELL));
+      act(() => result.current.typeDigit(digit));
+      expect(services.games.getState().games[game.id]?.board).toBe(game.board);
+    });
+
+    it.each([-1, 81, 2.5])("ignores selecting the invalid cell %s", async (cell) => {
+      const game = makeGame();
+      const { result } = await renderAppHook(() => useGame(game.id), { games: [game] });
+      act(() => result.current.selectCell(cell));
+      expect(result.current.selectedCell).toBeNull();
+    });
+  });
 });

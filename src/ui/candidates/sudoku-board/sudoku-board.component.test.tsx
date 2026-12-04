@@ -9,7 +9,7 @@ const givens = new Set([0]);
 describe("SudokuBoard", () => {
   it("renders 81 labelled cells in 9 rows", () => {
     render(<SudokuBoard label="Puzzle" values={values} givens={givens} onCellPress={() => {}} />);
-    const board = screen.getByRole("table", { name: "Puzzle" });
+    const board = screen.getByRole("grid", { name: "Puzzle" });
     expect(within(board).getAllByRole("row")).toHaveLength(9);
     expect(within(board).getAllByRole("button")).toHaveLength(81);
     expect(screen.getByRole("button", { name: "Row 1, column 1, 5, given" })).toBeInTheDocument();
@@ -185,5 +185,127 @@ describe("SudokuBoard notes mode", () => {
     );
     rerender(<SudokuBoard label="Puzzle" values={values} givens={givens} notesMode />);
     expect(screen.getByRole("table", { name: "Puzzle" })).toHaveClass("eink-sudoku-board--notes");
+  });
+});
+
+describe("SudokuBoard keyboard", () => {
+  /** Renders an interactive board with spies for every keyboard callback. */
+  function renderKeyboardBoard(selectedCell: number | null = null) {
+    const handlers = {
+      onCellPress: vi.fn(),
+      onCellSelect: vi.fn(),
+      onDigitKey: vi.fn(),
+      onEraseKey: vi.fn(),
+    };
+    const view = render(
+      <SudokuBoard
+        label="Puzzle"
+        values={values}
+        givens={givens}
+        selectedCell={selectedCell}
+        {...handlers}
+      />,
+    );
+    return { ...handlers, rerender: view.rerender };
+  }
+
+  /** The cell button at a row and column, both from 1. */
+  const cellAt = (row: number, col: number) =>
+    screen.getByRole("button", { name: new RegExp(`^Row ${row}, column ${col},`) });
+
+  it("is a grid with one tab stop: the selected cell, else the first", () => {
+    renderKeyboardBoard(40);
+    expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument();
+    const stops = screen.getAllByRole("button").filter((b) => b.tabIndex === 0);
+    expect(stops).toEqual([cellAt(5, 5)]);
+  });
+
+  it("makes the first cell the tab stop when nothing is selected", () => {
+    renderKeyboardBoard();
+    const stops = screen.getAllByRole("button").filter((b) => b.tabIndex === 0);
+    expect(stops).toEqual([cellAt(1, 1)]);
+  });
+
+  it("marks the selected cell's grid cell as selected for assistive technology", () => {
+    renderKeyboardBoard(2);
+    const selected = screen.getAllByRole("gridcell").filter((c) => c.ariaSelected === "true");
+    expect(selected).toHaveLength(1);
+    expect(within(selected[0] as HTMLElement).getByRole("button")).toBe(cellAt(1, 3));
+  });
+
+  it.each([
+    ["{ArrowRight}", 40, 41],
+    ["{ArrowLeft}", 40, 39],
+    ["{ArrowDown}", 40, 49],
+    ["{ArrowUp}", 40, 31],
+    ["{Home}", 40, 36],
+    ["{End}", 40, 44],
+  ])("moves focus and selection with %s", async (key, from, to) => {
+    const { onCellSelect, onCellPress } = renderKeyboardBoard(from);
+    screen
+      .getAllByRole("button")
+      .find((b) => b.tabIndex === 0)
+      ?.focus();
+    await userEvent.keyboard(key);
+    expect(onCellSelect).toHaveBeenCalledWith(to);
+    expect(document.activeElement).toBe(screen.getAllByRole("button")[to]);
+    expect(onCellPress).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["{ArrowLeft}", 0],
+    ["{ArrowUp}", 0],
+    ["{ArrowRight}", 8],
+    ["{ArrowDown}", 80],
+  ])("stays at the board edge with %s", async (key, edge) => {
+    const { onCellSelect } = renderKeyboardBoard(edge);
+    screen.getAllByRole("button")[edge]?.focus();
+    await userEvent.keyboard(key);
+    expect(onCellSelect).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getAllByRole("button")[edge]);
+  });
+
+  it.each([1, 5, 9])("reports the typed digit %i for the focused cell", async (digit) => {
+    const { onDigitKey, onCellSelect } = renderKeyboardBoard();
+    await userEvent.click(cellAt(2, 3));
+    await userEvent.keyboard(String(digit));
+    expect(onCellSelect).toHaveBeenCalledWith(11);
+    expect(onDigitKey).toHaveBeenCalledWith(digit);
+  });
+
+  it.each(["{Backspace}", "{Delete}"])("reports %s as erase", async (key) => {
+    const { onEraseKey } = renderKeyboardBoard(0);
+    cellAt(1, 1).focus();
+    await userEvent.keyboard(key);
+    expect(onEraseKey).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["0", "a", "{Escape}", "{Tab}", "+"])("ignores the key %s", async (key) => {
+    const { onDigitKey, onEraseKey, onCellSelect } = renderKeyboardBoard(0);
+    cellAt(1, 1).focus();
+    await userEvent.keyboard(key);
+    expect(onDigitKey).not.toHaveBeenCalled();
+    expect(onEraseKey).not.toHaveBeenCalled();
+    expect(onCellSelect).not.toHaveBeenCalled();
+  });
+
+  it("ignores digits typed with a modifier, which belong to the browser", async () => {
+    const { onDigitKey } = renderKeyboardBoard(0);
+    cellAt(1, 1).focus();
+    await userEvent.keyboard("{Control>}5{/Control}{Alt>}5{/Alt}{Meta>}5{/Meta}");
+    expect(onDigitKey).not.toHaveBeenCalled();
+  });
+
+  it("presses the focused cell with Enter like a tap", async () => {
+    const { onCellPress } = renderKeyboardBoard(12);
+    screen.getAllByRole("button")[12]?.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onCellPress).toHaveBeenCalledWith(12);
+  });
+
+  it("stays a plain table without keyboard handling when read-only", () => {
+    render(<SudokuBoard label="Example" values={values} givens={givens} />);
+    expect(screen.getByRole("table", { name: "Example" })).toBeInTheDocument();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
   });
 });

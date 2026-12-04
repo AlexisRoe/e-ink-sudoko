@@ -21,7 +21,7 @@ test("a new version found during a game does not reload the page; the next launc
     await page.goto("/");
     await waitForOfflineReady(page);
     await page.getByRole("button", { name: "Beginner" }).click();
-    await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+    await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
     await page.evaluate(() => {
       (window as unknown as { marker: string }).marker = "same document";
     });
@@ -45,7 +45,7 @@ test("a new version found during a game does not reload the page; the next launc
     expect(await page.evaluate(() => (window as unknown as { marker?: string }).marker)).toBe(
       "same document",
     );
-    await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+    await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
 
     // Next launch: every window closed, then the app opened again runs the new version.
     await page.close();

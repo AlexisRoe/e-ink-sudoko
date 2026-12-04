@@ -68,7 +68,7 @@ describe("History screen", () => {
   it("continues an in-progress game when tapped", async () => {
     await openHistory();
     await userEvent.click(screen.getByRole("button", { name: "Continue Expert game" }));
-    expect(screen.getByRole("table", { name: "Puzzle" })).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: "Puzzle" })).toBeInTheDocument();
     expect(screen.getByText("Expert")).toBeInTheDocument();
   });
 

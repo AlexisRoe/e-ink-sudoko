@@ -19,7 +19,7 @@ test("after the first load, the app starts and a full game can be played offline
   await expect(page.getByRole("heading", { name: "Sudoblo" })).toBeVisible();
 
   await page.getByRole("button", { name: "Beginner" }).click();
-  await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
   const game = await readOpenGame(page);
   await solveWithNumberFirst(page, game);
 
@@ -32,7 +32,7 @@ test("after the first load, the app starts and a full game can be played offline
 test("progress survives closing the app", async ({ page, context }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Medium" }).click();
-  await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
   const { puzzle, solution } = await readOpenGame(page);
   const index = puzzle.indexOf("0");
   const row = Math.floor(index / 9) + 1;
@@ -73,6 +73,6 @@ test("the production build enforces the CSP and still runs the generator worker"
     .getByRole("region", { name: "The Daily" })
     .getByRole("button", { name: "Play" })
     .click();
-  await expect(page.getByRole("table", { name: "Puzzle" })).toBeVisible();
+  await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
   expect(violations).toEqual([]);
 });

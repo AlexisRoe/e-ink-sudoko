@@ -62,6 +62,9 @@ export function GameView({ gameId }: GameViewProps) {
           highlightDigit={view.highlightDigit}
           notesMode={view.notesMode}
           onCellPress={view.pressCell}
+          onCellSelect={view.selectCell}
+          onDigitKey={view.typeDigit}
+          onEraseKey={view.erase}
         />
       </div>
 
