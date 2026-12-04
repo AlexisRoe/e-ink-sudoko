@@ -75,8 +75,31 @@ describe("createRecordStorage", () => {
       state: { items: { a: { ...a, updatedAt: 2 } } },
       version: 1,
     });
-    expect(put.mock.calls.map(([, key]) => key)).toEqual(["things:a", "version:things"]);
+    expect(put.mock.calls.map(([, key]) => key)).toEqual(["things:a"]);
     expect(del.mock.calls.map(([key]) => key)).toEqual(["things:b"]);
+  });
+
+  it("writes the version only when it changes", async () => {
+    const dbName = uniqueDb();
+    const storage = recordStorage(dbName);
+    const a = { id: "a", updatedAt: 1, text: "A" };
+    await storage.setItem("things", { state: { items: { a } }, version: 1 });
+    const put = vi.spyOn(IDBObjectStore.prototype, "put");
+    await storage.setItem("things", { state: { items: { a } }, version: 1 });
+    expect(put).not.toHaveBeenCalled();
+    await storage.setItem("things", { state: { items: { a } }, version: 2 });
+    expect(put.mock.calls.map(([, key]) => key)).toEqual(["version:things"]);
+    expect(await recordStorage(dbName).getItem("things")).toMatchObject({ version: 2 });
+  });
+
+  it("opens no write transaction when nothing changed", async () => {
+    const dbName = uniqueDb();
+    const storage = recordStorage(dbName);
+    const a = { id: "a", updatedAt: 1, text: "A" };
+    await storage.setItem("things", { state: { items: { a } }, version: 1 });
+    const transaction = vi.spyOn(IDBDatabase.prototype, "transaction");
+    await storage.setItem("things", { state: { items: { a } }, version: 1 });
+    expect(transaction).not.toHaveBeenCalledWith(expect.anything(), "readwrite");
   });
 
   it("does not rewrite records unchanged since loading", async () => {
@@ -87,7 +110,7 @@ describe("createRecordStorage", () => {
     await fresh.getItem("things");
     const put = vi.spyOn(IDBObjectStore.prototype, "put");
     await fresh.setItem("things", { state: { items: { a: { ...a } } }, version: 1 });
-    expect(put.mock.calls.map(([, key]) => key)).toEqual(["version:things"]);
+    expect(put).not.toHaveBeenCalled();
   });
 
   it("keeps collections apart by name", async () => {

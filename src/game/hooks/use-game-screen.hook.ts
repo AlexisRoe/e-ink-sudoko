@@ -87,7 +87,13 @@ function titleOf(
  */
 export function useGameScreen(gameId: string): UseGameScreenReturn {
   const play = useGame(gameId);
-  const allGames = useGameStore((state) => state.games);
+  // Selects only the answer, so changes to other games never re-render the game screen.
+  const newBest = useGameStore((state) => {
+    const current = state.games[gameId];
+    return current?.status === "completed"
+      ? isNewBestTime(Object.values(state.games), current)
+      : false;
+  });
   const navigate = useNavigate();
   const { startGame, needsConfirmation, preparing, failed } = useStartGame();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -109,7 +115,7 @@ export function useGameScreen(gameId: string): UseGameScreenReturn {
     completed,
     autoSolved: game?.status === "auto_solved",
     playable: game?.status === "in_progress",
-    newBest: completed && game ? isNewBestTime(Object.values(allGames), game) : false,
+    newBest,
     menuOpen,
     openMenu: () => setMenuOpen(true),
     closeMenu: () => setMenuOpen(false),

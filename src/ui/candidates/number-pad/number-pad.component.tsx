@@ -43,31 +43,33 @@ export function NumberPad({
       aria-label={label}
       className={cx("eink-number-pad", [className ?? "", Boolean(className)])}
     >
-      {DIGITS.map((digit) => {
-        const left = remaining[digit - 1] ?? 0;
-        const done = left === 0;
-        const selected = selectedDigit === digit;
-        const caption = done ? "done" : `${left} left`;
+      <div className="eink-number-pad__keys">
+        {DIGITS.map((digit) => {
+          const left = remaining[digit - 1] ?? 0;
+          const done = left === 0;
+          const selected = selectedDigit === digit;
+          const caption = done ? "done" : `${left} left`;
 
-        return (
-          <button
-            key={digit}
-            type="button"
-            disabled={disabled}
-            aria-pressed={selected}
-            aria-label={`${digit}, ${caption}`}
-            className={cx(
-              "eink-number-pad__key",
-              ["eink-number-pad__key--selected", selected],
-              ["eink-number-pad__key--done", done],
-            )}
-            onClick={() => onDigitPress(digit)}
-          >
-            <span className="eink-number-pad__digit">{digit}</span>
-            <span className="eink-number-pad__caption">{caption}</span>
-          </button>
-        );
-      })}
+          return (
+            <button
+              key={digit}
+              type="button"
+              disabled={disabled}
+              aria-pressed={selected}
+              aria-label={`${digit}, ${caption}`}
+              className={cx(
+                "eink-number-pad__key",
+                ["eink-number-pad__key--selected", selected],
+                ["eink-number-pad__key--done", done],
+              )}
+              onClick={() => onDigitPress(digit)}
+            >
+              <span className="eink-number-pad__digit">{digit}</span>
+              <span className="eink-number-pad__caption">{caption}</span>
+            </button>
+          );
+        })}
+      </div>
     </fieldset>
   );
 }

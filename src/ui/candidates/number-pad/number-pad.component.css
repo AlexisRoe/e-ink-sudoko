@@ -1,12 +1,19 @@
 .eink-number-pad {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: var(--eink-size-4);
+  /* Smallest comfortable tap target (44 px, as in WCAG 2.5.5), used by the compact layout. */
+  --eink-number-pad-min-target: calc(var(--eink-size-48) - var(--eink-size-4));
+
+  container-type: inline-size;
   inline-size: 100%;
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.eink-number-pad__keys {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: var(--eink-size-4);
 }
 
 .eink-number-pad__key {
@@ -48,7 +55,7 @@
 
 .eink-number-pad__caption {
   font-family: var(--eink-font-family-main);
-  font-size: var(--eink-size-10);
+  font-size: var(--eink-size-12);
   line-height: 1;
 }
 
@@ -56,4 +63,31 @@
   outline: var(--eink-border-thick);
   outline-style: dashed;
   outline-offset: calc(var(--eink-border-width-thick) * -2);
+}
+
+/*
+ * Below the width at which nine keys get narrower than a 44 px tap target (9 × 44 + 8 × 4 = 428 px),
+ * the keys wrap into a centred 5 + 4 layout. It comes last so it overrides the rules above. Container queries cannot read custom properties, so
+ * the breakpoint is a literal.
+ */
+@container (inline-size < 428px) {
+  .eink-number-pad__keys {
+    grid-template-columns: repeat(10, 1fr);
+  }
+
+  /* Digit and caption side by side, so two rows of keys take little more height than one. */
+  .eink-number-pad__key {
+    grid-column: span 2;
+    flex-direction: row;
+    gap: var(--eink-size-4);
+    min-block-size: var(--eink-number-pad-min-target);
+  }
+
+  .eink-number-pad__digit {
+    font-size: var(--eink-size-24);
+  }
+
+  .eink-number-pad__key:nth-child(6) {
+    grid-column: 2 / span 2;
+  }
 }
