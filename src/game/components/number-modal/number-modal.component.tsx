@@ -9,6 +9,11 @@ export interface NumberModalProps {
   cell: number | null;
   /** In notes mode, choosing a digit toggles a pencil mark instead of placing it. */
   notesMode: boolean;
+  /**
+   * How many of each digit are still missing on the board, indexed by digit - 1 (9 entries). A digit
+   * at `0` (or without an entry) cannot be added anymore, so its button is disabled.
+   */
+  remaining: readonly number[];
   /** Called with the chosen digit (1–9); the modal closes afterwards. */
   onChoose: (digit: number) => void;
   /** Clears the cell (value or notes); the modal closes afterwards. */
@@ -19,8 +24,22 @@ export interface NumberModalProps {
 
 /**
  * Number picker for cell-first input: 1–9 plus Erase for the tapped cell. Choosing closes it.
+ * Digits already complete on the board are disabled (also in notes mode, as they cannot belong in
+ * any empty cell); Erase and Close always stay available.
+ *
+ * @example
+ * ```tsx
+ * <NumberModal cell={2} notesMode={false} remaining={counts} onChoose={place} onErase={erase} onClose={close} />
+ * ```
  */
-export function NumberModal({ cell, notesMode, onChoose, onErase, onClose }: NumberModalProps) {
+export function NumberModal({
+  cell,
+  notesMode,
+  remaining,
+  onChoose,
+  onErase,
+  onClose,
+}: NumberModalProps) {
   const position = cell === null ? "" : `row ${Math.floor(cell / 9) + 1}, column ${(cell % 9) + 1}`;
 
   return (
@@ -35,7 +54,14 @@ export function NumberModal({ cell, notesMode, onChoose, onErase, onClose }: Num
       <Modal.Close aria-label="Close" />
       <div className="eink-number-modal__digits">
         {DIGITS.map((digit) => (
-          <Button.Outlined key={digit} size="xl" fullWidth onClick={() => onChoose(digit)}>
+          <Button.Outlined
+            key={digit}
+            size="xl"
+            fullWidth
+            disabled={(remaining[digit - 1] ?? 0) === 0}
+            mono
+            onClick={() => onChoose(digit)}
+          >
             {digit}
           </Button.Outlined>
         ))}
