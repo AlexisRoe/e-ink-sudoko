@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-05
+
+### Changed
+
+- CI: the jobs that run npm scripts share one setup action, `.github/actions/setup`. It installs Node.js from
+  `.nvmrc` and restores `node_modules` from a cache keyed on the lockfile, so `npm ci` runs only when the
+  lockfile, the Node version or the runner changes. The npm audit job still always installs fresh. No change to
+  the app.
+
 ## [1.3.2] - 2026-12-05
 
 ### Fixed
@@ -249,7 +258,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...v1.3.0
