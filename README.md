@@ -28,15 +28,21 @@ without a connection.
 - **Endless puzzles** in three levels (Beginner, Medium, Expert), defined by the solving techniques a puzzle needs.
   Every puzzle has exactly one solution: the generator verifies it, and puzzles from storage or imports are
   checked again.
-- **The Daily**: one puzzle per day, the same on every device at the same level; the level is a setting per device. Day streak, best streak and Daily streak.
-- **Two input styles**: number first (pick a number, tap cells) or cell first (tap a cell, pick a number).
-- **Notes** (pencil marks) with auto-removal, a clear notes mode (dashed board border, "Notes mode" header);
-  notes can be turned off completely.
+- **The Daily**: one puzzle per day, the same on every device with the same Daily level; the level is a setting
+  per device.
+- **Two input styles**: number first (pick a number, tap cells) or cell first (tap a cell, pick a number). The
+  whole game can also be played with a keyboard (arrows, 1–9, Backspace).
+- **Notes** (pencil marks) with auto-removal, "Fill in all notes" in one step, and a clear notes mode (dashed
+  board border, "Notes mode" header). Notes can be turned off completely.
 - **Help when stuck**: unlimited undo and redo, erase, 3 hints per game that name the technique behind them,
-  optional error and conflict display, highlight of equal numbers, "Fill in all notes", "Restart puzzle", and
-  "Solve puzzle", which shows the solution with the starting numbers inverted (not counted in statistics).
-- **History**: every game, filterable by level, completion rate, best and average times, and a heatmap of the games played per
-  day over the last 30 days.
+  optional error and conflict display, and highlighting of equal numbers.
+- **Game menu**: New game, How to play, Restart puzzle and Abandon game, then Settings, Fill in all notes, Solve
+  puzzle and Home. "Solve puzzle" shows the solution with the starting numbers inverted; such games never count
+  in statistics.
+- **Streaks and history**: day streak, best streak and Daily streak on the home screen. History lists every
+  game (filterable by level) with completion rate, best and average times per level, and a heatmap of the games
+  started per day over the last 30 days. Each wrong number counts as one mistake per cell.
+- **How to play**: the rules, how the app works, and solving techniques with small example boards.
 - **Made for e-ink**: pure black and white, no animations, large touch targets, a "Refresh screen" flash against
   ghosting.
 - **Private and offline**: autosave of every move to IndexedDB, export and import of all data as a file,
@@ -44,13 +50,19 @@ without a connection.
 
 ## Screenshots
 
-| Game | Notes mode | Solved automatically |
+| Game | Notes mode | Game menu |
 | --- | --- | --- |
-| ![Game in progress with the 7s highlighted](docs/screenshots/game.png) | ![Notes mode with a dashed board border](docs/screenshots/notes-mode.png) | ![Solved board with the starting numbers inverted](docs/screenshots/auto-solved.png) |
+| ![Game in progress with the 7s highlighted and the last hint named in the header](docs/screenshots/game.png) | ![Notes mode with every note filled in and a dashed board border](docs/screenshots/notes-mode.png) | ![Game menu in two groups](docs/screenshots/menu.png) |
 
-| Home | History | Settings |
+| Home | History | Solved automatically |
 | --- | --- | --- |
-| ![Home screen with the Daily, streaks and last results](docs/screenshots/home.png) | ![History with statistics and the games-per-day heatmap](docs/screenshots/history.png) | ![Settings with toggles, the Daily level and About](docs/screenshots/settings.png) |
+| ![Home screen with streaks, Continue, the Daily and last results](docs/screenshots/home.png) | ![History with statistics per level and the games-per-day heatmap](docs/screenshots/history.png) | ![Solved board with the starting numbers inverted](docs/screenshots/auto-solved.png) |
+
+| Settings | How to play |
+| --- | --- |
+| ![Settings with toggles, the Daily level and About](docs/screenshots/settings.png) | ![How to play with the rules and an example board](docs/screenshots/how-to-play.png) |
+
+`npm run screenshots` takes them again from a scripted session (`e2e/readme-screenshots.spec.ts`).
 
 ## Getting started
 
@@ -64,6 +76,7 @@ npm run coverage  # tests with the coverage report in coverage/ (fails below the
 npm run security  # npm audit + registry signature verification
 npm run e2e:install  # once: download the Playwright browser
 npm run e2e       # end-to-end tests against the production build
+npm run screenshots  # retake the README screenshots in docs/screenshots/
 npm run build && npm run preview   # try the installable, offline-capable build
 ```
 
