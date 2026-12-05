@@ -43,7 +43,9 @@ Each concern gets its own workflow, so every check is a separate status that can
 - zizmor is pinned to an exact version and fails the job on any finding. An intended exception is suppressed
   inline, with a reason.
 - Dependabot proposes npm and GitHub Actions updates weekly, grouped by minor and patch. It waits 7 days after a
-  release (`cooldown`), so a compromised version is usually withdrawn before it reaches a PR.
+  release (`cooldown`), so a compromised version is usually withdrawn before it reaches a PR. Packages that must
+  stay on the same version have their own group for every update type, so they arrive in one PR: `vitest` with
+  `@vitest/*`, and `react` with `react-dom` and their types (amended 2026-12-05).
 - `.github/CODEOWNERS` assigns every file to the maintainer.
 - `.npmrc` sets `save-exact`, `engine-strict`, `audit`, `package-lock`. Unlike e-ink-backgammon, it does **not**
   set `ignore-scripts=true`, because that would also skip this project's own `prepare` script, which installs the

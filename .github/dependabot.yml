@@ -6,7 +6,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # A dependency joins the first group that matches. Pairs that must stay on the same version get their own
+    # group for every update type, majors included, so they always arrive together in one PR.
     groups:
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       minor-and-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 5
