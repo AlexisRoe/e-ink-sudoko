@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- **Check board** in the game menu (while a game is in progress): a small window says only whether every
+  number so far is right ("Looks good so far." or "Something is not right yet."), with Continue. It never shows
+  where a wrong number is, counts no mistake and does not change the game.
+- A full board with a wrong number now says "The board is full but not solved yet." above the number row; the
+  game stays playable and finishes as soon as the number is fixed.
+
+### Changed
+
+- Solving the puzzle is congratulated: the finish panel says "Well done!" and "You solved the puzzle.", plus
+  "New best time." when it is one (it said only "Solved").
+- README: the feature list describes Check board and finishing, and the game menu screenshot shows the new
+  entry.
+
 ## [1.5.0] - 2026-12-05
 
 ### Added
@@ -296,7 +313,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...v1.4.0
 [1.3.4]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...v1.3.4
