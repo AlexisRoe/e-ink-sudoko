@@ -7,17 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!**/*.md",
-      "!dist",
-      "!dev-dist",
-      "!coverage",
-      "!playwright-report",
-      "!test-results",
-      "!prototype",
-      "!resources"
-    ]
+    "includes": ["**", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,

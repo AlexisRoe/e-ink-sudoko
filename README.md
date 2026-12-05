@@ -60,12 +60,14 @@ Requires Node.js `>=24.17.0` (see `.nvmrc`).
 npm ci            # install from the lockfile
 npm run dev       # dev server (no service worker)
 npm run check     # lint + typecheck + unit/UI/integration tests with coverage thresholds + build
-npm run coverage  # tests with the coverage report (fails below the thresholds)
+npm run coverage  # tests with the coverage report in coverage/ (fails below the thresholds)
 npm run security  # npm audit + registry signature verification
 npm run e2e:install  # once: download the Playwright browser
 npm run e2e       # end-to-end tests against the production build
 npm run build && npm run preview   # try the installable, offline-capable build
 ```
+
+VS Code suggests the Biome and Vitest extensions (`.vscode/extensions.json`).
 
 To install it on a device, open https://sudoko.mnrv.cc (or the local preview) in the browser and use "Add to home
 screen" / "Install app". After the first visit it works fully offline. Updates download in the background and
