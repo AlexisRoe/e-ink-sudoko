@@ -21,6 +21,11 @@ sudokuJS is a jQuery plugin that mixes board rendering, input handling and solvi
 `Math.random` (no seed) and has no X-Wing, Swordfish or XY-Wing. Interactive-Sudoku-Solver is a much larger
 constraint solver for many variants, more than this app needs.
 
+[sudoku-core](https://github.com/komeilmehranfar/sudoku-core) (MIT, evaluated 2026-12-05 at v4.1.1) is a
+dependency-free TypeScript engine with 31 techniques, a 10-band rating (L1–L10), seeded generation, a uniqueness
+check and teaching hints. It is published to npm with provenance and has a single maintainer. v4 was a rewrite
+released in October 2026. See "Alternatives reconsidered" for why it was not adopted.
+
 ## Decision
 
 Write a small, typed engine in `src/sudoku/` (decided with the project owner):
@@ -49,3 +54,22 @@ licence notice is needed. Should code be copied later, its licence goes next to 
   one-off sweep of 460 puzzles (200 Beginner, 200 Medium, 60 Expert) found no puzzle without a unique solution.
 - Generation is fast (tens to a few hundred ms for Expert on a laptop); a stock of 3 per level hides it on slow
   e-ink devices.
+
+## Alternatives reconsidered (2026-12-05)
+
+Replacing this engine with sudoku-core, or copying its code, was evaluated and rejected:
+
+- **Its rating cannot express our levels.** It rates by the rank of the hardest technique plus a bump for long,
+  grinding solves. Its L6 groups X-Wing with hidden pairs and triples, and its solver tries X-Wing before hidden
+  pair. Telling Medium from Expert would still need our own rating on top of its step list.
+- **Seeded generation has no time limit.** With a seed it tries up to 500 grids (about 30 ms each on a laptop),
+  which is a risk for the Daily on slow e-ink devices.
+- **Large migration for no player-visible gain.** The board format (`(number | null)[]`) and free-form technique
+  names differ from ours. The game schema, `game.service.ts`, the generator worker, the constants and all engine
+  tests would change, and every future Daily would differ.
+- **Copying is worse than depending on it.** It ships 31 techniques where 11 are needed. The code would need a
+  rewrite to this repo's conventions plus a licence notice, and would no longer receive upstream fixes.
+
+**Revisit when** the app wants more than three levels, techniques beyond XY-Wing and Swordfish, or teaching hints
+with cell highlights. Then add sudoku-core as a pinned npm dependency behind an adapter in `src/sudoku/`, not as
+copied code.
