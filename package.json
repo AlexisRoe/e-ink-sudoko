@@ -41,7 +41,8 @@
     "lint:fix": "biome check --write .",
     "test:watch": "vitest",
     "test:changed": "vitest run --changed",
-    "e2e:install": "playwright install chromium"
+    "e2e:install": "playwright install chromium",
+    "screenshots": "UPDATE_SCREENSHOTS=1 playwright test readme-screenshots"
   },
   "dependencies": {
     "e-ink-ui-lib": "1.7.0",
