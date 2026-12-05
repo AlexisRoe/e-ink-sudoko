@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-05
+
+### Changed
+
+- Every screen's header button says **Back**; History said "Home".
+- Home, History, Settings and How to play share one screen layout (new candidate component `Screen`), so their
+  headers, padding and Back buttons are the same. All CSS selectors are BEM classes; the hidden import field
+  no longer uses hardcoded pixel sizes and is no longer an invisible tab stop.
+- Tooling:
+  - `.gitignore` keeps only what this project produces, and `biome.json` drops ignores that `.gitignore`
+    already covers.
+  - VS Code suggests the Biome and Vitest extensions.
+  - The config files are type-checked as strictly as the app (`noUncheckedIndexedAccess`, `noUnused*`).
+  - `npm run coverage` also writes `coverage/coverage-summary.json`.
+  - Dependabot updates `vitest` with `@vitest/*` and `react` with `react-dom` (and their types) in one PR.
+
 ## [1.3.3] - 2026-12-05
 
 ### Changed
@@ -258,7 +274,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...HEAD
+[1.3.4]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...v1.3.1
