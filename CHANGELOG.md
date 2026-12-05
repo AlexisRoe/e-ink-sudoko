@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
+### Added
+
+- The number picker that opens when you tap a cell disables a number once all nine of it are on the board
+  (also in notes mode), drawn in the black-and-white hatched disabled style. Erase and Close stay available.
+- ADR 0001 records why the `sudoku-core` package was not adopted as the puzzle engine.
+
 ## [1.4.0] - 2026-12-05
 
 ### Changed
@@ -288,7 +296,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...v1.4.0
 [1.3.4]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...v1.3.3
