@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+### Changed
+
+- The game menu is in two groups with a small gap between them: New game, How to play, Restart puzzle and
+  Abandon game, then Settings, Fill in all notes, Solve puzzle and Home.
+- README: new screenshots (now including the game menu and How to play) and a feature list that matches the
+  app. `npm run screenshots` retakes them from a scripted session.
+
+### Fixed
+
+- How to play no longer says the Daily is "one Medium puzzle per day, the same for everyone": its level is the
+  Daily level setting of each device, and devices with the same level get the same puzzle.
+
 ## [1.3.4] - 2026-12-05
 
 ### Changed
@@ -274,7 +288,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...v1.4.0
 [1.3.4]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...v1.3.2
