@@ -171,6 +171,7 @@ export function GameView({ gameId }: GameViewProps) {
       <NumberModal
         cell={view.modalCell}
         notesMode={view.notesMode}
+        remaining={view.remaining}
         onChoose={view.chooseInModal}
         onErase={view.eraseInModal}
         onClose={view.closeModal}

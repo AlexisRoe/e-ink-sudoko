@@ -107,6 +107,54 @@ describe("Cell-first input", () => {
     });
   });
 
+  it("disables a number in the modal once all nine of it are on the board", async () => {
+    const done = 5;
+    let game = makeGame();
+    for (let index = 0; index < CLASSIC_SOLUTION.length; index++) {
+      if (CLASSIC_PUZZLE[index] === "0" && CLASSIC_SOLUTION[index] === String(done)) {
+        game = placeNumber(game, index, done, { autoRemoveNotes: true }, TEST_NOW);
+      }
+    }
+    const { stored } = await openGame(game);
+    expect(key(done)).toHaveAccessibleName(`${done}, done`);
+
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = screen.getByRole("dialog", { name: "Number for row 1, column 3" });
+    const doneButton = within(dialog).getByRole("button", { name: String(done) });
+    expect(doneButton).toBeDisabled();
+    await userEvent.click(doneButton);
+    expect(stored().board.charAt(EMPTY.index)).toBe("0");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: String(EMPTY.solution) }));
+    expect(stored().board.charAt(EMPTY.index)).toBe(String(EMPTY.solution));
+  });
+
+  it("disables a complete number in the notes modal too", async () => {
+    const done = 5;
+    let game = makeGame();
+    for (let index = 0; index < CLASSIC_SOLUTION.length; index++) {
+      if (CLASSIC_PUZZLE[index] === "0" && CLASSIC_SOLUTION[index] === String(done)) {
+        game = placeNumber(game, index, done, { autoRemoveNotes: true }, TEST_NOW);
+      }
+    }
+    await openGame(game);
+    await userEvent.click(tool("Notes"));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = screen.getByRole("dialog", { name: "Note for row 1, column 3" });
+    expect(within(dialog).getByRole("button", { name: String(done) })).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: String(EMPTY.solution) })).toBeEnabled();
+  });
+
+  it("offers every number in the modal while none is complete", async () => {
+    await openGame();
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = screen.getByRole("dialog");
+    for (let digit = 1; digit <= 9; digit++) {
+      expect(within(dialog).getByRole("button", { name: String(digit) })).toBeEnabled();
+    }
+  });
+
   it("erases a cell from the modal", async () => {
     const game = placeNumber(makeGame(), EMPTY.index, 7, { autoRemoveNotes: true }, TEST_NOW);
     const { stored } = await openGame(game);
