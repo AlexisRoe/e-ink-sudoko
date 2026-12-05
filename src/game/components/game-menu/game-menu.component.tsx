@@ -38,8 +38,8 @@ export interface GameMenuProps {
 type MenuPage = "main" | "new-game" | "restart" | "abandon" | "solve";
 
 /**
- * The game menu: Settings, How to play, New game, Fill in all notes, Restart puzzle, Solve puzzle,
- * Abandon game and Home. New game asks for the level (and says when the current game would be
+ * The game menu in two groups split by a small gap: New game, How to play, Restart puzzle and
+ * Abandon game, then Settings, Fill in all notes, Solve puzzle and Home. New game asks for the level (and says when the current game would be
  * abandoned); Restart puzzle, Solve puzzle and Abandon game ask for confirmation.
  */
 export function GameMenu({
@@ -83,38 +83,44 @@ export function GameMenu({
       <Modal.Close aria-label="Close menu" />
       <div className="eink-game-menu__items">
         {page === "main" && (
-          <>
-            <Button.Outlined size="xl" fullWidth onClick={onSettings}>
-              Settings
-            </Button.Outlined>
-            <Button.Outlined size="xl" fullWidth onClick={onHowToPlay}>
-              How to play
-            </Button.Outlined>
-            <Button.Outlined size="xl" fullWidth onClick={() => setPage("new-game")}>
-              New game
-            </Button.Outlined>
-            {canFillNotes && (
-              <Button.Outlined size="xl" fullWidth onClick={onFillNotes}>
-                Fill in all notes
+          <div className="eink-game-menu__groups">
+            <div className="eink-game-menu__group">
+              <Button.Outlined size="xl" fullWidth onClick={() => setPage("new-game")}>
+                New game
               </Button.Outlined>
-            )}
-            {canAbandon && (
-              <>
-                <Button.Outlined size="xl" fullWidth onClick={() => setPage("restart")}>
-                  Restart puzzle
+              <Button.Outlined size="xl" fullWidth onClick={onHowToPlay}>
+                How to play
+              </Button.Outlined>
+              {canAbandon && (
+                <>
+                  <Button.Outlined size="xl" fullWidth onClick={() => setPage("restart")}>
+                    Restart puzzle
+                  </Button.Outlined>
+                  <Button.Outlined size="xl" fullWidth onClick={() => setPage("abandon")}>
+                    Abandon game
+                  </Button.Outlined>
+                </>
+              )}
+            </div>
+            <div className="eink-game-menu__group">
+              <Button.Outlined size="xl" fullWidth onClick={onSettings}>
+                Settings
+              </Button.Outlined>
+              {canFillNotes && (
+                <Button.Outlined size="xl" fullWidth onClick={onFillNotes}>
+                  Fill in all notes
                 </Button.Outlined>
+              )}
+              {canAbandon && (
                 <Button.Outlined size="xl" fullWidth onClick={() => setPage("solve")}>
                   Solve puzzle
                 </Button.Outlined>
-                <Button.Outlined size="xl" fullWidth onClick={() => setPage("abandon")}>
-                  Abandon game
-                </Button.Outlined>
-              </>
-            )}
-            <Button.Outlined size="xl" fullWidth onClick={onHome}>
-              Home
-            </Button.Outlined>
-          </>
+              )}
+              <Button.Outlined size="xl" fullWidth onClick={onHome}>
+                Home
+              </Button.Outlined>
+            </div>
+          </div>
         )}
         {page === "new-game" && (
           <>
