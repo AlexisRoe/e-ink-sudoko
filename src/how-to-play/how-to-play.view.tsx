@@ -7,7 +7,7 @@ import {
 import { exampleBoard } from "@/how-to-play/utils/how-to-play.utils";
 import { useNavigate } from "@/shared/hooks/use-navigate.hook";
 import type { Route } from "@/shared/types/navigation.types";
-import { Button, SudokuBoard, Text, Title } from "@/ui/index";
+import { Screen, SudokuBoard, Text, Title } from "@/ui/index";
 import "@/how-to-play/how-to-play.view.css";
 
 /** Props accepted by {@link HowToPlayView}. */
@@ -24,19 +24,7 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
   const navigate = useNavigate();
 
   return (
-    <main className="eink-how-to-play">
-      <header className="eink-how-to-play__header">
-        <Button.Naked
-          className="eink-how-to-play__back"
-          size="xl"
-          iconLeft="arrow-left"
-          onClick={() => navigate(returnTo)}
-        >
-          Back
-        </Button.Naked>
-        <Title size="1">How to play</Title>
-      </header>
-
+    <Screen title="How to play" onBack={() => navigate(returnTo)}>
       <section className="eink-how-to-play__section" aria-labelledby="eink-how-rules">
         <Title size="2" id="eink-how-rules">
           The rules
@@ -56,37 +44,43 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
           Using the app
         </Title>
         <dl className="eink-how-to-play__list">
-          <dt>Number first</dt>
-          <dd>
+          <dt className="eink-how-to-play__term">Number first</dt>
+          <dd className="eink-how-to-play__definition">
             Tap a number below the board to select it, then tap cells to fill them. Tap a cell with
             that number again to clear it, or the number again to deselect it.
           </dd>
-          <dt>Cell first</dt>
-          <dd>With no number selected, tap a cell and choose its number.</dd>
-          <dt>Notes</dt>
-          <dd>With Notes on, both ways add or remove small pencil marks instead.</dd>
-          <dt>Undo and Erase</dt>
-          <dd>
+          <dt className="eink-how-to-play__term">Cell first</dt>
+          <dd className="eink-how-to-play__definition">
+            With no number selected, tap a cell and choose its number.
+          </dd>
+          <dt className="eink-how-to-play__term">Notes</dt>
+          <dd className="eink-how-to-play__definition">
+            With Notes on, both ways add or remove small pencil marks instead.
+          </dd>
+          <dt className="eink-how-to-play__term">Undo and Erase</dt>
+          <dd className="eink-how-to-play__definition">
             Undo reverts your last move, as often as you like, and Redo brings it back. Erase clears
             the selected cell.
           </dd>
-          <dt>Hints</dt>
-          <dd>
+          <dt className="eink-how-to-play__term">Hints</dt>
+          <dd className="eink-how-to-play__definition">
             A hint reveals the next cell you could deduce, underlined and locked, and the header
             names the technique that finds it. You have 3 per game.
           </dd>
-          <dt>Show errors</dt>
-          <dd>
+          <dt className="eink-how-to-play__term">Show errors</dt>
+          <dd className="eink-how-to-play__definition">
             In Settings, turn on Show errors to invert wrong numbers, or Show conflicts to strike
             through numbers that repeat in a row, column or box.
           </dd>
-          <dt>Menu</dt>
-          <dd>
+          <dt className="eink-how-to-play__term">Menu</dt>
+          <dd className="eink-how-to-play__definition">
             Fill in all notes writes every possible pencil mark at once. Restart puzzle starts over;
             time, mistakes and hints used stay.
           </dd>
-          <dt>The Daily</dt>
-          <dd>One Medium puzzle per day, the same for everyone. It can be completed once a day.</dd>
+          <dt className="eink-how-to-play__term">The Daily</dt>
+          <dd className="eink-how-to-play__definition">
+            One Medium puzzle per day, the same for everyone. It can be completed once a day.
+          </dd>
         </dl>
       </section>
 
@@ -97,8 +91,8 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
         <dl className="eink-how-to-play__list">
           {TIPS.map((tip) => (
             <div key={tip.title}>
-              <dt>{tip.title}</dt>
-              <dd>{tip.text}</dd>
+              <dt className="eink-how-to-play__term">{tip.title}</dt>
+              <dd className="eink-how-to-play__definition">{tip.text}</dd>
             </div>
           ))}
         </dl>
@@ -115,6 +109,6 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
           />
         </div>
       </section>
-    </main>
+    </Screen>
   );
 }

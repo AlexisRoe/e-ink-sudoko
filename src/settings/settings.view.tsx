@@ -13,7 +13,7 @@ import { useNavigate } from "@/shared/hooks/use-navigate.hook";
 import type { Route } from "@/shared/types/navigation.types";
 import { formatDateTime } from "@/shared/utils/date.utils";
 import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
-import { Button, Modal, Select, Text, Title, Toggle } from "@/ui/index";
+import { Button, Modal, Screen, Select, Text, Title, Toggle } from "@/ui/index";
 import "@/settings/settings.view.css";
 
 /** Props accepted by {@link SettingsView}. */
@@ -44,19 +44,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
   };
 
   return (
-    <main className="eink-settings">
-      <header className="eink-settings__header">
-        <Button.Naked
-          className="eink-settings__back"
-          size="xl"
-          iconLeft="arrow-left"
-          onClick={() => navigate(returnTo)}
-        >
-          Back
-        </Button.Naked>
-        <Title size="1">Settings</Title>
-      </header>
-
+    <Screen title="Settings" onBack={() => navigate(returnTo)}>
       <section className="eink-settings__section" aria-label="Preferences">
         {TOGGLE_SETTING_KEYS.map((key) => (
           <div key={key} className="eink-settings__setting">
@@ -97,7 +85,7 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
           ref={fileInput}
           type="file"
           accept="application/json,.json"
-          className="eink-settings__file-input"
+          hidden
           aria-label="Backup file to import"
           onChange={chooseImportFile}
         />
@@ -114,20 +102,20 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
         </Title>
         <dl className="eink-settings__about">
           <div>
-            <dt>Name</dt>
-            <dd>{APP_NAME}</dd>
+            <dt className="eink-settings__about-label">Name</dt>
+            <dd className="eink-settings__about-value">{APP_NAME}</dd>
           </div>
           <div>
-            <dt>Version</dt>
-            <dd>{APP_VERSION}</dd>
+            <dt className="eink-settings__about-label">Version</dt>
+            <dd className="eink-settings__about-value">{APP_VERSION}</dd>
           </div>
           <div>
-            <dt>Commit</dt>
-            <dd>{APP_COMMIT}</dd>
+            <dt className="eink-settings__about-label">Commit</dt>
+            <dd className="eink-settings__about-value">{APP_COMMIT}</dd>
           </div>
           <div>
-            <dt>Built</dt>
-            <dd>{formatDateTime(APP_BUILD_TIME)}</dd>
+            <dt className="eink-settings__about-label">Built</dt>
+            <dd className="eink-settings__about-value">{formatDateTime(APP_BUILD_TIME)}</dd>
           </div>
         </dl>
       </section>
@@ -149,6 +137,6 @@ export function SettingsView({ returnTo }: SettingsViewProps) {
       </Modal>
 
       <RefreshScreen active={refreshing} onDone={stopRefreshing} />
-    </main>
+    </Screen>
   );
 }

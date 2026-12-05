@@ -204,12 +204,13 @@ export function SudokuBoard({
                 ["eink-sudoku-board__cell--box-right", col % BOX === BOX - 1 && col < SIZE - 1],
                 ["eink-sudoku-board__cell--box-bottom", row % BOX === BOX - 1 && row < SIZE - 1],
               );
-              const frame = flags.selected ? "selected" : highlighted ? "highlighted" : null;
-              const frameElement = frame && (
+              const frameElement = (flags.selected || highlighted) && (
                 <span
                   aria-hidden="true"
                   className={cx(
-                    `eink-sudoku-board__frame eink-sudoku-board__frame--${frame}`,
+                    "eink-sudoku-board__frame",
+                    ["eink-sudoku-board__frame--selected", flags.selected],
+                    ["eink-sudoku-board__frame--highlighted", !flags.selected && highlighted],
                     ["eink-sudoku-board__frame--box-top", row % BOX === 0],
                     ["eink-sudoku-board__frame--box-left", col % BOX === 0],
                     ["eink-sudoku-board__frame--box-right", col % BOX === BOX - 1],
