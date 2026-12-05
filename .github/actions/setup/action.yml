@@ -1,0 +1,33 @@
+# Shared setup for every job that runs npm scripts: Node.js from .nvmrc, then the dependencies from the
+# lockfile. node_modules is cached per OS, architecture, Node version and lockfile, so a job with an unchanged
+# lockfile skips `npm ci`; on a cache miss it installs from the lockfile and the cache is saved after the job.
+# Jobs that verify the installed packages themselves pass `cache-node-modules: "false"` and always install fresh.
+# Callers check out the repository first (with persist-credentials: false); this action needs no token.
+name: Set up Node.js and dependencies
+description: Node.js from .nvmrc and dependencies from package-lock.json, restored from cache when unchanged.
+
+inputs:
+  cache-node-modules:
+    description: Restore node_modules from the cache instead of running npm ci ("true" or "false").
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      id: node
+      with:
+        node-version-file: .nvmrc
+        cache: ${{ inputs.cache-node-modules != 'true' && 'npm' || '' }}
+    - name: Restore node_modules
+      if: inputs.cache-node-modules == 'true'
+      id: modules
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+    - name: Install dependencies from the lockfile
+      if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci

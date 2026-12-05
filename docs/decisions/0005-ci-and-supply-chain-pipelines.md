@@ -32,6 +32,14 @@ Each concern gets its own workflow, so every check is a separate status that can
   artifact instead of building again (`E2E_PREBUILT=1`), restores Chromium from a cache keyed on the
   Playwright version, and uploads traces and the HTML report when it fails. The job keeps its name, so the
   required check `Playwright` is unchanged.
+- Every job that runs npm scripts sets up through one composite action, `.github/actions/setup` (amended
+  2026-12-05), referenced with the self-repository syntax `$/.github/actions/setup` so it always runs from the
+  commit under test. It installs Node.js from `.nvmrc` and restores `node_modules` from a cache keyed on OS,
+  architecture, Node version and the hash of `package-lock.json`; only on a cache miss does it run `npm ci`.
+  The cache is written by the job that missed and is scoped by GitHub to its branch (main's cache is readable
+  by PRs, a PR's cache never by main). The `npm audit and signatures` job verifies the installed packages, so it
+  passes `cache-node-modules: "false"` and always installs fresh from the lockfile. The jobs stay separate, so
+  the required checks are unchanged.
 - zizmor is pinned to an exact version and fails the job on any finding. An intended exception is suppressed
   inline, with a reason.
 - Dependabot proposes npm and GitHub Actions updates weekly, grouped by minor and patch. It waits 7 days after a
