@@ -43,6 +43,7 @@ export function createGame({ id, generated, dailyDate, settings, now }: NewGameI
     elapsedMs: 0,
     hintsUsed: 0,
     mistakes: 0,
+    wrongDigits: new Array<number>(CELL_COUNT).fill(0),
     settingsSnapshot: { ...settings },
     createdAt: now,
     updatedAt: now,
@@ -168,8 +169,9 @@ export interface PlaceOptions {
 /**
  * Places a digit in a cell, the same for number-first and cell-first input. If the cell already holds
  * that digit, it is cleared instead. Placing also clears the cell's notes, optionally removes the
- * digit from related notes, counts a mistake when the digit differs from the solution, and completes
- * the game when the board matches the solution.
+ * digit from related notes, counts a mistake when the digit differs from the solution (once per
+ * wrong digit and cell, see `GameRecord.mistakes`), and completes the game when the board matches
+ * the solution.
  * Returns the game unchanged for locked cells (givens, hints) or finished games.
  *
  * @param digit - 1–9.
@@ -193,8 +195,13 @@ export function placeNumber(
   }
   setCell(draft, cell, digit, 0);
   if (options.autoRemoveNotes) removeNoteFromPeers(draft, cell, digit);
-  const isMistake = game.solution.charAt(cell) !== String(digit);
-  return commit(game, draft, "place", now, { mistakes: game.mistakes + (isMistake ? 1 : 0) });
+  const counted = game.wrongDigits[cell] ?? 0;
+  const isNewMistake =
+    game.solution.charAt(cell) !== String(digit) && (counted & digitBit(digit)) === 0;
+  if (!isNewMistake) return commit(game, draft, "place", now);
+  const wrongDigits = game.wrongDigits.slice();
+  wrongDigits[cell] = counted | digitBit(digit);
+  return commit(game, draft, "place", now, { mistakes: game.mistakes + 1, wrongDigits });
 }
 
 /**

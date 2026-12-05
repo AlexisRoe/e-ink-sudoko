@@ -69,6 +69,7 @@ describe("createGame", () => {
       finishedAt: null,
     });
     expect(game.notes).toHaveLength(81);
+    expect(game.wrongDigits).toEqual(new Array(81).fill(0));
     expect(game.settingsSnapshot).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -109,6 +110,37 @@ describe("placeNumber", () => {
     let game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
     game = placeNumber(game, EMPTY_CELL, solutionAt(EMPTY_CELL), AUTO, NOW);
     expect(game.mistakes).toBe(1);
+  });
+
+  it.each([
+    [
+      "after correcting it",
+      (game: GameRecord) => placeNumber(game, EMPTY_CELL, solutionAt(EMPTY_CELL), AUTO, NOW),
+    ],
+    ["after erasing it", (game: GameRecord) => eraseCell(game, EMPTY_CELL, NOW)],
+    ["after undoing it", (game: GameRecord) => undoMove(game, NOW)],
+    ["after restarting the puzzle", (game: GameRecord) => restartGame(game, NOW)],
+  ])("counts the same wrong digit in the same cell only once, even %s", (_, removeIt) => {
+    let game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    game = removeIt(game);
+    game = placeNumber(game, EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    expect(game.board.charAt(EMPTY_CELL)).toBe(String(wrongAt(EMPTY_CELL)));
+    expect(game.mistakes).toBe(1);
+  });
+
+  it("counts another wrong digit in the same cell and the same wrong digit in another cell", () => {
+    let game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    game = placeNumber(game, EMPTY_CELL, wrongAt(EMPTY_CELL) + 1, AUTO, NOW);
+    expect(game.mistakes).toBe(2);
+    game = placeNumber(game, 3, wrongAt(EMPTY_CELL), AUTO, NOW);
+    expect(game.mistakes).toBe(3);
+  });
+
+  it("remembers which wrong digits were counted, but not correct ones", () => {
+    let game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    game = placeNumber(game, 3, solutionAt(3), AUTO, NOW);
+    expect(game.wrongDigits[EMPTY_CELL]).toBe(digitBit(wrongAt(EMPTY_CELL)));
+    expect(game.wrongDigits[3]).toBe(0);
   });
 
   it("removes the digit from related notes when auto-remove is on", () => {
