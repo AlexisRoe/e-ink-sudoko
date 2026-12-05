@@ -1,7 +1,9 @@
 import { AutoSolvedPanel } from "@/game/components/auto-solved-panel/auto-solved-panel.component";
+import { CheckBoardModal } from "@/game/components/check-board-modal/check-board-modal.component";
 import { FinishPanel } from "@/game/components/finish-panel/finish-panel.component";
 import { GameMenu } from "@/game/components/game-menu/game-menu.component";
 import { NumberModal } from "@/game/components/number-modal/number-modal.component";
+import { BOARD_FULL_UNSOLVED_MESSAGE } from "@/game/constants/game.constants";
 import { useGameScreen } from "@/game/hooks/use-game-screen.hook";
 import { Button, NumberPad, SudokuBoard, Text } from "@/ui/index";
 import "@/game/game.view.css";
@@ -16,7 +18,7 @@ export interface GameViewProps {
  * The game screen (portrait, top to bottom): header with level (or "Notes mode" while notes mode is
  * on, together with a dashed board border) and menu, the board, the number row and the tool row
  * (Undo, Redo, Erase, Notes, Hint; Notes and Hint only when enabled in the settings). There is no visible
- * timer. Once solved, the controls are replaced by the finish panel; after "Solve puzzle" the board
+ * timer. A full board with a wrong number says so above the number row. Once solved, the controls are replaced by the finish panel; after "Solve puzzle" the board
  * stays for inspection with the starting numbers inverted, and the controls are replaced by the
  * auto-solved panel.
  */
@@ -87,6 +89,7 @@ export function GameView({ gameId }: GameViewProps) {
         />
       ) : (
         <>
+          {screen.boardFullUnsolved && <Text role="status">{BOARD_FULL_UNSOLVED_MESSAGE}</Text>}
           <NumberPad
             label="Numbers"
             remaining={view.remaining}
@@ -176,6 +179,7 @@ export function GameView({ gameId }: GameViewProps) {
         onErase={view.eraseInModal}
         onClose={view.closeModal}
       />
+      <CheckBoardModal result={screen.checkResult} onClose={screen.closeCheck} />
       <GameMenu
         open={screen.menuOpen}
         canAbandon={playable}
@@ -188,6 +192,7 @@ export function GameView({ gameId }: GameViewProps) {
         onAbandon={screen.abandon}
         onSolve={screen.solve}
         onRestart={screen.restart}
+        onCheckBoard={screen.checkBoard}
         onFillNotes={screen.fillNotes}
         onHome={screen.goHome}
       />

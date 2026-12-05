@@ -1,4 +1,4 @@
-import type { GameStatus, MoveType } from "@/game/types/game.types";
+import type { CheckResult, GameStatus, MoveType } from "@/game/types/game.types";
 
 /** Every game status, for validation. */
 export const GAME_STATUSES = [
@@ -39,3 +39,24 @@ export const STATUS_LABELS: Readonly<Record<GameStatus, string>> = {
 
 /** Header text after a hint that no known technique explains (the solution value was revealed). */
 export const REVEALED_HINT_LABEL = "Hint: revealed";
+
+/** Title of the finish panel once the player solved the puzzle. */
+export const FINISH_TITLE = "Well done!";
+
+/** Congratulation line of the finish panel under its title. */
+export const FINISH_MESSAGE = "You solved the puzzle.";
+
+/** Added to the congratulation when the game is the fastest of its level. */
+export const NEW_BEST_TIME_LABEL = "New best time";
+
+/** Shown under the board while every cell is filled but the board is not the solution. */
+export const BOARD_FULL_UNSOLVED_MESSAGE = "The board is full but not solved yet.";
+
+/** Title of the "Check board" menu action and of the modal with its result. */
+export const CHECK_BOARD_TITLE = "Check board";
+
+/** What "Check board" says for each result; it never says where a wrong number is. */
+export const CHECK_BOARD_MESSAGES: Readonly<Record<CheckResult, string>> = {
+  good: "Looks good so far.",
+  bad: "Something is not right yet.",
+};

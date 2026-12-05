@@ -537,7 +537,8 @@ describe("Completion", () => {
 
     expect(stored().status).toBe("completed");
     expect(stored().finishedAt).not.toBeNull();
-    const panel = screen.getByRole("region", { name: /Solved/ });
+    const panel = screen.getByRole("region", { name: "Well done!" });
+    expect(panel).toHaveTextContent("You solved the puzzle.");
     expect(panel).toHaveTextContent("Beginner");
     expect(panel).toHaveTextContent("2:05");
     expect(panel).toHaveTextContent("Hints used0");
@@ -552,7 +553,7 @@ describe("Completion", () => {
   it("offers a new game of the same level and Home", async () => {
     const { services } = await openGame(makeCompletedGame({ level: "expert" }));
     await userEvent.click(
-      within(screen.getByRole("region", { name: /Solved/ })).getByRole("button", {
+      within(screen.getByRole("region", { name: /Well done/ })).getByRole("button", {
         name: "New game",
       }),
     );
@@ -570,7 +571,97 @@ describe("Completion", () => {
   it("does not claim a new best time when slower than before", async () => {
     const earlier = makeCompletedGame({ elapsedMs: 10_000 });
     await openGame(makeCompletedGame({ elapsedMs: 60_000 }), { games: [earlier] });
-    expect(screen.getByRole("region", { name: /Solved/ })).not.toHaveTextContent("New best time");
+    expect(screen.getByRole("region", { name: /Well done/ })).not.toHaveTextContent(
+      "New best time",
+    );
+  });
+});
+
+describe("Full board that is not solved", () => {
+  /** A game whose board is full except the empty cell, all correct. */
+  function almostSolved(): GameRecord {
+    let game = makeGame();
+    for (let i = 0; i < 81; i++) {
+      if (i !== EMPTY.index && CLASSIC_PUZZLE.charAt(i) === "0") {
+        game = placeNumber(
+          game,
+          i,
+          Number(CLASSIC_SOLUTION.charAt(i)),
+          { autoRemoveNotes: true },
+          TEST_NOW,
+        );
+      }
+    }
+    return game;
+  }
+
+  it("says so and keeps the controls, then finishes once the number is fixed", async () => {
+    const { stored } = await openGame(almostSolved());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await userEvent.click(key(EMPTY.wrong));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(screen.getByRole("status")).toHaveTextContent("The board is full but not solved yet.");
+    expect(stored().status).toBe("in_progress");
+    expect(stored().mistakes).toBe(1);
+    expect(tool("Erase")).toBeEnabled();
+
+    await userEvent.click(key(EMPTY.solution));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    expect(screen.queryByText("The board is full but not solved yet.")).not.toBeInTheDocument();
+    expect(stored().status).toBe("completed");
+    expect(stored().mistakes).toBe(1);
+    expect(screen.getByRole("region", { name: "Well done!" })).toBeInTheDocument();
+  });
+});
+
+describe("Check board", () => {
+  const openCheck = async () => {
+    await userEvent.click(tool("Menu"));
+    await userEvent.click(
+      within(screen.getByRole("dialog", { name: "Menu" })).getByRole("button", {
+        name: "Check board",
+      }),
+    );
+    return screen.getByRole("dialog", { name: "Check board" });
+  };
+
+  it("says the board looks good when every number is right, and Continue returns to the game", async () => {
+    const { stored } = await openGame();
+    await userEvent.click(key(EMPTY.solution));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const before = stored();
+    const dialog = await openCheck();
+    expect(dialog).toHaveTextContent("Looks good so far.");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(stored()).toEqual(before);
+  });
+
+  it("says something is wrong without showing where or counting a mistake", async () => {
+    const { stored } = await openGame(makeGame(), { settings: { showErrors: false } });
+    await userEvent.click(key(EMPTY.wrong));
+    await userEvent.click(cell(EMPTY.row, EMPTY.col));
+    const dialog = await openCheck();
+    expect(dialog).toHaveTextContent("Something is not right yet.");
+    expect(dialog).not.toHaveTextContent(/row|column/i);
+    expect(stored().mistakes).toBe(1);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(stored().mistakes).toBe(1);
+  });
+
+  it.each([
+    ["completed", makeCompletedGame()],
+    ["abandoned", makeGame({ status: "abandoned" })],
+  ])("is not offered for a %s game", async (_, game) => {
+    await openGame(game);
+    await userEvent.click(tool("Menu"));
+    expect(
+      within(screen.getByRole("dialog", { name: "Menu" })).queryByRole("button", {
+        name: "Check board",
+      }),
+    ).toBeNull();
   });
 });
 
@@ -583,7 +674,7 @@ describe("Menu", () => {
     await openMenu();
     const groups = [
       ["New game", "How to play", "Restart puzzle", "Abandon game"],
-      ["Settings", "Fill in all notes", "Solve puzzle", "Home"],
+      ["Settings", "Check board", "Fill in all notes", "Solve puzzle", "Home"],
     ];
     const buttons = within(menu())
       .getAllByRole("button")

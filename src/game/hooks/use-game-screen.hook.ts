@@ -2,8 +2,9 @@ import { useCallback, useState } from "react";
 import { REVEALED_HINT_LABEL } from "@/game/constants/game.constants";
 import { type UseGameReturn, useGame } from "@/game/hooks/use-game.hook";
 import { useStartGame } from "@/game/hooks/use-start-game.hook";
+import { boardLooksGood, isBoardFull } from "@/game/services/game.service";
 import { useGameStore } from "@/game/store/game-store.context";
-import type { GameRecord } from "@/game/types/game.types";
+import type { CheckResult, GameRecord } from "@/game/types/game.types";
 import { useNavigate } from "@/shared/hooks/use-navigate.hook";
 import { isNewBestTime } from "@/stats/services/stats.service";
 import { LEVEL_LABELS, TECHNIQUE_LABELS } from "@/sudoku/constants/sudoku.constants";
@@ -25,6 +26,17 @@ export interface UseGameScreenReturn {
   autoSolved: boolean;
   /** Whether the game still takes input (it is in progress). */
   playable: boolean;
+  /**
+   * Whether every cell is filled but the board is not the solution; the game stays in progress and
+   * the screen says so, so the player knows something still needs fixing.
+   */
+  boardFullUnsolved: boolean;
+  /** Result of the last "Check board", shown in a modal; `null` while that modal is closed. */
+  checkResult: CheckResult | null;
+  /** Closes the menu and checks the board against the solution without changing the game. */
+  checkBoard: () => void;
+  /** Closes the "Check board" modal. */
+  closeCheck: () => void;
   /** Whether this completed game is the fastest of its level; `false` for unfinished games. */
   newBest: boolean;
   /** Whether the game menu is shown. */
@@ -78,8 +90,8 @@ function titleOf(
 
 /**
  * Everything the game screen shows and does: the board (see `useGame`), the header text, which
- * panel replaces the controls once the game is over, and the menu actions (new game, solve,
- * abandon, navigation). Abandon and solve are saved immediately, with the play time counted until then.
+ * panel replaces the controls once the game is over (and whether a full board still has a wrong
+ * number), and the menu actions (new game, check board, solve, abandon, navigation). Abandon and solve are saved immediately, with the play time counted until then.
  *
  * @example
  * const screen = useGameScreen(gameId);
@@ -97,9 +109,11 @@ export function useGameScreen(gameId: string): UseGameScreenReturn {
   const navigate = useNavigate();
   const { startGame, needsConfirmation, preparing, failed } = useStartGame();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [checkResult, setCheckResult] = useState<CheckResult | null>(null);
   const { game } = play;
   const here = { name: "game", gameId } as const;
   const completed = game?.status === "completed";
+  const playable = game?.status === "in_progress";
 
   const newGame = useCallback(
     (level: Level) => {
@@ -114,7 +128,14 @@ export function useGameScreen(gameId: string): UseGameScreenReturn {
     title: titleOf(game, play.notesMode, play.hintTechnique),
     completed,
     autoSolved: game?.status === "auto_solved",
-    playable: game?.status === "in_progress",
+    playable,
+    boardFullUnsolved: playable && game !== undefined && isBoardFull(game),
+    checkResult,
+    checkBoard: () => {
+      setMenuOpen(false);
+      if (game) setCheckResult(boardLooksGood(game) ? "good" : "bad");
+    },
+    closeCheck: () => setCheckResult(null),
     newBest,
     menuOpen,
     openMenu: () => setMenuOpen(true),

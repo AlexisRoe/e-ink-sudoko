@@ -3,12 +3,14 @@ import {
   abandonGame,
   addElapsed,
   autoSolveGame,
+  boardLooksGood,
   canTakeHint,
   conflictCells,
   createGame,
   eraseCell,
   fillAllNotes,
   hintsRemaining,
+  isBoardFull,
   isLockedCell,
   placedCount,
   placeNumber,
@@ -593,5 +595,55 @@ describe("takeHint technique", () => {
   it("names no technique when no hint was given", () => {
     const finished = abandonGame(newGame(), NOW);
     expect(takeHint(finished, DEFAULT_SETTINGS, NOW).technique).toBeNull();
+  });
+});
+
+/** The classic solution with one cell replaced by `value`. */
+const solutionWith = (cell: number, value: string) =>
+  CLASSIC_SOLUTION.slice(0, cell) + value + CLASSIC_SOLUTION.slice(cell + 1);
+
+describe("isBoardFull", () => {
+  it("is false for the starting board", () => {
+    expect(isBoardFull(newGame())).toBe(false);
+  });
+
+  it("is true for the solved board", () => {
+    expect(isBoardFull({ ...newGame(), board: CLASSIC_SOLUTION })).toBe(true);
+  });
+
+  it("is true for a full board with a wrong number", () => {
+    const board = solutionWith(EMPTY_CELL, String(wrongAt(EMPTY_CELL)));
+    expect(isBoardFull({ ...newGame(), board })).toBe(true);
+  });
+
+  it.each([0, 40, 80])("is false when only cell %i is empty", (cell) => {
+    expect(isBoardFull({ ...newGame(), board: solutionWith(cell, "0") })).toBe(false);
+  });
+});
+
+describe("boardLooksGood", () => {
+  it("looks good on the starting board (empty cells are fine)", () => {
+    expect(boardLooksGood(newGame())).toBe(true);
+  });
+
+  it("looks good with correct numbers placed", () => {
+    const game = placeNumber(newGame(), EMPTY_CELL, solutionAt(EMPTY_CELL), AUTO, NOW);
+    expect(boardLooksGood(game)).toBe(true);
+  });
+
+  it("looks good on the solved board", () => {
+    expect(boardLooksGood({ ...newGame(), board: CLASSIC_SOLUTION })).toBe(true);
+  });
+
+  it("does not look good with one wrong number", () => {
+    const game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    expect(boardLooksGood(game)).toBe(false);
+  });
+
+  it("does not change the game or count a mistake", () => {
+    const game = placeNumber(newGame(), EMPTY_CELL, wrongAt(EMPTY_CELL), AUTO, NOW);
+    const before = structuredClone(game);
+    boardLooksGood(game);
+    expect(game).toEqual(before);
   });
 });

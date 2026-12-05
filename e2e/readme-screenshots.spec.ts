@@ -44,7 +44,7 @@ async function finishGame(page: Page, minutes: number) {
   await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();
   await play(page, minutes);
   await solveWithNumberFirst(page, await readOpenGame(page));
-  await expect(page.getByRole("region", { name: /Solved/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Well done/ })).toBeVisible();
   await page.getByRole("button", { name: "Home", exact: true }).click();
 }
 

@@ -78,9 +78,11 @@ for (const viewport of PORTRAIT_VIEWPORTS) {
       await startGame(page);
       await page.getByRole("button", { name: "Menu", exact: true }).click();
       const entries = page.getByRole("dialog", { name: "Menu" }).getByRole("button");
-      await expect(entries).toHaveCount(9); // the eight entries and Close
+      await expect(entries).toHaveCount(10); // the nine entries and Close
       for (const entry of await entries.all()) {
-        await entry.scrollIntoViewIfNeeded();
+        // Centring instead of scrollIntoViewIfNeeded: the modal sits at a fractional offset, and
+        // "if needed" stops scrolling a fraction of a pixel short of showing the last entry fully.
+        await entry.evaluate((element) => element.scrollIntoView({ block: "center" }));
         await expect(entry).toBeInViewport({ ratio: 1 });
       }
     });

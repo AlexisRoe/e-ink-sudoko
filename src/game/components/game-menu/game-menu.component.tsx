@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CHECK_BOARD_TITLE } from "@/game/constants/game.constants";
 import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
 import type { Level } from "@/sudoku/types/sudoku.types";
 import { Button, Modal, Text } from "@/ui/index";
@@ -8,7 +9,7 @@ import "@/game/components/game-menu/game-menu.component.css";
 export interface GameMenuProps {
   /** Whether the menu is shown; it always opens on its main page. */
   open: boolean;
-  /** Whether the current game can still be restarted, abandoned or solved (it is in progress). */
+  /** Whether the current game can still be restarted, abandoned, checked or solved (it is in progress). */
   canAbandon: boolean;
   /** Whether "Fill in all notes" is offered (notes are turned on and the game is in progress). */
   canFillNotes: boolean;
@@ -28,6 +29,8 @@ export interface GameMenuProps {
   onSolve: () => void;
   /** Starts the puzzle over from its starting numbers ("Restart puzzle", after confirmation). */
   onRestart: () => void;
+  /** Checks whether the board looks good so far ("Check board", read-only, so no confirmation). */
+  onCheckBoard: () => void;
   /** Fills in every possible pencil mark ("Fill in all notes", undoable, so no confirmation). */
   onFillNotes: () => void;
   /** Returns to the home screen. */
@@ -39,8 +42,8 @@ type MenuPage = "main" | "new-game" | "restart" | "abandon" | "solve";
 
 /**
  * The game menu in two groups split by a small gap: New game, How to play, Restart puzzle and
- * Abandon game, then Settings, Fill in all notes, Solve puzzle and Home. New game asks for the level (and says when the current game would be
- * abandoned); Restart puzzle, Solve puzzle and Abandon game ask for confirmation.
+ * Abandon game, then Settings, Check board, Fill in all notes, Solve puzzle and Home. New game asks
+ * for the level (and says when the current game would be abandoned); Restart puzzle, Solve puzzle and Abandon game ask for confirmation.
  */
 export function GameMenu({
   open,
@@ -54,6 +57,7 @@ export function GameMenu({
   onAbandon,
   onSolve,
   onRestart,
+  onCheckBoard,
   onFillNotes,
   onHome,
 }: GameMenuProps) {
@@ -106,6 +110,11 @@ export function GameMenu({
               <Button.Outlined size="xl" fullWidth onClick={onSettings}>
                 Settings
               </Button.Outlined>
+              {canAbandon && (
+                <Button.Outlined size="xl" fullWidth onClick={onCheckBoard}>
+                  {CHECK_BOARD_TITLE}
+                </Button.Outlined>
+              )}
               {canFillNotes && (
                 <Button.Outlined size="xl" fullWidth onClick={onFillNotes}>
                   Fill in all notes
