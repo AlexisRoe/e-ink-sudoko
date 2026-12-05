@@ -6,6 +6,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-05
+
+### Fixed
+
+- Placing the same wrong number in the same cell again (after erasing, undoing or restarting) no longer counts
+  another mistake. Each wrong number counts once per cell.
+
+### Changed
+
+- Saved games remember which wrong numbers were already counted (schema version 4). Older games and backups
+  are upgraded on load with none counted; their mistake counts are kept.
+
 ## [1.3.1] - 2026-12-04
 
 ### Fixed
@@ -237,7 +249,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...v1.2.2
