@@ -187,7 +187,8 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
 
 #### Menu (modal)
 
-Settings · How to play · New game · Fill in all notes · Restart puzzle · Solve puzzle · Abandon game · Home.
+Two groups, set apart by a small gap: New game · How to play · Restart puzzle · Abandon game, then
+Settings · Fill in all notes · Solve puzzle · Home.
 
 - **Fill in all notes** (only with the Notes setting on) writes every possible pencil mark into every empty cell,
   replacing the notes there. It is one move: a single Undo takes it back.

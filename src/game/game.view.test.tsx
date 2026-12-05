@@ -530,22 +530,23 @@ describe("Menu", () => {
   const openMenu = () => userEvent.click(tool("Menu"));
   const menu = () => screen.getByRole("dialog", { name: "Menu" });
 
-  it("lists Settings, How to play, New game, the game actions and Home", async () => {
+  it("lists the game actions first, then a second group ending with Home", async () => {
     await openGame();
     await openMenu();
-    const names = [
-      "Settings",
-      "How to play",
-      "New game",
-      "Fill in all notes",
-      "Restart puzzle",
-      "Solve puzzle",
-      "Abandon game",
-      "Home",
+    const groups = [
+      ["New game", "How to play", "Restart puzzle", "Abandon game"],
+      ["Settings", "Fill in all notes", "Solve puzzle", "Home"],
     ];
-    for (const name of names) {
-      expect(within(menu()).getByRole("button", { name })).toBeInTheDocument();
+    const buttons = within(menu())
+      .getAllByRole("button")
+      .filter((button) => button.getAttribute("aria-label") !== "Close menu");
+    expect(buttons.map((button) => button.textContent)).toEqual(groups.flat());
+    const groupOf = (name: string) =>
+      within(menu()).getByRole("button", { name }).closest(".eink-game-menu__group");
+    for (const group of groups) {
+      for (const name of group) expect(groupOf(name)).toBe(groupOf(group[0] ?? ""));
     }
+    expect(groupOf("New game")).not.toBe(groupOf("Settings"));
   });
 
   it("Fill in all notes writes every candidate as pencil marks, undone in one step", async () => {

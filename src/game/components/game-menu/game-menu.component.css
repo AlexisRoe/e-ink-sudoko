@@ -4,6 +4,19 @@
   gap: var(--eink-size-8);
 }
 
+/* The two groups of the main page, set apart by a gap twice the one between their buttons. */
+.eink-game-menu__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-16);
+}
+
+.eink-game-menu__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eink-size-8);
+}
+
 /* A tap target of at least 48px; the lib's naked button has no vertical padding. */
 .eink-game-menu__back {
   min-block-size: var(--eink-size-48);
