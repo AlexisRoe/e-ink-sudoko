@@ -139,6 +139,13 @@ describe("History screen", () => {
     for (const cell of cells) expect(cell).toHaveClass("eink-heatmap__cell--level-0");
   });
 
+  it("returns home with Back, like the other screens", async () => {
+    await openHistory();
+    expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+  });
+
   it("shows an empty state without games", async () => {
     await renderApp();
     await userEvent.click(screen.getByRole("button", { name: "History" }));

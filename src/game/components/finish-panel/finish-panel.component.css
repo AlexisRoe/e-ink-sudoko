@@ -13,12 +13,12 @@
   margin: 0;
 }
 
-.eink-finish-panel__facts dt {
+.eink-finish-panel__fact-label {
   font-size: var(--eink-size-12);
   text-transform: uppercase;
 }
 
-.eink-finish-panel__facts dd {
+.eink-finish-panel__fact-value {
   margin: 0;
   font-size: var(--eink-size-24);
   font-weight: 700;

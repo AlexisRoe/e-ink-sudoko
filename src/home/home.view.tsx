@@ -1,7 +1,7 @@
 import { GameResult } from "@/game/components/game-result/game-result.component";
 import { useHome } from "@/home/hooks/use-home.hook";
 import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
-import { Button, Modal, Text, Title } from "@/ui/index";
+import { Button, Modal, Screen, Text, Title } from "@/ui/index";
 import "@/home/home.view.css";
 
 /**
@@ -13,24 +13,17 @@ export function HomeView() {
   const { continueGame, daily, streaks } = home;
 
   return (
-    <main className="eink-home">
-      <header className="eink-home__header">
-        <Text as="span" className="eink-home__date">
-          {home.dateLabel}
-        </Text>
-        <Title size="1">Sudoblo</Title>
-      </header>
-
+    <Screen title="Sudoblo" kicker={home.dateLabel}>
       <section className="eink-home__stats" aria-label="Streaks">
-        <div>
+        <div className="eink-home__stat">
           <span className="eink-home__stat-value">{streaks.current}</span>
           <span className="eink-home__stat-label">Day streak</span>
         </div>
-        <div>
+        <div className="eink-home__stat">
           <span className="eink-home__stat-value">{streaks.best}</span>
           <span className="eink-home__stat-label">Best streak</span>
         </div>
-        <div>
+        <div className="eink-home__stat">
           <span className="eink-home__stat-value">{home.dailyStreak}</span>
           <span className="eink-home__stat-label">Daily streak</span>
         </div>
@@ -94,7 +87,7 @@ export function HomeView() {
         ) : (
           <ol className="eink-home__results">
             {home.results.map((game) => (
-              <li key={game.id}>
+              <li key={game.id} className="eink-home__result">
                 <GameResult game={game} dateOf="finishedAt" />
               </li>
             ))}
@@ -127,6 +120,6 @@ export function HomeView() {
         <Modal.CloseButton className="eink-home__dialog-button">Cancel</Modal.CloseButton>
         <Modal.ActionButton className="eink-home__dialog-button">Start new game</Modal.ActionButton>
       </Modal>
-    </main>
+    </Screen>
   );
 }

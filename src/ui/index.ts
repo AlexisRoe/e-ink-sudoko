@@ -23,5 +23,7 @@ export {
 } from "e-ink-ui-lib";
 export type { NumberPadProps } from "@/ui/candidates/number-pad/number-pad.component";
 export { NumberPad } from "@/ui/candidates/number-pad/number-pad.component";
+export type { ScreenProps } from "@/ui/candidates/screen/screen.component";
+export { Screen } from "@/ui/candidates/screen/screen.component";
 export type { SudokuBoardProps } from "@/ui/candidates/sudoku-board/sudoku-board.component";
 export { SudokuBoard } from "@/ui/candidates/sudoku-board/sudoku-board.component";

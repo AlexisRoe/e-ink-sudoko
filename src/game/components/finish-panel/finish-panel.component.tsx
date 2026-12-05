@@ -30,23 +30,23 @@ export function FinishPanel({ game, newBest, preparing, onNewGame, onHome }: Fin
       </Title>
       <dl className="eink-finish-panel__facts">
         <div>
-          <dt>Level</dt>
-          <dd>
+          <dt className="eink-finish-panel__fact-label">Level</dt>
+          <dd className="eink-finish-panel__fact-value">
             {LEVEL_LABELS[game.level]}
             {game.isDaily ? " · Daily" : ""}
           </dd>
         </div>
         <div>
-          <dt>Time</dt>
-          <dd>{formatDuration(game.elapsedMs)}</dd>
+          <dt className="eink-finish-panel__fact-label">Time</dt>
+          <dd className="eink-finish-panel__fact-value">{formatDuration(game.elapsedMs)}</dd>
         </div>
         <div>
-          <dt>Hints used</dt>
-          <dd>{game.hintsUsed}</dd>
+          <dt className="eink-finish-panel__fact-label">Hints used</dt>
+          <dd className="eink-finish-panel__fact-value">{game.hintsUsed}</dd>
         </div>
         <div>
-          <dt>Mistakes</dt>
-          <dd>{game.mistakes}</dd>
+          <dt className="eink-finish-panel__fact-label">Mistakes</dt>
+          <dd className="eink-finish-panel__fact-value">{game.mistakes}</dd>
         </div>
       </dl>
       {preparing && <Text>Preparing a new puzzle…</Text>}

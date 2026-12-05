@@ -4,7 +4,7 @@ import { useHistory } from "@/history/hooks/use-history.hook";
 import { formatDuration } from "@/shared/utils/date.utils";
 import { HISTOGRAM_DAYS } from "@/stats/constants/stats.constants";
 import { LEVEL_LABELS, LEVELS } from "@/sudoku/constants/sudoku.constants";
-import { Button, Heatmap, Segmented, Space, Text, Title } from "@/ui/index";
+import { Button, Heatmap, Screen, Segmented, Space, Text, Title } from "@/ui/index";
 import "@/history/history.view.css";
 
 /**
@@ -17,19 +17,7 @@ export function HistoryView() {
   const { playedInPeriod } = history;
 
   return (
-    <main className="eink-history">
-      <header className="eink-history__header">
-        <Button.Naked
-          className="eink-history__back"
-          size="xl"
-          iconLeft="arrow-left"
-          onClick={history.goHome}
-        >
-          Home
-        </Button.Naked>
-        <Title size="1">History</Title>
-      </header>
-
+    <Screen title="History" onBack={history.goHome}>
       <Segmented
         fullWidth
         value={history.filter}
@@ -47,22 +35,40 @@ export function HistoryView() {
       <table className="eink-history__stats" aria-label="Statistics per level">
         <thead>
           <tr>
-            <th scope="col">Level</th>
-            <th scope="col">Completed</th>
-            <th scope="col">Rate</th>
-            <th scope="col">Best</th>
-            <th scope="col">Average</th>
+            <th scope="col" className="eink-history__stats-cell">
+              Level
+            </th>
+            <th scope="col" className="eink-history__stats-cell">
+              Completed
+            </th>
+            <th scope="col" className="eink-history__stats-cell">
+              Rate
+            </th>
+            <th scope="col" className="eink-history__stats-cell">
+              Best
+            </th>
+            <th scope="col" className="eink-history__stats-cell">
+              Average
+            </th>
           </tr>
         </thead>
         <tbody>
           {history.levelRows.map(({ level, stats }) => {
             return (
               <tr key={level}>
-                <th scope="row">{LEVEL_LABELS[level]}</th>
-                <td>{stats.completed}</td>
-                <td>{stats.completionPercent === null ? "–" : `${stats.completionPercent}%`}</td>
-                <td>{stats.bestMs === null ? "–" : formatDuration(stats.bestMs)}</td>
-                <td>{stats.averageMs === null ? "–" : formatDuration(stats.averageMs)}</td>
+                <th scope="row" className="eink-history__stats-cell">
+                  {LEVEL_LABELS[level]}
+                </th>
+                <td className="eink-history__stats-cell">{stats.completed}</td>
+                <td className="eink-history__stats-cell">
+                  {stats.completionPercent === null ? "–" : `${stats.completionPercent}%`}
+                </td>
+                <td className="eink-history__stats-cell">
+                  {stats.bestMs === null ? "–" : formatDuration(stats.bestMs)}
+                </td>
+                <td className="eink-history__stats-cell">
+                  {stats.averageMs === null ? "–" : formatDuration(stats.averageMs)}
+                </td>
               </tr>
             );
           })}
@@ -104,6 +110,6 @@ export function HistoryView() {
           ))}
         </ol>
       )}
-    </main>
+    </Screen>
   );
 }

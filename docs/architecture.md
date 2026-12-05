@@ -41,7 +41,7 @@ union variant has a JSDoc comment. `src/test/code-conventions.test.ts` enforces 
 | `history/`      | History screen                                                                    |
 | `settings/`     | Settings store and screen, export/import                                          |
 | `how-to-play/`  | Static guide                                                                      |
-| `ui/`           | Only import point for UI; `candidates/` holds the board and number pad            |
+| `ui/`           | Only import point for UI; `candidates/` holds the board, number pad and screen frame |
 | `shared/`       | Navigation and save-status stores, storage, validation and date helpers (never imports a domain) |
 
 ## Key flows

@@ -85,15 +85,14 @@ for (const viewport of PORTRAIT_VIEWPORTS) {
       }
     });
 
-    test("back and home buttons are large enough to tap", async ({ page }) => {
+    test("every screen's Back button is large enough to tap", async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("button", { name: "History" }).click();
-      const home = await page.getByRole("button", { name: "Home", exact: true }).boundingBox();
-      expect(home?.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
-      await page.getByRole("button", { name: "Home", exact: true }).click();
-      await page.getByRole("button", { name: "Settings" }).click();
-      const back = await page.getByRole("button", { name: "Back", exact: true }).boundingBox();
-      expect(back?.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+      for (const name of ["History", "Settings", "How to play"]) {
+        await page.getByRole("button", { name, exact: true }).click();
+        const back = page.getByRole("button", { name: "Back", exact: true });
+        expect((await back.boundingBox())?.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+        await back.click();
+      }
     });
   });
 }
