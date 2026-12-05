@@ -79,7 +79,8 @@ export function HowToPlayView({ returnTo }: HowToPlayViewProps) {
           </dd>
           <dt className="eink-how-to-play__term">The Daily</dt>
           <dd className="eink-how-to-play__definition">
-            One Medium puzzle per day, the same for everyone. It can be completed once a day.
+            One puzzle per day, at the Daily level set in Settings on this device. Devices with the
+            same level get the same puzzle. It can be completed once a day.
           </dd>
         </dl>
       </section>

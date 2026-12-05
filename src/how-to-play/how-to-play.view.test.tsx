@@ -36,6 +36,16 @@ describe("How to play screen", () => {
     expect(screen.getByRole("table", { name: "Hidden single example" })).toBeInTheDocument();
   });
 
+  it("says the Daily's level is a setting of this device, not one puzzle for everyone", async () => {
+    await renderApp();
+    await userEvent.click(screen.getByRole("button", { name: "How to play" }));
+    const daily = screen.getByText("The Daily").nextElementSibling;
+    expect(daily).toHaveTextContent(
+      "One puzzle per day, at the Daily level set in Settings on this device. Devices with the same level get the same puzzle. It can be completed once a day.",
+    );
+    expect(daily).not.toHaveTextContent(/same for everyone/);
+  });
+
   it("returns home with Back", async () => {
     await renderApp();
     await userEvent.click(screen.getByRole("button", { name: "How to play" }));
