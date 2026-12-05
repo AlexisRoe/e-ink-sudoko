@@ -176,6 +176,8 @@ There is **no visible timer**. Elapsed time is tracked silently (see 4.3).
   **struck through**, givens included. It never compares with the solution, so it only points out what the
   board already shows.
 - Whatever the setting, the game counts **mistakes** (numbers placed that differ from the solution) for history.
+  Each wrong number counts once per cell: placing it there again, after erasing, undoing or restarting, adds
+  no mistake.
 
 #### Completion
 
@@ -296,6 +298,7 @@ AC:
 | `status`         | `in_progress` \| `completed` \| `abandoned` \| `auto_solved` |
 | `elapsedMs`      | Active play time                                          |
 | `hintsUsed`, `mistakes` | Counters                                           |
+| `wrongDigits`    | Per cell, the wrong numbers already counted as mistakes   |
 | `settingsSnapshot` | Settings active during the game                         |
 | `createdAt`, `updatedAt`, `finishedAt` | Unix ms (`Date.now()`)              |
 

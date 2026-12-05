@@ -66,8 +66,16 @@ export interface GameRecord {
   elapsedMs: number;
   /** Hints taken so far; never refunded by undo. */
   hintsUsed: number;
-  /** Numbers placed that differ from the solution, counted whatever the settings. */
+  /**
+   * Numbers placed that differ from the solution, counted whatever the settings. Each wrong digit
+   * counts once per cell: placing it there again (after erasing, undoing or restarting) adds nothing.
+   */
   mistakes: number;
+  /**
+   * Per cell, the wrong digits already counted as mistakes (bitmask, bit d-1 = digit d), 81 entries.
+   * Never cleared, like `mistakes`.
+   */
+  wrongDigits: readonly number[];
   /** Settings active during the game; `hints`, `showErrors` and `showConflicts` stay on once used. */
   settingsSnapshot: Settings;
   /** When the game was started (Unix ms). */

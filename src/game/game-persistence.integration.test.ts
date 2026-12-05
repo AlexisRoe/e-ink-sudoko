@@ -159,6 +159,20 @@ describe("game persistence (IndexedDB)", () => {
     expect(version).toBe(SCHEMA_VERSION);
   });
 
+  it("keeps games saved by schema version 3 and counts no earlier wrong digits", async () => {
+    const dbName = uniqueDb();
+    const game = makeGame({ mistakes: 2 });
+    const { wrongDigits: _, ...v3Game } = game;
+    const db = await openDatabase(dbName);
+    const transaction = db.transaction([RECORD_STORE, KEY_VALUE_STORE], "readwrite");
+    transaction.objectStore(RECORD_STORE).put(v3Game, `games:${game.id}`);
+    transaction.objectStore(KEY_VALUE_STORE).put(3, "version:games");
+    await transactionDone(transaction);
+
+    const store = await reopen(dbName);
+    expect(store.getState().games[game.id]).toEqual(game);
+  });
+
   it("keeps games saved by schema version 1 and upgrades their settings snapshot", async () => {
     const dbName = uniqueDb();
     const game = makeCompletedGame();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
-import { parseGameRecord } from "@/game/schema/game.schema";
+import { migrateGameRecord, parseGameRecord } from "@/game/schema/game.schema";
 import { placeNumber, takeHint } from "@/game/services/game.service";
 import type { GameRecord } from "@/game/types/game.types";
 import { DEFAULT_SETTINGS } from "@/settings/constants/settings.constants";
@@ -90,6 +90,9 @@ describe("parseGameRecord", () => {
     ["negative elapsed time", "elapsedMs", -1],
     ["fractional elapsed time", "elapsedMs", 1.5],
     ["infinite mistakes", "mistakes", Number.POSITIVE_INFINITY],
+    ["wrong digits of wrong length", "wrongDigits", [0, 0]],
+    ["wrong digits mask too large", "wrongDigits", [1024, ...new Array(80).fill(0)]],
+    ["wrong digits as text", "wrongDigits", "4"],
     ["hints below hinted cells", "hintsUsed", 0],
     ["settings snapshot with extra key", "settingsSnapshot", { ...DEFAULT_SETTINGS, x: true }],
     ["createdAt as a date string", "createdAt", "2026-12-04"],
@@ -97,6 +100,24 @@ describe("parseGameRecord", () => {
     ["finishedAt while in progress", "finishedAt", TEST_NOW],
   ])("rejects a game with %s", (_, field, value) => {
     expect(parseGameRecord(withField(field, value))).toBeNull();
+  });
+
+  it("rejects a game whose wrong digits include the solution's digit", () => {
+    const wrongDigits = new Array(81).fill(0);
+    wrongDigits[2] = 1 << (Number(CLASSIC_SOLUTION.charAt(2)) - 1);
+    expect(parseGameRecord(makeGame({ wrongDigits, mistakes: 1 }))).toBeNull();
+  });
+
+  it("rejects a game with more counted wrong digits than mistakes", () => {
+    const wrongDigits = new Array(81).fill(0);
+    wrongDigits[2] = 1 << (Number(CLASSIC_SOLUTION.charAt(2)) % 9);
+    expect(parseGameRecord(makeGame({ wrongDigits, mistakes: 0 }))).toBeNull();
+    expect(parseGameRecord(makeGame({ wrongDigits, mistakes: 1 }))).not.toBeNull();
+  });
+
+  it("gives games saved before schema version 4 no counted wrong digits", () => {
+    const { wrongDigits: _, ...v3 } = makeGame({ mistakes: 2 });
+    expect(parseGameRecord(migrateGameRecord(v3, 3))).toEqual(makeGame({ ...v3 }));
   });
 
   it("rejects a daily game with an impossible date", () => {

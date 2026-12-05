@@ -17,7 +17,7 @@ import {
 import { CELL_COUNT, LEVELS } from "@/sudoku/constants/sudoku.constants";
 import { hasUniqueSolution } from "@/sudoku/services/solver.service";
 import type { Level } from "@/sudoku/types/sudoku.types";
-import { isPuzzleString, isSolutionOf } from "@/sudoku/utils/grid.utils";
+import { digitBit, isPuzzleString, isSolutionOf } from "@/sudoku/utils/grid.utils";
 
 const GAME_KEYS = [
   "id",
@@ -35,6 +35,7 @@ const GAME_KEYS = [
   "elapsedMs",
   "hintsUsed",
   "mistakes",
+  "wrongDigits",
   "settingsSnapshot",
   "createdAt",
   "updatedAt",
@@ -42,6 +43,9 @@ const GAME_KEYS = [
 ] as const;
 
 const NOTES_MASK_MAX = 0x1ff;
+
+/** The schema version that added `wrongDigits`; older records get none counted. */
+const WRONG_DIGITS_ADDED_IN = 4;
 
 function isCell(value: unknown): value is number {
   return isIntegerInRange(value, 0, CELL_COUNT - 1);
@@ -83,6 +87,28 @@ function parseNotes(value: unknown): number[] | null {
   if (!Array.isArray(value) || value.length !== CELL_COUNT) return null;
 
   return value.every((mask) => isIntegerInRange(mask, 0, NOTES_MASK_MAX)) ? value.slice() : null;
+}
+
+/** Bits set in a digit mask. */
+function bitCount(mask: number): number {
+  let count = 0;
+  for (let rest = mask; rest > 0; rest >>= 1) count += rest & 1;
+  return count;
+}
+
+/** Valid counted wrong digits never include the solution's digit and never outnumber the mistakes. */
+function parseWrongDigits(value: unknown, solution: string, mistakes: number): number[] | null {
+  const masks = parseNotes(value);
+  if (!masks) return null;
+
+  let counted = 0;
+  for (let cell = 0; cell < CELL_COUNT; cell++) {
+    const mask = masks[cell] ?? 0;
+    if (mask & digitBit(Number(solution.charAt(cell)))) return null;
+    counted += bitCount(mask);
+  }
+
+  return counted <= mistakes ? masks : null;
 }
 
 /**
@@ -148,6 +174,9 @@ export function parseGameRecord(value: unknown): GameRecord | null {
     return null;
   if (!isIntegerInRange(v.mistakes, 0, Number.MAX_SAFE_INTEGER)) return null;
 
+  const wrongDigits = parseWrongDigits(v.wrongDigits, solution, v.mistakes);
+  if (!wrongDigits) return null;
+
   const settingsSnapshot = parseSettings(v.settingsSnapshot);
   if (!settingsSnapshot) return null;
 
@@ -177,6 +206,7 @@ export function parseGameRecord(value: unknown): GameRecord | null {
     elapsedMs: v.elapsedMs,
     hintsUsed: v.hintsUsed,
     mistakes: v.mistakes,
+    wrongDigits,
     settingsSnapshot,
     createdAt: v.createdAt,
     updatedAt: v.updatedAt,
@@ -186,12 +216,20 @@ export function parseGameRecord(value: unknown): GameRecord | null {
 
 /**
  * Brings a game record saved or exported by an older schema version up to the current shape (its
- * settings snapshot gains the settings added since). The result is still untrusted and must go
- * through {@link parseGameRecord}; anything that is not a plain object is returned unchanged.
+ * settings snapshot gains the settings added since; records from before version 4 get no counted
+ * wrong digits). The result is still untrusted and must go through {@link parseGameRecord}; anything
+ * that is not a plain object is returned unchanged.
  *
  * @param fromVersion - The `SCHEMA_VERSION` the record was saved or exported with.
  */
 export function migrateGameRecord(value: unknown, fromVersion: number): unknown {
   if (!isPlainObject(value)) return value;
-  return { ...value, settingsSnapshot: migrateSettings(value.settingsSnapshot, fromVersion) };
+  const migrated = {
+    ...value,
+    settingsSnapshot: migrateSettings(value.settingsSnapshot, fromVersion),
+  };
+  if (fromVersion < WRONG_DIGITS_ADDED_IN) {
+    return { ...migrated, wrongDigits: new Array<number>(CELL_COUNT).fill(0) };
+  }
+  return migrated;
 }
