@@ -23,7 +23,7 @@ test("after the first load, the app starts and a full game can be played offline
   const game = await readOpenGame(page);
   await solveWithNumberFirst(page, game);
 
-  await expect(page.getByRole("region", { name: /Solved/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Well done/ })).toBeVisible();
   await page.getByRole("button", { name: "Home" }).click();
   await expect(page.getByRole("list").getByRole("listitem").first()).toContainText("Completed");
   expect(external).toEqual([]);

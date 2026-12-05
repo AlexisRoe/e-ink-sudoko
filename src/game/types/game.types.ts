@@ -8,6 +8,12 @@ import type { Level } from "@/sudoku/types/sudoku.types";
  */
 export type GameStatus = "in_progress" | "completed" | "abandoned" | "auto_solved";
 
+/**
+ * Outcome of the "Check board" menu action: `good` when every number on the board matches the
+ * solution (empty cells do not count), `bad` when at least one does not.
+ */
+export type CheckResult = "good" | "bad";
+
 /** What kind of player action a move was; decides what undo restores. */
 export type MoveType = "place" | "clear" | "erase" | "note" | "hint";
 

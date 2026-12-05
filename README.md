@@ -36,9 +36,13 @@ without a connection.
   board border, "Notes mode" header). Notes can be turned off completely.
 - **Help when stuck**: unlimited undo and redo, erase, 3 hints per game that name the technique behind them,
   optional error and conflict display, and highlighting of equal numbers.
-- **Game menu**: New game, How to play, Restart puzzle and Abandon game, then Settings, Fill in all notes, Solve
-  puzzle and Home. "Solve puzzle" shows the solution with the starting numbers inverted; such games never count
-  in statistics.
+- **Game menu**: New game, How to play, Restart puzzle and Abandon game, then Settings, Check board, Fill in all
+  notes, Solve puzzle and Home. "Check board" only says whether every number so far is right, never where a
+  wrong one is. "Solve puzzle" shows the solution with the starting numbers inverted; such games never count in
+  statistics.
+- **Finishing**: a correctly filled board is saved as completed and congratulated with time, hints, mistakes and
+  any new best time, with New game (same level) and Home. A full board with a wrong number says so and stays
+  playable.
 - **Streaks and history**: day streak, best streak and Daily streak on the home screen. History lists every
   game (filterable by level) with completion rate, best and average times per level, and a heatmap of the games
   started per day over the last 30 days. Each wrong number counts as one mistake per cell.

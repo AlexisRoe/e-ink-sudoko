@@ -100,6 +100,26 @@ export function wrongCells(game: GameRecord): number[] {
   return cells;
 }
 
+/**
+ * Whether every cell holds a number, right or wrong. A full board that is not the solution leaves the
+ * game in progress, so the screen can tell the player that something still needs fixing.
+ */
+export function isBoardFull(game: GameRecord): boolean {
+  return !game.board.includes("0");
+}
+
+/**
+ * Whether every number on the board so far matches the solution; empty cells do not count against
+ * it. Used by "Check board", which answers only yes or no: it never says which cell is wrong, counts
+ * no mistake and does not change the game.
+ *
+ * @example
+ * const result: CheckResult = boardLooksGood(game) ? "good" : "bad";
+ */
+export function boardLooksGood(game: GameRecord): boolean {
+  return wrongCells(game).length === 0;
+}
+
 /** A move under construction: the mutable copies of board and notes plus each touched cell as it was before. */
 interface Draft {
   /** Cell values being changed, 81 entries. */

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeCompletedGame, makeGame, TEST_NOW } from "@/game/fixtures/game.fixtures";
 import { useGameScreen } from "@/game/hooks/use-game-screen.hook";
 import { useNavigation } from "@/shared/store/navigation.store";
+import { CLASSIC_SOLUTION } from "@/sudoku/fixtures/sudoku.fixtures";
 import { renderAppHook } from "@/test/app-test.utils";
 
 describe("useGameScreen", () => {
@@ -112,6 +113,47 @@ describe("useGameScreen", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("flags a full board that is not the solution, but keeps the game playable", async () => {
+    const wrong = CLASSIC_SOLUTION.charAt(2) === "9" ? "1" : "9";
+    const board = `${CLASSIC_SOLUTION.slice(0, 2)}${wrong}${CLASSIC_SOLUTION.slice(3)}`;
+    const game = makeGame({ board });
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    expect(result.current.boardFullUnsolved).toBe(true);
+    expect(result.current.playable).toBe(true);
+    expect(result.current.completed).toBe(false);
+  });
+
+  it.each([
+    ["an unfinished board", makeGame()],
+    ["a completed game", makeCompletedGame()],
+  ])("does not flag %s as full and unsolved", async (_, game) => {
+    const { result } = await renderAppHook(() => useGameScreen(game.id), { games: [game] });
+    expect(result.current.boardFullUnsolved).toBe(false);
+  });
+
+  it.each([
+    ["good", undefined],
+    ["bad", 9],
+  ] as const)("checks the board from the menu: %s", async (expected, digit) => {
+    const game = makeGame();
+    const { result, services } = await renderAppHook(() => useGameScreen(game.id), {
+      games: [game],
+    });
+    if (digit) {
+      act(() => result.current.play.selectCell(2));
+      act(() => result.current.play.typeDigit(digit));
+    }
+    const before = services.games.getState().games[game.id];
+    expect(result.current.checkResult).toBeNull();
+    act(() => result.current.openMenu());
+    act(() => result.current.checkBoard());
+    expect(result.current.menuOpen).toBe(false);
+    expect(result.current.checkResult).toBe(expected);
+    expect(services.games.getState().games[game.id]).toEqual(before);
+    act(() => result.current.closeCheck());
+    expect(result.current.checkResult).toBeNull();
   });
 
   it("reports a first completion of a level as a new best time", async () => {

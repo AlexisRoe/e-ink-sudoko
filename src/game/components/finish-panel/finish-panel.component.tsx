@@ -1,3 +1,4 @@
+import { FINISH_MESSAGE, FINISH_TITLE, NEW_BEST_TIME_LABEL } from "@/game/constants/game.constants";
 import type { GameRecord } from "@/game/types/game.types";
 import { formatDuration } from "@/shared/utils/date.utils";
 import { LEVEL_LABELS } from "@/sudoku/constants/sudoku.constants";
@@ -19,15 +20,20 @@ export interface FinishPanelProps {
 }
 
 /**
- * Shown in place of the controls once the puzzle is solved: level, time, hints used, mistakes and
- * whether it was a new best time, with New game (same level) and Home.
+ * Shown in place of the controls once the player solved the puzzle (the game is already saved as
+ * completed): congratulates them, says whether it was a new best time, and shows level, time, hints
+ * used and mistakes, with New game (same level) and Home.
  */
 export function FinishPanel({ game, newBest, preparing, onNewGame, onHome }: FinishPanelProps) {
   return (
     <section className="eink-finish-panel" aria-labelledby="eink-finish-panel-title">
       <Title size="2" id="eink-finish-panel-title">
-        Solved{newBest ? " · New best time" : ""}
+        {FINISH_TITLE}
       </Title>
+      <Text>
+        {FINISH_MESSAGE}
+        {newBest ? ` ${NEW_BEST_TIME_LABEL}.` : ""}
+      </Text>
       <dl className="eink-finish-panel__facts">
         <div>
           <dt className="eink-finish-panel__fact-label">Level</dt>
