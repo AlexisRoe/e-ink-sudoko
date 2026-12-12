@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, REFRESH_FLASH_PHASE_MS } from "@/settings/constants/s
 import { createExport, serializeExport } from "@/settings/services/data-transfer.service";
 import { APP_BUILD_TIME, APP_COMMIT, APP_VERSION } from "@/shared/constants/app.constants";
 import { useNavigation } from "@/shared/store/navigation.store";
-import { formatDateTime } from "@/shared/utils/date.utils";
+import { formatDateTime, localDateKey } from "@/shared/utils/date.utils";
 import { createTestServices, flushWrites, renderApp } from "@/test/app-test.utils";
 
 async function openSettings(
@@ -113,7 +113,8 @@ describe("Settings screen", () => {
     it("imports a valid backup after confirmation and restores identical data", async () => {
       const backupGames = [
         makeCompletedGame(),
-        makeGame({ isDaily: true, dailyDate: "2026-12-04" }),
+        // Today's Daily: import abandons Dailies older than yesterday, so a fixed date would expire.
+        makeGame({ isDaily: true, dailyDate: localDateKey(new Date()) }),
       ];
       const backupSettings = { ...DEFAULT_SETTINGS, hints: false, showErrors: true };
       const text = serializeExport(createExport(backupSettings, backupGames, TEST_NOW));
