@@ -87,8 +87,9 @@ npm run build && npm run preview   # try the installable, offline-capable build
 VS Code suggests the Biome and Vitest extensions (`.vscode/extensions.json`).
 
 To install it on a device, open https://sudoko.mnrv.cc (or the local preview) in the browser and use "Add to home
-screen" / "Install app". After the first visit it works fully offline. Updates download in the background and
-apply the next time the app is opened, never during a game.
+screen" / "Install app". After the first visit it works fully offline. While online, the open app looks for updates
+every hour (and when the connection comes back); they download in the background and apply the next time the app
+is opened, never during a game.
 
 ## Architecture
 

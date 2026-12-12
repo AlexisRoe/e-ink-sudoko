@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { resolveBuildInfo } from "./src/app/config/build-info.config.ts";
 import { CONTENT_SECURITY_POLICY_DIRECTIVES } from "./src/app/config/deployment.config.ts";
+import { headersForPath, parseStaticHeaders } from "./src/app/config/static-headers.config.ts";
 
 /** Content Security Policy of the production build; see `src/app/config/deployment.config.ts`. */
 const CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY_DIRECTIVES.join("; ");
@@ -22,6 +23,27 @@ function contentSecurityPolicy(): Plugin {
         injectTo: "head-prepend",
       },
     ],
+  };
+}
+
+/**
+ * Makes `vite preview` (and so the end-to-end tests) send the headers of `public/_headers`, like
+ * Cloudflare does in production, so header-only breakage of the service worker or the CSP shows up
+ * locally. The file is read once when the preview server starts.
+ */
+function productionHeaders(): Plugin {
+  return {
+    name: "sudoblo:production-headers",
+    configurePreviewServer(server) {
+      const rules = parseStaticHeaders(
+        readFileSync(new URL("./public/_headers", import.meta.url), "utf8"),
+      );
+      server.middlewares.use((request, response, next) => {
+        const path = new URL(request.url ?? "/", "http://localhost").pathname;
+        for (const [name, value] of headersForPath(rules, path)) response.setHeader(name, value);
+        next();
+      });
+    },
   };
 }
 
@@ -55,6 +77,7 @@ export default defineConfig({
   plugins: [
     react(),
     contentSecurityPolicy(),
+    productionHeaders(),
     VitePWA({
       // The app registers the worker itself (src/app/sw-registration.ts) and never asks it to
       // take over: a new version waits until every window is closed and runs on the next launch,
@@ -109,6 +132,10 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        // Production sends the CSP with `require-trusted-types-for 'script'` on /sw.js too, which
+        // blocks the `importScripts()` of a separate Workbox file: the worker would install
+        // without a precache and the app would need the network to start (issue #59).
+        inlineWorkboxRuntime: true,
       },
     }),
   ],
