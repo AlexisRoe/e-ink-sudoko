@@ -84,3 +84,15 @@ test("the service worker precaches only the fonts the app uses", async ({ page }
   expect(sw).toMatch(/JetBrainsMono-VariableFont[^"']*\.ttf/);
   expect(sw).not.toMatch(/Italic/);
 });
+
+test("the service worker runs under the production CSP without loading other scripts", async ({
+  page,
+}) => {
+  // Production (and the preview server) send the CSP on /sw.js too; with Trusted Types required,
+  // `importScripts()` is blocked and the worker would install without its precache (issue #59).
+  const response = await page.request.get("/sw.js");
+  expect(response.headers()["content-security-policy"]).toContain(
+    "require-trusted-types-for 'script'",
+  );
+  expect(await response.text()).not.toMatch(/importScripts\s*\(/);
+});

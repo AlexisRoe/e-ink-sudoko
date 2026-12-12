@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-12
+
+### Fixed
+
+- The app starts and plays offline again after the first visit (#59). The production Content Security Policy
+  also applies to the service worker and blocked it from loading Workbox, so the worker installed without
+  caching anything and every launch needed an internet connection. Workbox is now built into the service
+  worker itself.
+- A running app now looks for a new version every hour and when the connection comes back, instead of only when
+  it is opened. Offline the check is skipped and the installed version keeps working; a found version still
+  downloads in the background and runs on the next launch, never during a game.
+
+### Changed
+
+- `npm run preview` and the end-to-end tests send the headers of `public/_headers`, like Cloudflare does, so
+  header-only problems show up before a release.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
@@ -313,7 +330,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...v1.4.0

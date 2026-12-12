@@ -3,27 +3,12 @@ import {
   CONTENT_SECURITY_POLICY_DIRECTIVES,
   PRODUCTION_DOMAIN,
 } from "@/app/config/deployment.config";
+import { parseStaticHeaders } from "@/app/config/static-headers.config";
 import headersFile from "../../../public/_headers?raw";
 import wranglerFile from "../../../wrangler.jsonc?raw";
 
-/** Parses Cloudflare's `_headers` format into path -> header name -> value. */
-function parseHeaders(text: string): Map<string, Map<string, string>> {
-  const rules = new Map<string, Map<string, string>>();
-  let current: Map<string, string> | undefined;
-  for (const line of text.split("\n")) {
-    if (line.trim() === "" || line.trim().startsWith("#")) continue;
-    if (!/^\s/.test(line)) {
-      current = new Map();
-      rules.set(line.trim(), current);
-      continue;
-    }
-    const separator = line.indexOf(":");
-    current?.set(line.slice(0, separator).trim().toLowerCase(), line.slice(separator + 1).trim());
-  }
-  return rules;
-}
-
-const headers = parseHeaders(headersFile);
+const rules = parseStaticHeaders(headersFile);
+const headers = new Map(rules.map((rule) => [rule.pattern, rule.headers]));
 const allPaths = headers.get("/*");
 const wrangler = JSON.parse(wranglerFile) as {
   assets: { directory: string; not_found_handling: string };
