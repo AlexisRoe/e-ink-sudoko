@@ -24,12 +24,12 @@ describe("Screen", () => {
   });
 
   it("has no Back button without onBack", () => {
-    render(<Screen title="Sudoblo" />);
+    render(<Screen title="Sudoku" />);
     expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows a small line above the title, e.g. the date", () => {
-    render(<Screen title="Sudoblo" kicker="Saturday, 5 December" />);
+    render(<Screen title="Sudoku" kicker="Saturday, 5 December" />);
     const kicker = screen.getByText("Saturday, 5 December");
     expect(kicker).toHaveClass("eink-screen__kicker");
     // A header inside <main> is no banner landmark, so look it up through the kicker.

@@ -1,4 +1,4 @@
-# Sudoblo (e-ink-sudoko)
+# Sudoku (e-ink-sudoko)
 
 An offline-first Sudoku PWA for low-latency e-ink screens in portrait mode, built with security by design.
 Everything stays on the device; the app makes no network requests.
@@ -20,7 +20,7 @@ Everything stays on the device; the app makes no network requests.
 
 I wanted an endless supply of Sudoku puzzles for travelling. I already read and work on my e-ink tablet, so it
 should run there: offline, without accounts or ads, in pure black and white and without animations that make an
-e-ink screen ghost and lag. Sudoblo generates every puzzle on the device, so the supply never runs out, even
+e-ink screen ghost and lag. The app generates every puzzle on the device, so the supply never runs out, even
 without a connection.
 
 ## Features
@@ -81,6 +81,7 @@ npm run security  # npm audit + registry signature verification
 npm run e2e:install  # once: download the Playwright browser
 npm run e2e       # end-to-end tests against the production build
 npm run screenshots  # retake the README screenshots in docs/screenshots/
+npm run icons     # redraw the app icons in public/ (scripts/generate-icons.mjs)
 npm run build && npm run preview   # try the installable, offline-capable build
 ```
 

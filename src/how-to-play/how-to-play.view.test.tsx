@@ -50,6 +50,6 @@ describe("How to play screen", () => {
     await renderApp();
     await userEvent.click(screen.getByRole("button", { name: "How to play" }));
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sudoku" })).toBeInTheDocument();
   });
 });

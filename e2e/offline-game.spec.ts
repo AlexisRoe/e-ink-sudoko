@@ -11,12 +11,12 @@ test("after the first load, the app starts and a full game can be played offline
   });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Sudoblo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sudoku" })).toBeVisible();
   await waitForOfflineReady(page);
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Sudoblo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sudoku" })).toBeVisible();
 
   await page.getByRole("button", { name: "Beginner" }).click();
   await expect(page.getByRole("grid", { name: "Puzzle" })).toBeVisible();

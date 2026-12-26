@@ -737,7 +737,7 @@ describe("Menu", () => {
     expect(stored().status).toBe("in_progress");
     await userEvent.click(within(confirm).getByRole("button", { name: "Abandon game" }));
     expect(stored().status).toBe("abandoned");
-    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sudoku" })).toBeInTheDocument();
   });
 
   it("Solve puzzle asks for confirmation, then shows the solution with the starting numbers inverted", async () => {
