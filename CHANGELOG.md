@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
+### Added
+
+- `npm run icons` redraws every app icon and favicon from one script (`scripts/generate-icons.mjs`).
+
+### Changed
+
+- The app is now called **Sudoku** (it was Sudoblo): on the home screen, in the browser and install dialog, under
+  Settings › About and in backup files, which are now named `sudoku-backup-<date>.json`. Saved games, settings,
+  Dailies and existing backups keep working.
+- New app icon and favicon: a Sudoku box with one black cell per row and column, in pure black and white, with
+  equally big cells that stay sharp at every size.
+
 ## [1.6.1] - 2026-12-12
 
 ### Fixed
@@ -330,7 +344,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...v1.5.0
