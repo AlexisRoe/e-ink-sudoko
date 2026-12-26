@@ -14,7 +14,7 @@ const today = () => localDateKey(new Date());
 describe("Home screen", () => {
   it("shows New game levels, the Daily, streaks and navigation", async () => {
     await renderApp();
-    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sudoku" })).toBeInTheDocument();
     for (const level of ["Beginner", "Medium", "Expert"]) {
       expect(screen.getByRole("button", { name: level })).toBeInTheDocument();
     }

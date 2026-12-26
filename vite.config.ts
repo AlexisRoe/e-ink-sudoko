@@ -14,7 +14,7 @@ const CONTENT_SECURITY_POLICY = CONTENT_SECURITY_POLICY_DIRECTIVES.join("; ");
 /** Adds the CSP meta tag to `index.html` in production builds only. */
 function contentSecurityPolicy(): Plugin {
   return {
-    name: "sudoblo:content-security-policy",
+    name: "sudoku:content-security-policy",
     apply: "build",
     transformIndexHtml: () => [
       {
@@ -33,7 +33,7 @@ function contentSecurityPolicy(): Plugin {
  */
 function productionHeaders(): Plugin {
   return {
-    name: "sudoblo:production-headers",
+    name: "sudoku:production-headers",
     configurePreviewServer(server) {
       const rules = parseStaticHeaders(
         readFileSync(new URL("./public/_headers", import.meta.url), "utf8"),
@@ -88,8 +88,8 @@ export default defineConfig({
       filename: "sw.js",
       includeAssets: ["favicon.ico", "icons/*.png"],
       manifest: {
-        name: "Sudoblo",
-        short_name: "Sudoblo",
+        name: "Sudoku",
+        short_name: "Sudoku",
         description: "Sudoku for e-ink screens. Offline, private, distraction-free.",
         lang: "en",
         display: "standalone",

@@ -8,4 +8,4 @@ export const APP_COMMIT: string = __APP_COMMIT__;
 export const APP_BUILD_TIME: number = __APP_BUILD_TIME__;
 
 /** The app's name as shown to players. */
-export const APP_NAME = "Sudoblo";
+export const APP_NAME = "Sudoku";

@@ -51,7 +51,7 @@ test("a new version found during a game does not reload the page; the next launc
     await page.close();
     const next = await context.newPage();
     await next.goto("/");
-    await expect(next.getByRole("heading", { name: "Sudoblo" })).toBeVisible();
+    await expect(next.getByRole("heading", { name: "Sudoku" })).toBeVisible();
     const version = await next.evaluate(
       () =>
         new Promise<string>((resolve) => {

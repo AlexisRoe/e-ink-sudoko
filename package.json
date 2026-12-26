@@ -1,5 +1,5 @@
 {
-  "name": "sudoblo",
+  "name": "sudoku",
   "version": "1.6.1",
   "private": true,
   "type": "module",
@@ -42,6 +42,7 @@
     "test:watch": "vitest",
     "test:changed": "vitest run --changed",
     "e2e:install": "playwright install chromium",
+    "icons": "node scripts/generate-icons.mjs",
     "screenshots": "UPDATE_SCREENSHOTS=1 playwright test readme-screenshots"
   },
   "dependencies": {

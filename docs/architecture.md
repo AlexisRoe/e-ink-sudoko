@@ -1,6 +1,6 @@
 # Architecture
 
-Sudoblo is a client-only, offline-first PWA (React 19, TypeScript, Vite). There is no server: all data stays in
+Sudoku is a client-only, offline-first PWA (React 19, TypeScript, Vite). There is no server: all data stays in
 the browser's IndexedDB. See [concept.md](concept.md) for what the app does and the decisions in
 [decisions/](decisions/) for why it is built this way.
 

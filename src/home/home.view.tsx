@@ -13,7 +13,7 @@ export function HomeView() {
   const { continueGame, daily, streaks } = home;
 
   return (
-    <Screen title="Sudoblo" kicker={home.dateLabel}>
+    <Screen title="Sudoku" kicker={home.dateLabel}>
       <section className="eink-home__stats" aria-label="Streaks">
         <div className="eink-home__stat">
           <span className="eink-home__stat-value">{streaks.current}</span>

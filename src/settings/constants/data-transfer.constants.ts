@@ -16,15 +16,15 @@ export const MAX_IMPORT_DAILY_DAYS_AHEAD = 1;
 export const MAX_IMPORT_UNFINISHED_REGULAR_GAMES = 1;
 
 /** File name of an export, completed with the local date. */
-export const EXPORT_FILE_PREFIX = "sudoblo-backup";
+export const EXPORT_FILE_PREFIX = "sudoku-backup";
 
 /** Messages shown when an import is rejected. They never contain file content or internals. */
 export const IMPORT_ERROR_MESSAGES: Readonly<Record<ImportErrorCode, string>> = {
-  "too-large": "This file is too large to be a Sudoblo backup. Nothing was changed.",
-  "not-json": "This file is not a Sudoblo backup. Nothing was changed.",
-  "wrong-format": "This file is not a Sudoblo backup. Nothing was changed.",
+  "too-large": "This file is too large to be a Sudoku backup. Nothing was changed.",
+  "not-json": "This file is not a Sudoku backup. Nothing was changed.",
+  "wrong-format": "This file is not a Sudoku backup. Nothing was changed.",
   "unsupported-version":
-    "This backup comes from a different version of Sudoblo and cannot be imported. Nothing was changed.",
+    "This backup comes from a different version of Sudoku and cannot be imported. Nothing was changed.",
   "invalid-data": "This backup is damaged or was modified. Nothing was changed.",
 };
 

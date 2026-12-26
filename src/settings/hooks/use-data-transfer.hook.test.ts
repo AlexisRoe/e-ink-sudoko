@@ -28,7 +28,7 @@ describe("useDataTransfer", () => {
     expect(click).toHaveBeenCalledTimes(1);
     expect(click.mock.contexts[0]).toHaveProperty(
       "download",
-      expect.stringMatching(/^sudoblo-backup-\d{4}-\d{2}-\d{2}\.json$/),
+      expect.stringMatching(/^sudoku-backup-\d{4}-\d{2}-\d{2}\.json$/),
     );
     const exported = JSON.parse(await (blobs[0] as Blob).text());
     expect(exported.games).toHaveLength(2);
@@ -82,8 +82,8 @@ describe("useDataTransfer", () => {
   });
 
   it.each([
-    ["malformed JSON", "{ not json", "is not a Sudoblo backup"],
-    ["an HTML payload", "<script>alert(1)</script>", "is not a Sudoblo backup"],
+    ["malformed JSON", "{ not json", "is not a Sudoku backup"],
+    ["an HTML payload", "<script>alert(1)</script>", "is not a Sudoku backup"],
     ["a future schema", JSON.stringify({ app: "sudoblo", schemaVersion: 99 }), "different version"],
     [
       "tampered games",

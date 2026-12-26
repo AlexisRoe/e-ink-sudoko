@@ -65,7 +65,7 @@ describe("Settings screen", () => {
   it("shows the app name, version, commit and build time under About", async () => {
     await openSettings();
     const about = screen.getByRole("region", { name: "About" });
-    expect(about).toHaveTextContent("NameSudoblo");
+    expect(about).toHaveTextContent("NameSudoku");
     expect(about).toHaveTextContent(`Version${APP_VERSION}`);
     expect(about).toHaveTextContent(`Commit${APP_COMMIT}`);
     expect(about).toHaveTextContent(`Built${formatDateTime(APP_BUILD_TIME)}`);
@@ -74,7 +74,7 @@ describe("Settings screen", () => {
   it("goes back to where it was opened from", async () => {
     await openSettings();
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sudoku" })).toBeInTheDocument();
   });
 
   it("flashes the screen black, then white, then returns to normal", async () => {
@@ -143,7 +143,7 @@ describe("Settings screen", () => {
     });
 
     it.each([
-      ["malformed", "{ not json", "is not a Sudoblo backup"],
+      ["malformed", "{ not json", "is not a Sudoku backup"],
       ["wrong schema", JSON.stringify({ app: "sudoblo", schemaVersion: 99 }), "different version"],
       [
         "tampered",

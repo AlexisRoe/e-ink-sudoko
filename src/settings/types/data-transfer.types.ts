@@ -3,7 +3,10 @@ import type { Settings } from "@/settings/types/settings.types";
 
 /** Content of an export file: all games and settings, tagged with the app and schema version. */
 export interface ExportFile {
-  /** Marks the file as a Sudoblo backup; anything else is rejected. */
+  /**
+   * Marks the file as a backup of this app; anything else is rejected. It keeps the app's former name so
+   * that backups made before the rename can still be imported.
+   */
   app: "sudoblo";
   /** `SCHEMA_VERSION` the data was written with; newer versions are rejected, older ones migrated. */
   schemaVersion: number;

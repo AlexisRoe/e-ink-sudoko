@@ -8,7 +8,7 @@ import { renderApp } from "@/test/app-test.utils";
 describe("App", () => {
   it("opens on the home screen", async () => {
     await renderApp();
-    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sudoku" })).toBeInTheDocument();
   });
 
   it("fills the puzzle stock in the background", async () => {

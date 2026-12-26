@@ -25,6 +25,7 @@ npm run coverage   # vitest run --coverage (fails below the thresholds)
 npm run e2e:install  # download the Playwright browser (once)
 npm run e2e        # playwright end-to-end tests
 npm run screenshots  # retake the README screenshots (docs/screenshots/)
+npm run icons      # redraw the app icons in public/
 npm run security   # npm audit + npm audit signatures
 npm run check      # lint + typecheck + coverage + build
 ```

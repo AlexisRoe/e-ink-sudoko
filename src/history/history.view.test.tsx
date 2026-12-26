@@ -143,7 +143,7 @@ describe("History screen", () => {
     await openHistory();
     expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("heading", { name: "Sudoblo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sudoku" })).toBeInTheDocument();
   });
 
   it("shows an empty state without games", async () => {

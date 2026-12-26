@@ -1,4 +1,7 @@
-/** Name of the app's IndexedDB database. All app data lives there; nothing in localStorage. */
+/**
+ * Name of the app's IndexedDB database. All app data lives there; nothing in localStorage. It keeps the
+ * app's former name on purpose: another name would open an empty database and lose every saved game.
+ */
 export const DB_NAME = "sudoblo";
 
 /**

@@ -1,6 +1,6 @@
 # Security policy
 
-Sudoblo is an offline-first Sudoku PWA. It has no server, no accounts and no network requests for any
+Sudoku is an offline-first PWA. It has no server, no accounts and no network requests for any
 feature: all data (games, settings, puzzle stock) stays in the browser's IndexedDB on the player's device.
 
 ## Supported versions

@@ -30,7 +30,7 @@ async function goToDay(page: Page, offset: number) {
   now = DAY.getTime() + offset * DAY_MS;
   await page.clock.setFixedTime(now);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Sudoblo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sudoku" })).toBeVisible();
 }
 
 /** Lets `minutes` of play time pass; the clock is fixed otherwise, so every time shown is stable. */
@@ -103,7 +103,7 @@ test("README screenshots", async ({ page }) => {
 
   await openMenu(page);
   await menu(page).getByRole("button", { name: "Home", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Sudoblo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sudoku" })).toBeVisible();
   await shot(page, "home");
 
   for (const [button, heading, name] of [

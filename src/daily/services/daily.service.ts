@@ -25,6 +25,7 @@ export function dailySeed(dateKey: string, attempt = 0): number {
   }
   // The first seed keeps its original form, so Dailies started before fallbacks existed are unchanged.
   const suffix = attempt === 0 ? "" : `:${attempt}`;
+  // The app's former name stays in the seed: changing it would change the puzzle of every Daily.
   return hashToSeed(`sudoblo:daily:${dateKey}${suffix}`);
 }
 

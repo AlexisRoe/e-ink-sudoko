@@ -1,6 +1,6 @@
-# Sudoblo: Concept
+# Sudoku: Concept
 
-Sudoblo is a Sudoku app built to be played on low-latency e-ink screens in portrait mode. It is an offline-first
+An app to play Sudoku, built to be played on low-latency e-ink screens in portrait mode. It is an offline-first
 PWA in English. All data stays on the device.
 
 This document describes **what** the app does. Every feature has acceptance criteria (AC). They are the
@@ -11,7 +11,7 @@ requirements that tests must prove (see `AGENTS.md`).
 ### 1.1 Sources
 
 - Use the app in `/prototype` as visual and interaction inspiration (layout, typography, density).
-- Use the images in `/resources/icons` for the PWA manifest and favicons.
+- The PWA icons and favicons are drawn by `npm run icons` (`scripts/generate-icons.mjs`).
 - Puzzle engine: copy the needed code from [sudokuJS](https://github.com/pocketjoso/sudokuJS) (MIT) for
   generating, solving, rating and hinting. Alternatively take inspiration from
   [Interactive-Sudoku-Solver](https://github.com/sigh/Interactive-Sudoku-Solver). **Copy, do not install.**
@@ -22,7 +22,7 @@ requirements that tests must prove (see `AGENTS.md`).
 ### 1.2 PWA, offline and updates
 
 - The app works fully offline after the first visit. It makes no network requests for any feature.
-- Manifest: `display: standalone`, `orientation: portrait`, black/white theme colours, icons from `/resources`.
+- Manifest: `display: standalone`, `orientation: portrait`, black/white theme colours, icons from `public/icons`.
 - Updates install automatically in the background. They are **applied on the next app launch, never by reloading
   during a game**.
 
