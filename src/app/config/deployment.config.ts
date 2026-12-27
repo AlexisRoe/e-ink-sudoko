@@ -1,5 +1,11 @@
 /** Domain the production app is served on (Cloudflare custom domain, see `wrangler.jsonc`). */
-export const PRODUCTION_DOMAIN = "sudoko.mnrv.cc";
+export const PRODUCTION_DOMAIN = "sudoku.mnrv.cc";
+
+/**
+ * The first, misspelled domain. It keeps serving the same app, without a redirect: browsers bind
+ * saved games and the installed app to the domain, so players who installed it there would lose both.
+ */
+export const LEGACY_DOMAIN = "sudoko.mnrv.cc";
 
 /**
  * Content Security Policy of the production build. Everything is same-origin: the app makes no

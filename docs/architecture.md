@@ -57,8 +57,9 @@ union variant has a JSDoc comment. `src/test/code-conventions.test.ts` enforces 
 
 ## Deployment
 
-Static files only: Cloudflare Workers serves `dist` on https://sudoko.mnrv.cc with the security headers from
-`public/_headers`; Workers Builds deploys every push to `main` ([ADR 0004](decisions/0004-deploy-via-cloudflare-workers.md)).
+Static files only: Cloudflare Workers serves `dist` on https://sudoku.mnrv.cc, and on the legacy
+https://sudoko.mnrv.cc for already installed games, with the security headers from `public/_headers`;
+Workers Builds deploys every push to `main` ([ADR 0004](decisions/0004-deploy-via-cloudflare-workers.md)).
 
 ## Threat model (summary)
 
