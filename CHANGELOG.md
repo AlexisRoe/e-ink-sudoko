@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-27
+
 ### Changed
 
 - The app has a new, correctly spelled address: https://sudoku.mnrv.cc. The old one, https://sudoko.mnrv.cc, keeps
@@ -351,7 +353,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.5.0...v1.6.0
