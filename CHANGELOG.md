@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- The app has a new, correctly spelled address: https://sudoku.mnrv.cc. The old one, https://sudoko.mnrv.cc, keeps
+  working and getting updates, so installed games need no change. Each address stores its own games; to move, export
+  a backup under Settings and import it at the new address.
+- The GitHub repository is now called `e-ink-sudoku`; GitHub redirects links to the old name.
+
 ## [1.7.0] - 2026-12-26
 
 ### Added
@@ -344,26 +351,26 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.7.0...HEAD
-[1.7.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.1...v1.7.0
-[1.6.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.6.0...v1.6.1
-[1.6.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.4...v1.4.0
-[1.3.4]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.3...v1.3.4
-[1.3.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.2...v1.3.3
-[1.3.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.1...v1.3.2
-[1.3.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.2...v1.3.0
-[1.2.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.1...v1.2.2
-[1.2.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.2.0...v1.2.1
-[1.2.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.3...v1.2.0
-[1.1.3]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.2...v1.1.3
-[1.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.1...v1.1.0
-[1.0.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.2...v1.0.0
-[0.1.2]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/AlexisRoe/e-ink-sudoko/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/AlexisRoe/e-ink-sudoko/releases/tag/v0.1.0
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.6.1...v1.7.0
+[1.6.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.6.0...v1.6.1
+[1.6.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.3.4...v1.4.0
+[1.3.4]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.3.3...v1.3.4
+[1.3.3]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.3.2...v1.3.3
+[1.3.2]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.2.2...v1.3.0
+[1.2.2]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.2.1...v1.2.2
+[1.2.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.1.3...v1.2.0
+[1.1.3]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.1.2...v1.1.3
+[1.1.2]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v0.1.2...v1.0.0
+[0.1.2]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/AlexisRoe/e-ink-sudoku/releases/tag/v0.1.0

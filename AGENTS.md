@@ -6,7 +6,7 @@ task, whether it is a feature, a fix or a refactor.
 
 ## What this is
 
-**e-ink-sudoko**: An offline first pwa sudoko game, intented to be played on low-latency e-ink display in portrait mode
+**e-ink-sudoku**: An offline first pwa sudoku game, intended to be played on low-latency e-ink display in portrait mode
 
 ## Commands
 

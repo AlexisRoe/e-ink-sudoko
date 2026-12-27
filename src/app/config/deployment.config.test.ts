@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CONTENT_SECURITY_POLICY_DIRECTIVES,
+  LEGACY_DOMAIN,
   PRODUCTION_DOMAIN,
 } from "@/app/config/deployment.config";
 import { parseStaticHeaders } from "@/app/config/static-headers.config";
@@ -25,9 +26,13 @@ describe("Cloudflare deployment", () => {
     });
   });
 
-  it("is reachable only on its own custom domain", () => {
-    expect(PRODUCTION_DOMAIN).toBe("sudoko.mnrv.cc");
-    expect(wrangler.routes).toEqual([{ pattern: PRODUCTION_DOMAIN, custom_domain: true }]);
+  it("is reachable only on its own domain and the legacy domain of already installed games", () => {
+    expect(PRODUCTION_DOMAIN).toBe("sudoku.mnrv.cc");
+    expect(LEGACY_DOMAIN).toBe("sudoko.mnrv.cc");
+    expect(wrangler.routes).toEqual([
+      { pattern: PRODUCTION_DOMAIN, custom_domain: true },
+      { pattern: LEGACY_DOMAIN, custom_domain: true },
+    ]);
     expect(wrangler.workers_dev).toBe(false);
     expect(wrangler.preview_urls).toBe(false);
   });

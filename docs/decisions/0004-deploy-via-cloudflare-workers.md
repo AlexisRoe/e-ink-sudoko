@@ -1,7 +1,7 @@
 # 0004: Deploy via Cloudflare Workers (static assets)
 
 - Status: accepted
-- Date: 2026-12-04
+- Date: 2026-12-04 (amended 2026-12-27: second domain, see below)
 
 ## Context
 
@@ -29,3 +29,16 @@ e-ink-backgammon keeps both apps operated the same way.
 - The PR checks are the quality gate: whatever reaches `main` is deployed.
 - Changing the domain would orphan installed apps and their local data; it needs a migration plan first.
 - The Workers Builds connection is configured once in the Cloudflare dashboard, outside this repository.
+
+## Amendment 2026-12-27: sudoku.mnrv.cc
+
+The first domain, sudoko.mnrv.cc, was a typo. The app now lives on **https://sudoku.mnrv.cc**, and the GitHub
+repository is renamed to `e-ink-sudoku`.
+
+- https://sudoko.mnrv.cc stays as a second custom domain of the same Worker, with the same build and headers. It does
+  not redirect: IndexedDB and the installed app are bound to the origin, so a redirect would cut players off from
+  their saved games. This replaces "the app has exactly one origin" above.
+- The two origins do not share data. Players who want to move export a backup and import it on the new domain.
+- `wrangler.jsonc` lists both domains, so the repository describes the whole routing and a deploy keeps both.
+- The Worker keeps the name `e-ink-sudoko`: it must match the Worker that Workers Builds is connected to, and nobody
+  but the operator sees it.

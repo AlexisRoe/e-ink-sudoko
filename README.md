@@ -1,9 +1,9 @@
-# Sudoku (e-ink-sudoko)
+# Sudoku (e-ink-sudoku)
 
 An offline-first Sudoku PWA for low-latency e-ink screens in portrait mode, built with security by design.
 Everything stays on the device; the app makes no network requests.
 
-**Play it: https://sudoko.mnrv.cc**
+**Play it: https://sudoku.mnrv.cc**
 
 ## Table of contents
 
@@ -87,10 +87,13 @@ npm run build && npm run preview   # try the installable, offline-capable build
 
 VS Code suggests the Biome and Vitest extensions (`.vscode/extensions.json`).
 
-To install it on a device, open https://sudoko.mnrv.cc (or the local preview) in the browser and use "Add to home
+To install it on a device, open https://sudoku.mnrv.cc (or the local preview) in the browser and use "Add to home
 screen" / "Install app". After the first visit it works fully offline. While online, the open app looks for updates
 every hour (and when the connection comes back); they download in the background and apply the next time the app
 is opened, never during a game.
+
+Already installed from the old address https://sudoko.mnrv.cc? It keeps working and gets the same updates. Games are
+stored per address, so the new one starts empty; to move, export a backup under Settings and import it there.
 
 ## Architecture
 

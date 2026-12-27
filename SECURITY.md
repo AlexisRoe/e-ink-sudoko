@@ -20,7 +20,7 @@ An installed app picks up a fixed version on its next launch after it was publis
 **Please do not open a public issue, discussion or pull request for a security problem.**
 
 Report it privately through GitHub:
-[Security → Report a vulnerability](https://github.com/AlexisRoe/e-ink-sudoko/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/AlexisRoe/e-ink-sudoku/security/advisories/new).
 
 Please include:
 
@@ -63,8 +63,8 @@ Out of scope:
   `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, and
   `require-trusted-types-for 'script'` with a default Trusted Types policy that only admits the app's own
   service worker and built worker scripts.
-- **Security headers** on the deployment (https://sudoko.mnrv.cc, `public/_headers`): the same CSP as a header
-  plus `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+- **Security headers** on the deployment (https://sudoku.mnrv.cc and the legacy https://sudoko.mnrv.cc,
+  `public/_headers`): the same CSP as a header plus `frame-ancestors 'none'`, HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `Cross-Origin-Opener-Policy` and a restrictive `Permissions-Policy`.
 - **No HTML or code injection sinks**: React renders all text escaped; `dangerouslySetInnerHTML` and `eval`
   are lint errors, and in production Trusted Types makes the browser refuse any HTML or script string passed to

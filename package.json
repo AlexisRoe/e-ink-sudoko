@@ -9,16 +9,16 @@
     "pwa",
     "e-ink",
     "eink",
-    "sudoko",
+    "sudoku",
     "game"
   ],
-  "homepage": "https://github.com/AlexisRoe/e-ink-sudoko#readme",
+  "homepage": "https://github.com/AlexisRoe/e-ink-sudoku#readme",
   "bugs": {
-    "url": "https://github.com/AlexisRoe/e-ink-sudoko/issues"
+    "url": "https://github.com/AlexisRoe/e-ink-sudoku/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AlexisRoe/e-ink-sudoko.git"
+    "url": "git+https://github.com/AlexisRoe/e-ink-sudoku.git"
   },
   "license": "MIT",
   "author": "Alexis Roehrling",
