@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- The app downloads about 20 % less JavaScript (320 kB instead of 403 kB, uncompressed), because `e-ink-ui-lib` 1.8.1
+  only brings along the components the app uses.
+- Dialogs take the keyboard focus when they open and are announced by their title in screen readers.
+- New versions of `e-ink-ui-lib` no longer wait for the 7-day release cooldown, in npm and in Dependabot.
+
 ## [1.7.2] - 2027-01-01
 
 ### Changed

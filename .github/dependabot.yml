@@ -6,6 +6,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      # From this project's maintainer; also exempt in .npmrc (see docs/decisions/0005).
+      exclude: ["e-ink-ui-lib"]
     # A dependency joins the first group that matches. Pairs that must stay on the same version get their own
     # group for every update type, majors included, so they always arrive together in one PR.
     groups:

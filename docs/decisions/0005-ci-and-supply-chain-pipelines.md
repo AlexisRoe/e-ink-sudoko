@@ -57,6 +57,11 @@ Each concern gets its own workflow, so every check is a separate status that can
   regardless of their age, so a reviewed Dependabot PR still installs. A newer version that is urgently needed
   (e.g. a security fix) can be installed on purpose with `npm install <pkg>@<version> --min-release-age=0`; say
   why in the PR.
+- **`e-ink-ui-lib` is permanently exempt** from both cooldowns (`min-release-age-exclude` in `.npmrc`, `exclude` in
+  `.github/dependabot.yml`), decided by the maintainer on 2027-01-01. The cooldown protects against compromised
+  third-party releases; this library has the same maintainer as the app and is published by its own release workflow
+  with provenance. Only the library itself is exempt, its dependencies still wait 7 days. The accepted risk: a
+  compromised release of the library would not be held back, only caught by review, `npm audit` and the tests.
 - `npm audit signatures` re-fetches the manifests of the locked versions and would apply the cooldown to them,
   failing for any locked package younger than 7 days. `npm run security` therefore runs it with
   `--min-release-age=0`: it verifies versions that are already locked and reviewed, it doesn't pick new ones.
