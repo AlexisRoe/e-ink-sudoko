@@ -75,7 +75,7 @@ Out of scope:
 - **Worker messages** are validated in both directions.
 - **Supply chain**: exact-pinned dependencies installed from the lockfile, `npm audit` and registry signature
   verification in the checks, a 7-day release-age cooldown for npm installs (`min-release-age` in `.npmrc`)
-  and for Dependabot updates, GitHub Actions pinned to commit SHAs,
+  and for Dependabot updates (except for the maintainer's own `e-ink-ui-lib`), GitHub Actions pinned to commit SHAs,
   and a secret scan (gitleaks) before every commit.
 
 ## Automated checks

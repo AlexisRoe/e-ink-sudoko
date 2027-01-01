@@ -46,7 +46,7 @@
     "screenshots": "UPDATE_SCREENSHOTS=1 playwright test readme-screenshots"
   },
   "dependencies": {
-    "e-ink-ui-lib": "1.7.0",
+    "e-ink-ui-lib": "1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zustand": "5.1.1"
