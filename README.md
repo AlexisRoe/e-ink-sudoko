@@ -70,7 +70,7 @@ without a connection.
 
 ## Getting started
 
-Requires Node.js `>=24.17.0` (see `.nvmrc`).
+Requires Node.js `>=26.15.1` (see `.nvmrc`).
 
 ```bash
 npm ci            # install from the lockfile
