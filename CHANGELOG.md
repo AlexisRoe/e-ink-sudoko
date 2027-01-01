@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.7.3] - 2027-01-01
+
 ### Changed
 
 - The app downloads about 20 % less JavaScript (320 kB instead of 403 kB, uncompressed), because `e-ink-ui-lib` 1.8.1
@@ -373,7 +375,8 @@ All notable changes to this project are documented in this file. The format foll
 - `glob` in `workbox-build` overridden to 14.0.7 to fix GHSA-3g3m-2fjr-6pw4 and the related `minimatch`
   advisories.
 
-[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.3...HEAD
+[1.7.3]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/AlexisRoe/e-ink-sudoku/compare/v1.6.1...v1.7.0
