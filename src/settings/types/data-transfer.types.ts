@@ -20,11 +20,7 @@ export interface ExportFile {
 
 /** Why an import file was rejected. */
 export type ImportErrorCode =
-  | "too-large"
-  | "not-json"
-  | "wrong-format"
-  | "unsupported-version"
-  | "invalid-data";
+  "too-large" | "not-json" | "wrong-format" | "unsupported-version" | "invalid-data";
 
 /** Outcome of reading an import file: the data to restore, or why nothing will be changed. */
 export type ImportResult =

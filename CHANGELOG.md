@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- Building the app now requires Node.js 26.15.1 or newer (the current LTS, was 24.17.0).
+- Dependencies updated, among them TypeScript 7.1, Vite 8.4.6, Biome 2.6.12, Playwright 1.66 and zustand 5.1.1.
+
+### Security
+
+- Build tools updated to fix known vulnerabilities: `js-yaml` 4.3.3 (GHSA-2xrw-5p2q-h55j), `glob` 15.0.14
+  (GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553, GHSA-ph72-6qx5-m2gq, GHSA-w4g8-mp59-hhc3) and `minimatch` 11.0.27
+  (GHSA-p9q2-3w37-w9wr and related). None of them is part of the app itself.
+
 ## [1.7.1] - 2026-12-27
 
 ### Changed
